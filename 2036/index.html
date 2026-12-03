@@ -82,9 +82,12 @@ a.btn{display:block;text-align:center;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
-.anchor{display:flex;gap:12px;align-items:center;background:var(--c);color:#fff;border-radius:18px;padding:16px;margin:8px 0 0;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.anchor{background:var(--c);color:#fff;border-radius:18px;margin:8px 0 0;box-shadow:0 5px 0 rgba(0,0,0,.18);overflow:hidden}
+.anchor .atop{display:flex;gap:12px;align-items:center;padding:16px}
+.anchor .aq{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.22);padding:12px 16px;font-size:16px;line-height:1.3}
+.anchor .aq .ar{flex:0 0 30px;height:30px;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;font-weight:800;font-size:18px}
 .anchor .k,.anchor .ad{color:#fff!important;opacity:.9}
-.pick{font-size:15px;font-weight:700;color:var(--muted);margin:14px 0 8px}
+.pick{font-size:15px;font-weight:700;color:var(--muted);margin:16px 0 8px}
 .topback{font:inherit;font-size:14px;font-weight:600;background:none;border:0;color:var(--muted);padding:4px 0;margin:0 0 4px;cursor:pointer}
 .rv{scroll-margin-top:12px}
 .anchor .ai{flex:0 0 88px;height:88px;border-radius:12px;background-size:cover;background-position:center}
@@ -261,9 +264,8 @@ step:()=>{const y=YEARS[ST.i],os=opts(ST.d,y),p=ST.pick[y],first=ST.i===2;
  const po=ST.i?sById[ST.pick[YEARS[ST.i-1]]]:null,py=ST.i?YEARS[ST.i-1]:2036,pw=po?po.w:Dr().w;
  return `<div class="hud"><span>Шаг назад · <b>${y}</b></span><span>${ST.i+1} из 3</span></div>
 <div class="track">${YEARS.map((_,j)=>`<i class="${j<=ST.i?'on':''}"></i>`).join('')}</div>
-<div class="anchor" style="--c:${WORLD[pw][1]}">${po?'':`<span class="ai" style="background-image:url(${Dr().img})"></span>`}<div class="ab"><div class="k">${po?'Твой шаг · '+py:'Твоя цель · 2036'}</div><div class="at">${po?po.t:Dr().t}</div>${po?'':`<div class="ad">${Dr().d}</div>`}</div></div>
-<div class="bridge"><span class="ar">↑</span><span>${first?'А с чего всё начинается в <b>2027</b> году?':'Чтобы это случилось, что должно произойти раньше, в <b>'+y+'</b> году?'}</span></div>
-<h3 class="pick">Выбери один шаг</h3>
+<div class="anchor" style="--c:${WORLD[pw][1]}"><div class="atop">${po?'':`<span class="ai" style="background-image:url(${Dr().img})"></span>`}<div class="ab"><div class="k">${po?'Твой шаг · '+py:'Твоя цель · 2036'}</div><div class="at">${po?po.t:Dr().t}</div>${po?'':`<div class="ad">${Dr().d}</div>`}</div></div><div class="aq"><span class="ar">↓</span><span>${first?'С чего всё начинается в <b>2027</b> году?':'Что должно произойти раньше, в <b>'+y+'</b> году, чтобы это случилось?'}</span></div></div>
+<h3 class="pick">Выбери шаг, который ${po?'ведёт к шагу':'ведёт к цели'} наверху</h3>
 <div class="opts">${os.map(o=>`<button class="o ${p===o.id?'on':''}" style="--c:${WORLD[o.w][1]}" data-act="opt" data-v="${o.id}" aria-pressed="${p===o.id}"><span class="th" style="background-image:url(${D.find(x=>x.sp===Dr().sp&&x.w===o.w)?.img||Dr().img})"></span><span class="tx">${w(o.w)}<span class="t">${o.t}</span>${cost(o.c)}</span></button>`).join('')}</div>
 ${ST.shown?(()=>{const o=sById[p],s=G[o.s];return `<div class="rv"><div class="good"><b>Уже хорошо:</b> ${lc(o.g)}.</div>
 <span class="mat m${o.m}">Такой шаг: ${lc(MAT[o.m][0])}</span><div class="src">Уже есть в мире:</div>${sigBox(s)}</div>
