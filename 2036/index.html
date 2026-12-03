@@ -120,6 +120,7 @@ textarea,input[type=text]{font:inherit;width:100%;border:2px solid var(--line);b
 .q{background:#f6f4ff;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15.5px}
 .score{display:flex;align-items:center;gap:14px}.score .n{min-width:110px}
 .mvbtn{font:inherit;font-size:13.5px;color:var(--blue);background:none;border:0;padding:6px 0 0;cursor:pointer;text-decoration:underline}
+.rv.share{border:3px solid var(--DZ);background:#f1faf4}.rv.share h3{margin:4px 0 6px;font-size:21px}.btn.big{font-size:18px;padding:16px}
 </style>
 </head>
 <body>
@@ -182,6 +183,24 @@ if(TGW&&TGW.BackButton)TGW.BackButton.onClick(()=>{const f=BACK[ST.st];if(f)f()}
 function render(){const bk=BACK[ST.st];app.innerHTML=(bk&&!TGW?'<button class="topback" data-act="nav">← Назад</button>':'')+V[ST.st]();
  if(TGW&&TGW.BackButton){bk?TGW.BackButton.show():TGW.BackButton.hide()}app.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>ACT[b.dataset.act](b.dataset.v)));
  app.querySelectorAll('[data-in]').forEach(el=>el.addEventListener('input',()=>{ST[el.dataset.in]=el.value}))}
+
+const HEXC={'ЦС':'#244bc8','ЦЗ':'#c46a10','ДС':'#7a4fd8','ДЗ':'#2f8f5a','любой':'#a87a00'};
+function storyImg(){const d=Dr(),PT=path(myIds(),ST.ord),W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const wrap=(t,mw)=>{const ws=String(t).split(/\s+/),out=[];let cur='';for(const x of ws){const s=cur?cur+' '+x:x;if(c.measureText(s).width>mw&&cur){out.push(cur);cur=x}else cur=s}if(cur)out.push(cur);return out};
+ const img=new Image();img.onload=draw;img.onerror=draw;img.src=d.img;
+ function draw(){c.fillStyle='#fbf8f1';c.fillRect(0,0,W,H);
+  if(img.naturalWidth){const h=W*img.naturalHeight/img.naturalWidth;c.drawImage(img,0,0,W,Math.min(h,720))}
+  let y=800;c.fillStyle=HEXC[d.w]||'#244bc8';c.font='700 40px "Fira Sans",Arial,sans-serif';c.fillText('МОЙ ПРОЕКТ 2036',70,y);y+=80;
+  c.fillStyle='#1d1b18';c.font='800 76px "Fira Sans",Arial,sans-serif';for(const l of wrap(d.t,W-140).slice(0,2)){c.fillText(l,70,y);y+=86}
+  y+=20;c.font='600 34px "Fira Sans",Arial,sans-serif';c.fillStyle='#6b665c';c.fillText('Мой путь туда, шаг за шагом:',70,y);y+=60;
+  for(const slot of [2,1,0]){const[yr,o]=PT[slot];const col=HEXC[o.w]||'#244bc8';c.fillStyle=col;c.beginPath();c.arc(90,y-12,14,0,7);c.fill();
+   c.font='700 34px "Fira Sans",Arial,sans-serif';c.fillText(yr+' · '+LN(o.w),125,y);y+=48;c.fillStyle='#1d1b18';c.font='500 38px "Fira Sans",Arial,sans-serif';
+   for(const l of wrap(o.t,W-200).slice(0,3)){c.fillText(l,125,y);y+=48}y+=30}
+  c.fillStyle='#1d1b18';c.font='800 58px "Fira Sans",Arial,sans-serif';c.fillText('А какой путь у тебя?',70,H-170);
+  c.fillStyle='#6b665c';c.font='500 38px "Fira Sans",Arial,sans-serif';c.fillText('lab.futuredecoder.org/2036',70,H-100);
+  cv.toBlob(async bl=>{const f=new File([bl],'moy-proekt-2036.png',{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Мой проект 2036. А какой путь у тебя? https://lab.futuredecoder.org/2036/'});return}catch(e){if(e&&e.name==='AbortError')return}}
+   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='moy-proekt-2036.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)},'image/png')}}
 const path=(ids,ord=[0,1,2])=>ord.map((i,slot)=>[YEARS[slot],sById[ids[i]]]);
 const myIds=()=>YEARS.map(y=>ST.pick[y]);
 const ACT={
@@ -210,6 +229,7 @@ const ACT={
   if(navigator.share){navigator.share({title:'Мой проект 2036',text:msg,url}).catch(()=>{})}
   else{try{navigator.clipboard.writeText(msg+' '+url);ST.copied=true}catch(e){ST.copied=url}render()}},
  cmp:()=>{ev('compare',ST.d);go('cmp')},
+ story:()=>{ev('share',ST.d);storyImg()},
  logics:()=>{ST.from=ST.st;go('logics')},
  lback:()=>go(ST.from||'intro')
 };
@@ -282,6 +302,12 @@ tl:()=>{const d=Dr(),PT=path(myIds(),ST.ord),prob=Math.round(PT.reduce((a,[,o])=
 <p class="src">Порядок можно поменять: стрелками переставь шаги, если кажется, что всё будет иначе.</p>
 <div class="tl">${[2,1,0].map(slot=>{const[y,o]=PT[slot];return `<div class="st" style="--c:${WORLD[o.w][1]}"><div class="y">${y} · ${LN(o.w)} <span class="mvb">${slot<2?`<button data-act="mv" data-v="${slot},${slot+1}" aria-label="Раньше">↑</button>`:''}${slot>0?`<button data-act="mv" data-v="${slot},${slot-1}" aria-label="Позже">↓</button>`:''}</span></div><div class="x">${o.t}</div><div class="g">Уже хорошо: ${lc(o.g)}</div></div>`}).join('')}
 <div class="st fin"><div class="y" style="color:#a87a00">2036</div><div class="x"><b>${d.t}.</b> ${d.d}</div></div></div>
+<div class="rv share"><div class="lbl">Поделись своим образом будущего</div><h3>Как это видит твой близкий человек?</h3>
+<p>Отправь ссылку тому, с кем строишь жизнь: партнёру, другу, маме, ребёнку. Он пройдёт этот же проект по-своему, и вы увидите, где ваши картинки будущего совпадают, а где расходятся. И получите вопросы, чтобы это обсудить.</p>
+${ST.friend?`<button class="btn" data-act="cmp">Сравнить с ${esc(ST.friend.n||'близким человеком')}</button>`:''}
+<input type="text" data-in="name" value="${esc(ST.name)}" placeholder="Как тебя подписать (необязательно)">
+<button class="btn big" data-act="share">Позвать близкого пройти этот путь</button>${TGW?'':'<button class="btn alt" data-act="story">Картинка для сторис</button>'}
+${ST.copied?`<p class="src">${ST.copied===true?'Ссылка скопирована — отправь её.':'Скопируй ссылку: '+esc(ST.copied)}</p>`:''}</div>
 <div class="rv"><div class="lbl">Проходимость пути</div><div class="n">${prob}%</div><div class="meter"><i style="width:${prob}%"></i></div>
 <p><b>${kind[0]}.</b> ${kind[1]}</p><p class="src">Игровая оценка: насколько каждый шаг опирается на то, что уже есть в мире. Самый смелый шаг — ${bold[0]}: «${lc(bold[1].t)}».</p></div>
 ${d.w!=='любой'?`<div class="rv"><div class="lbl">Из каких логик собран путь</div>
@@ -296,12 +322,7 @@ ${easiest.id!==PT[2][1].id?`<p>Если хочется начать совсем
 <div class="rv"><div class="lbl">Твой проект: как это устроено</div>
 <p class="src">Так мы описали этот мир. Поправь любую строку под себя: как это устроено в твоём проекте.</p>
 <div class="layers">${LT.map((t,i)=>ST.edit===i?`<div class="ly"><b>${t}</b><textarea data-in="edtxt" rows="3">${esc(myL(i))}</textarea><button class="btn" data-act="edsave">Сохранить</button>${ST.my[i]!==undefined?`<button class="btn alt" data-act="edreset" data-v="${i}">Вернуть как было</button>`:''}</div>`:`<div class="ly"><b>${t}${ST.my[i]&&ST.my[i].trim()?' · твоя версия':''}</b>${esc(myL(i))}<br><button class="mvbtn" data-act="ed" data-v="${i}">Поправить под себя</button></div>`).join('')}</div></div>
-<div class="rv"><div class="lbl">Как это видит твой близкий человек?</div>
-<p>Отправь ссылку тому, с кем строишь жизнь: партнёру, другу, маме, ребёнку. Он пройдёт этот же проект по-своему, и вы увидите, где ваши картинки будущего совпадают, а где расходятся. И получите вопросы, чтобы это обсудить.</p>
-${ST.friend?`<button class="btn" data-act="cmp">Сравнить с ${esc(ST.friend.n||'близким человеком')}</button>`:''}
-<input type="text" data-in="name" value="${esc(ST.name)}" placeholder="Как тебя подписать (необязательно)">
-<button class="btn ${ST.friend?'alt':''}" data-act="share">Позвать близкого человека</button>
-${ST.copied?`<p class="src">${ST.copied===true?'Ссылка скопирована — отправь её.':'Скопируй ссылку: '+esc(ST.copied)}</p>`:''}</div>
+
 <div class="rv"><p>Это и есть проектирование будущего: сначала образ, потом путь назад к сегодняшнему дню. Здесь — одна сфера и пять минут. В лаборатории «Архитектура человека» так собирают всю жизнь, все восемь сфер, по четырём мирам и со свежими сигналами, не в одиночку.</p></div>
 <a class="btn" href="/" target="_blank" rel="noopener">Хочу спроектировать свою жизнь</a>
 <button class="btn alt" data-act="again">Другой путь к этому проекту</button>
