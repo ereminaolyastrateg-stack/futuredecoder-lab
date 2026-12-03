@@ -49,7 +49,7 @@ function draw(html) {
 }
 
 function waitDays(id) {
-  if (!plan || day == null) return 0;
+  if (!plan || day == null || id === scenes[0].id) return 0; // первая сценка открыта сразу
   const p = plan.find(x => x.id === id);
   return p ? Math.max(0, p.day - day) : 0;
 }
