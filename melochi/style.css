@@ -94,3 +94,8 @@ textarea{width:100%;border:1px solid #91839c;border-radius:8px;padding:8px;backg
 .more{margin-top:24px}
 .more a,.footer a{color:inherit}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+
+.logic-row{padding:8px 12px;margin:10px 0;background:#fff;border-radius:10px}.logic-row p{margin:4px 0}
+.poll-row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;padding:6px 0;border-bottom:1px dashed #ddd;font-weight:600}
+.answer-list.future .answer{text-align:left;line-height:1.35}
+.triplet strong em{font-size:.85em}

@@ -1,6 +1,6 @@
 const app = document.querySelector('#app');
 const storageKey = 'future-decoder-small-choices-world';
-const chapters = ['Сейчас','2036 · Как будет','2036 · Как хочу','Взгляд в 2016-й'];
+const chapters = ['Сейчас','2036 · Как будет','2036 · Как хочу','Взгляд назад'];
 const API = 'https://futuredecoder-bot.futuredecoder.workers.dev';
 const TG = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
 const TGID = TG && TG.initDataUnsafe && TG.initDataUnsafe.user ? TG.initDataUnsafe.user.id : null;
@@ -8,7 +8,8 @@ let game = readProgress();
 let active = null;
 let step = 0;
 let picks = [];
-let plan = null, day = null; // расписание открытия сценок в Telegram
+let plan = null, day = null;
+const totalSteps = () => active && active.past ? 4 : 3; // расписание открытия сценок в Telegram
 
 function uid() {
   if (TGID) return 'tg' + TGID;
@@ -66,11 +67,11 @@ function home() {
   draw(`<section class="hero">
     <div class="hero-copy"><p class="caption">Одна сценка · четыре хода</p>
     <h1>Будущее в мелочах</h1>
-    <p>Вспомни свой последний выбор, загляни в 2036-й и угадай, что уже было десять лет назад.</p>
+    <p>Вспомни свой последний выбор, загляни в 2036-й и угадай, что уже было раньше. Все варианты будущего — то, что ещё не норма, но уже появляется.</p>
     <button class="btn" type="button" data-scene="${next.id}">${Object.keys(game).length === 0 ? 'Начать: ' + next.title : 'Следующая сценка'}</button></div>
     <div class="hero-visual" aria-hidden="true">
-      <div class="doodles"><span>☕</span><span>🥐</span></div>
-      <img src="hero.webp" alt="" width="900" height="600">
+      <div class="doodles"><span>🧾</span><span>🔧</span></div>
+      <img src="../2036/hero.webp" alt="" width="960" height="540">
     </div></section>
     <h2 class="scene-list-title">Выбери момент из жизни</h2>
     ${plan ? '<p class="caption">Новая сценка приходит в бот раз в несколько дней.</p>' : ''}
@@ -89,37 +90,46 @@ function start(id, replay = false) {
   if (!active || !isOpen(active)) return home();
   step = 0;
   picks = !replay && game[id]?.picks ? [...game[id].picks] : [];
-  if (picks.length === chapters.length) result();
+  if (picks.length >= totalSteps()) result();
   else { ev('start', id); question(); }
 }
 
+function futureOrder(scene) {
+  // свой порядок вариантов в каждой сценке, чтобы логика не угадывалась по месту
+  const seed = scene.id.split('').reduce((x, c) => x + c.charCodeAt(0), 0);
+  return LOGIC_ORDER.map((k, i) => [k, (i * 7 + seed) % 11]).sort((p, q) => p[1] - q[1]).map(p => p[0]);
+}
+const DONT_KNOW = 4;
+const logicOf = i => LOGIC_ORDER[i];
+
 function question() {
   const prompts = ['Как было в последний похожий раз?',
-    'Как, по-твоему, люди обычно будут решать это в 2036 году?',
-    'А как бы тебе хотелось решать это в 2036 году?', active.past];
-  const options = step === 3 ? [...active.guesses, 'Не знаю'].map(text => ['',text]) :
-    [...active.choices,['✦',step === 0 ? 'По-другому / не помню' : 'Другой вариант / пока не знаю']];
+    'Как, по-твоему, это будет устроено в 2036 году?',
+    'А как бы тебе хотелось в 2036 году?', active.past];
+  let options;
+  if (step === 3) options = [...active.guesses, 'Не знаю'].map((text, i) => ['', text, i]);
+  else if (step === 0) options = [...active.choices, ['✦', 'По-другому / не помню']].map(([e, t], i) => [e, t, i]);
+  else options = [...futureOrder(active).map(k => [active.future[k][0], active.future[k][1], LOGIC_ORDER.indexOf(k)]), ['✦', 'Пока не знаю', DONT_KNOW]];
   draw(`<section class="narrow question">
     <button class="breadcrumb" type="button" data-action="home">Все сценки</button>
     <div class="step-banner" style="--tone:${active.color}"><span class="big-icon" aria-hidden="true">${active.icon}</span>
       <div><strong>${active.title}</strong>${step === 0 ? `<p>${active.story}</p>` : ''}</div></div>
-    <div class="progress" aria-hidden="true">${chapters.map((_,i)=>`<span class="${i <= step ? 'active' : ''}"></span>`).join('')}</div>
-    <p class="caption">Ход ${step+1} из 4 · ${chapters[step]}</p><h1>${prompts[step]}</h1>
-    <div class="answer-list">${options.map(([emoji,text],i) =>
-      `<button class="answer" type="button" data-answer="${i}" aria-pressed="${picks[step] === i}">
+    <div class="progress" aria-hidden="true">${chapters.slice(0, totalSteps()).map((_,i)=>`<span class="${i <= step ? 'active' : ''}"></span>`).join('')}</div>
+    <p class="caption">Ход ${step+1} из ${totalSteps()} · ${chapters[step]}</p><h1>${prompts[step]}</h1>
+    <div class="answer-list${step === 1 || step === 2 ? ' future' : ''}">${options.map(([emoji,text,v]) =>
+      `<button class="answer" type="button" data-answer="${v}" aria-pressed="${picks[step] === v}">
       ${emoji ? `<span class="answer-icon" aria-hidden="true">${emoji}</span>` : ''}${text}</button>`).join('')}</div>
     ${step > 0 ? '<button class="btn secondary" type="button" data-action="back">Назад</button>' : ''}
     </section>`);
 }
 
 function connection(now, expected, wanted) {
-  const current = active.choices[now];
-  const desire = active.choices[wanted];
-  if (!current) return 'Твой последний случай не попал в готовые варианты. В сигналах ниже может встретиться что-то ближе к твоему опыту.';
-  if (desire && now === wanted) return 'Твой последний поступок совпал с тем, чего хочется на 2036 год. Опыт такого выбора у тебя уже есть.';
-  if (desire && now === expected) return 'В последний раз всё было так, как, по-твоему, люди будут действовать в 2036-м. А для себя на будущее отмечен другой вариант. Если в следующий раз он будет доступен, можно дать ему шанс.';
-  if (desire) return 'В последний раз был один вариант, а для себя в 2036-м отмечен другой. В следующий раз можно посмотреть, реально ли попробовать желаемый вариант уже сейчас.';
-  return 'Твой последний выбор уже показывает один из способов, которым можно пользоваться сегодня.';
+  const E = LOGICS[logicOf(expected)], W = LOGICS[logicOf(wanted)];
+  if (!W && !E) return 'Будущее этой сценки пока не сложилось. Посмотри на четыре логики ниже: какая из них тебе ближе?';
+  if (!W) return `Ты ждёшь, что в 2036-м здесь победит логика «${E.name}». А чего хочется тебе, пока не ясно — посмотри, как устроены остальные три.`;
+  if (!E) return `Тебе хочется, чтобы здесь работала логика «${W.name}». ${W.rule}`;
+  if (expected === wanted) return `Ты и ждёшь, и хочешь одного — логики «${W.name}». ${W.rule} Значит, мир движется туда, куда тебе нужно, и можно начинать уже сейчас.`;
+  return `Ты ждёшь логику «${E.name}», а хочешь — «${W.name}». Этот разрыв и есть твой маленький проект будущего: будущее не наступит само так, как хочется тебе, его придётся собирать. ${W.rule}`;
 }
 
 function link([label,url]) {
@@ -131,14 +141,17 @@ function loadPoll(expected, wanted) {
   const box = document.querySelector('#poll');
   if (!box) return;
   fetch(API + '/poll?s=' + active.id).then(r => r.json()).then(p => {
-    const lines = [];
     if (!p.n) { box.innerHTML = '<p>Ответов пока нет. Твой — первый.</p>'; return; }
-    const e = active.choices[expected], w = active.choices[wanted];
-    if (e) lines.push(`<p><strong>${pct(p.exp[expected]||0, p.n)}</strong> ответивших тоже ждут в 2036-м: «${e[1]}».</p>`);
-    if (w) lines.push(`<p><strong>${pct(p.want[wanted]||0, p.n)}</strong> сами хотели бы: «${w[1]}».</p>`);
-    lines.push(`<p class="caption">Ответы игроков · всего ${p.n}</p>`);
-    box.innerHTML = lines.join('');
+    const rows = LOGIC_ORDER.map((k, i) => `<div class="poll-row"><span style="color:${LOGICS[k].color}">${LOGICS[k].name}</span><span>ждут ${pct(p.exp[i] || 0, p.n)}</span><span>хотят ${pct(p.want[i] || 0, p.n)}</span></div>`).join('');
+    box.innerHTML = rows + `<p class="caption">Ответы игроков · всего ${p.n}</p>`;
   }).catch(() => { box.innerHTML = '<p>Не получилось загрузить ответы других. Попробуй позже.</p>'; });
+}
+
+function signalCard(k, label) {
+  const L = LOGICS[k], [title, text, url] = active.signals[k];
+  return `<article class="panel signal-card" style="border-top:6px solid ${L.color}">
+    <p class="place" style="color:${L.color}">${label} · ${L.name}</p>
+    <h3>${title}</h3><p>Уже есть в мире: ${text}</p>${link(['Сигнал в саду Декодера', url])}</article>`;
 }
 
 function result() {
@@ -147,38 +160,36 @@ function result() {
   game[active.id] = {...game[active.id],picks:[...picks]};
   persist();
   if (fresh) { send('/vote', {s:active.id, p:picks}); ev('finish', active.id); }
-  const hasExpected = Boolean(active.choices[expected]);
-  const hasWanted = Boolean(active.choices[wanted]);
-  const title = expected === wanted && hasWanted ? 'Твои ожидания и желания совпали' :
-    hasExpected && hasWanted ? 'Твои ожидания и желания разошлись' : 'Как выглядит твой 2036-й';
-  const guess = active.guesses[past];
-  const tip = !guess ? 'Разгадка' :
-    past === active.correct ? 'В точку' : `Твоя догадка: «${guess}»`;
+  const kE = logicOf(expected), kW = logicOf(wanted);
+  const title = kE && kW ? (kE === kW ? 'Твои ожидания и желания совпали' : 'Твои ожидания и желания разошлись') : 'Как выглядит твой 2036-й';
+  const guess = active.guesses ? active.guesses[past] : null;
+  const tip = !guess ? 'Разгадка' : past === active.correct ? 'В точку' : `Твоя догадка: «${guess}»`;
   const history = active.history;
   const open = scenes.filter(isOpen);
-  const next = open.find(scene => !game[scene.id]?.picks) ??
-    open[(open.indexOf(active)+1)%open.length];
-  const options = ['Я делаю','Я жду','Я хочу'].map((key,i) => {
-    const value = active.choices[picks[i]];
-    return `<div><span>${key}</span><strong>${value ? value.slice(0,2).join(' ') : 'Другой вариант / не знаю'}</strong></div>`;
-  }).join('');
+  const next = open.find(scene => !game[scene.id]?.picks) ?? open[(open.indexOf(active)+1)%open.length];
+  const cur = active.choices[now];
+  const cell = (key, k, plain) => `<div><span>${key}</span><strong>${k ? `<em style="color:${LOGICS[k].color};font-style:normal">${LOGICS[k].name}</em><br>${active.future[k][0]} ${active.future[k][1]}` : plain}</strong></div>`;
+  const cards = [];
+  if (kW) cards.push(signalCard(kW, 'Чего хочешь ты'));
+  if (kE && kE !== kW) cards.push(signalCard(kE, 'Чего ты ждёшь'));
   draw(`<section class="narrow result">
     <button class="breadcrumb" type="button" data-action="home">Все сценки</button>
     <div class="result-hero" style="--tone:${active.color}"><p class="caption">${active.icon} ${active.title} · Твой результат</p>
-      <h1>${title}</h1><p>${connection(now,expected,wanted)}</p></div>
-    <div class="triplet">${options}</div>
-    <article class="panel history-card">
+      <h1>${title}</h1><p>${connection(now, expected, wanted)}</p></div>
+    <div class="triplet">
+      <div><span>Сейчас</span><strong>${cur ? cur.slice(0,2).join(' ') : 'По-другому'}</strong></div>
+      ${cell('Жду в 2036', kE, 'Пока не знаю')}
+      ${cell('Хочу в 2036', kW, 'Пока не знаю')}
+    </div>
+    ${cards.length ? `<section class="signal-section"><h2>Это уже есть в мире</h2><div class="signal-grid">${cards.join('')}</div></section>` : ''}
+    <article class="panel logics-card"><h2>Четыре логики в этой сценке</h2>
+      ${LOGIC_ORDER.map(k => `<div class="logic-row" style="border-left:5px solid ${LOGICS[k].color}"><strong style="color:${LOGICS[k].color}">${LOGICS[k].name}</strong><p>${active.future[k][1]}</p><p class="caption">${LOGICS[k].ask}</p></div>`).join('')}
+      <p class="caption">От тебя зависит, в каких пропорциях смешивать логики. Авторская методология «Декодер будущего» Ольги Ерёминой.</p></article>
+    <article class="panel"><h2>Что выбирают другие</h2><div id="poll"><p>Загружаю ответы игроков…</p></div></article>
+    ${history ? `<article class="panel history-card">
       <p class="caption">${tip}</p><h2>${history.headline}</h2><p>${history.body}</p>
       ${link(history.source)}${history.extra ? link(history.extra) : ''}
-    </article>
-    <section class="signal-section">
-      <h2>Как ещё уже можно</h2>
-      <div class="signal-grid">${active.signals.map(([icon,title,region,text,url])=>
-        `<article class="panel signal-card"><div class="signal-top">
-          <span class="big-icon" aria-hidden="true">${icon}</span><p class="place">${region}</p></div>
-          <h3>${title}</h3><p>${text}</p>${link(['Источник',url])}</article>`).join('')}</div>
-    </section>
-    <article class="panel"><h2>Что выбирают другие</h2><div id="poll"><p>Загружаю ответы игроков…</p></div></article>
+    </article>` : ''}
     <article class="panel"><h2>Поймай сигнал</h2><p>${active.hunt}</p>
       <details id="signal-details"><summary class="summary">Мне тоже такое попадалось</summary>
         <form id="signal"><label class="signal-label" for="observation">Что попалось на глаза и где?</label>
@@ -209,7 +220,7 @@ document.addEventListener('click', event => {
   if (button.dataset.answer !== undefined) {
     picks[step] = Number(button.dataset.answer);
     step++;
-    if (step === chapters.length) result();
+    if (step >= totalSteps()) result();
     else question();
   }
 });
