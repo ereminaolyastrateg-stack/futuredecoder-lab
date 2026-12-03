@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вопрос из будущего · спроси друга</title>
+<meta name="description" content="Один вопрос о жизни через десять лет и четыре ответа — всё это уже появляется в мире, но ещё не стало нормой. Выбери свой и спроси друга.">
+<link rel="canonical" href="https://lab.futuredecoder.org/vopros/">
+<meta property="og:title" content="Вопрос из будущего: а ты что выберешь?">
+<meta property="og:description" content="Четыре ответа, которые уже появляются в мире. Выбери свой и сравни с другом.">
+<meta property="og:image" content="https://lab.futuredecoder.org/2036/hero.webp">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "de40836b4b2743108a9ba81513f20f13"}'></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fdfefc;--ink:#161819;--muted:#4f5a63;--line:#dde3e5;--blue:#244bc8;--sun:#f2b81c;--green:#2f8f5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Fira Sans",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+.top{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:30px;line-height:1.1;margin:6px 0 10px;font-weight:800}
+h2{font-size:22px;line-height:1.2;margin:18px 0 8px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.qcard,.ans{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;cursor:pointer}
+.qcard b{display:block;font-size:19px;line-height:1.25}
+.qcard span{font-size:14px;color:var(--muted)}
+.ans{font-size:17px;line-height:1.35}
+.ans:hover,.qcard:hover{border-color:var(--ink)}
+.ask{background:var(--sun);border-radius:18px;padding:16px;margin:8px 0 6px}
+.ask h1{margin:0}
+.tag{display:inline-block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:#fff3cf;border-radius:8px;padding:3px 8px;margin-bottom:8px}
+.pick{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:16px;margin:12px 0}
+.pick .who{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pick .t{font-size:19px;font-weight:700;line-height:1.3;margin:4px 0 10px}
+.sig{background:#f3f6f8;border-radius:12px;padding:10px 12px;font-size:15px}
+.sig b{display:block}
+.sig a{color:var(--blue)}
+.btn{display:block;width:100%;font:inherit;font-weight:800;font-size:18px;border:0;border-radius:14px;padding:15px;margin:10px 0;background:var(--blue);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.match{font-size:22px;font-weight:800;margin:14px 0 6px}
+.talk{background:#f1faf4;border:2px solid var(--green);border-radius:16px;padding:14px 16px;margin:14px 0}
+.talk li{margin:4px 0}
+.back{font:inherit;font-size:14px;font-weight:600;background:none;border:0;color:var(--muted);padding:4px 0;cursor:pointer}
+.note{font-size:13px;color:var(--muted);margin-top:24px}
+.note a{color:inherit}
+.copybox{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// Вопросы о жизни через десять лет. Каждый ответ — то, что ещё не норма, но уже появляется в мире
+// (фронтирные сигналы из сада Декодера: futuredecoder.org/materialy/signaly).
+const G='https://futuredecoder.org/materialy/signaly/';
+const Q=[
+ {id:'learn',ask:'Чему и как я буду учиться, чтобы не отстать?',a:[
+  ['Каждый мой навык — проверяемая цифровая запись. Работодатель видит доказательства, а не диплом.','Навык как проверяемая запись','Достижение связывается с тем, кто его подтвердил, с критерием и с доказательством — и переезжает с человеком.',G+'obrazovanie/sig-edu-007'],
+  ['Строю учёбу вокруг своего проекта: беру ровно то, что нужно для моего дела.','Учёба вокруг своей жизни','Есть колледжи, где взрослые сами строят план обучения вокруг своей работы и своего проекта.',G+'obrazovanie/sig-edu-027'],
+  ['Учусь по общей программе для всего мира, но в мастерской у дома — и сдаю не экзамен, а сделанную вещь.','Общая программа, местные мастерские','Одна программа идёт сразу в десятках мастерских по миру, а навык подтверждается задокументированной работой.',G+'obrazovanie/sig-edu-010'],
+  ['Собираем кружок: вести его может не эксперт, мы учимся друг у друга.','Кружки без эксперта','Группы осваивают открытые материалы вместе, а ведёт их фасилитатор, а не профессор.',G+'obrazovanie/sig-edu-025']]},
+ {id:'kids',ask:'Как будет учиться мой ребёнок?',a:[
+  ['Его день ведёт цифровая среда: сценарий занятий и постоянная оценка прогресса.','Цифровой детский сад','Цифровая среда соединяет сценарий занятия и непрерывную оценку прогресса каждого ребёнка.',G+'obrazovanie/sig-edu-001'],
+  ['Он сам решает, чем заполнить свой день, а взрослые помогают это довести до дела.','Дети сами собирают свой день','Есть школы, где ученики сами выбирают, чем заняться, и вместе пересматривают правила.',G+'obrazovanie/sig-edu-030'],
+  ['Учится в музеях и мастерских города — это часть общей школы для всех.','Город как школа','Музеи и культурные пространства начинают рассматривать как места обучения для всех.',G+'obrazovanie/sig-edu-013'],
+  ['Сначала его собственный проект, а потом школа засчитывает знания, которые в нём появились.','Сначала проект, потом зачёт','Проект ученика связывается с учебными единицами: зачёт ставят за то, что реально освоено в деле.',G+'obrazovanie/sig-edu-040']]},
+ {id:'work',ask:'Что будет с моей работой, когда ИИ заберёт часть задач?',a:[
+  ['Команды станут плоскими: у руководителя двенадцать человек, остальное координируют системы.','Великое уплощение','Вакансий среднего менеджмента стало на 40% меньше, а у руководителя вместо пяти подчинённых теперь двенадцать.',G+'2026-11-12/sig-2026-007'],
+  ['Ухожу в независимые: свой продукт и свои клиенты.','Независимые богатеют','Миллионы независимых специалистов уже зарабатывают больше, чем в найме, — и разрыв между ними растёт.',G+'2026-11-12/sig-2026-006'],
+  ['Иду туда, где людей не хватает везде: уход и медицина, по договорам между странами.','Борьба за сиделок','Стареющие страны перебивают друг у друга медиков и сиделок: большинство новых потоков идёт по межгосударственным соглашениям.',G+'2026-11-12/sig-2026-016'],
+  ['Продаю то, чего нет у машины: живое общение и внимание.','Бюро живых людей','Люди, потерявшие работу из-за нейросетей, открывают платный сервис живого общения.',G+'2026-11-12/sig-2026-009']]},
+ {id:'ai',ask:'Как я буду жить рядом с ИИ?',a:[
+  ['Мой агент сам ищет, торгуется и платит за меня.','Агенты платят за нас','Платёжные системы строят протоколы, по которым ИИ-агенты сами находят, договариваются и платят.',G+'2026-11-12/sig-2026-001'],
+  ['Запускаю открытую модель у себя: она моя и работает без чужого сервера.','Открытые модели','Модели с открытыми весами скачивают миллионы — их можно запускать у себя и не зависеть от одной компании.',G+'2026-11-12/sig-2026-004'],
+  ['ИИ есть везде, как электричество: агенты и умные устройства у большинства людей.','ИИ для всех по плану','Есть страна, где по государственному плану агенты и умные устройства к 2027 году должны быть у 70% людей.',G+'2026-11-12/sig-2026-003'],
+  ['Мы сообща решаем, где ИИ можно, а где нет — например, в школе наших детей.','Право отключить ИИ','Родители требуют права отключать ИИ в школьном поиске, школьные советы обсуждают мораторий.',G+'2026-11-12/sig-2026-042']]},
+ {id:'trust',ask:'Кому я буду доверять, когда всё может сделать ИИ?',a:[
+  ['ИИ-советнику: он видит больше данных, чем я.','ИИ советует коллекционерам','Советами ИИ при покупке искусства пользуются 22% коллекционеров — два года назад было 4%.',G+'2026-11-12/sig-2026-002'],
+  ['Тому, что могу проверить сам: умение различать стало главным навыком.','Кризис проверки человека','Институт будущего называет умение различать главным мягким навыком, а проверку, что перед тобой человек, — новым кризисом.',G+'2026-11-12/sig-2026-041'],
+  ['Только своим — людям с теми же ценностями.','Доверие только своим','70% людей опасаются доверять тем, у кого другие ценности, взгляды или происхождение.',G+'2026-11-12/sig-2026-015'],
+  ['Тем, с кем договариваюсь напрямую, без посредников и алгоритмов.','Напрямую у автора','69% коллекционеров покупают напрямую у художников — вдвое больше, чем два года назад.',G+'2026-11-12/sig-2026-046']]},
+ {id:'value',ask:'Что будет по-настоящему ценным, когда всё можно сгенерировать?',a:[
+  ['Ничего особенного: платформы сами делают контент с ИИ, и это нормально.','Кино с ИИ на поток','Стриминговая платформа сделала с помощью ИИ около 300 тайтлов.',G+'2026-11-12/sig-2026-024'],
+  ['То, что я храню для себя и показываю только близким.','Коллекция для своих','Молодые коллекционеры вдвое чаще других показывают коллекцию только домашним и близким.',G+'2026-11-12/sig-2026-014'],
+  ['Общие истории, которые смотрит весь мир одновременно.','Мультфильм на весь мир','Мультфильм год подряд держится в мировом топе стриминга — около 640 млн просмотров.',G+'2026-11-12/sig-2026-039'],
+  ['Сделанное руками живого человека — и видно, как оно делалось.','Модный дом рисует руками','Модный дом делает праздничную кампанию ручной иллюстрацией и показывает процесс работы.',G+'2026-11-12/sig-2026-040']]}
+];
+const API='https://futuredecoder-bot.futuredecoder.workers.dev';
+const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function uid(){if(TG&&TG.initDataUnsafe.user)return 'tg'+TG.initDataUnsafe.user.id;try{let u=localStorage.getItem('fd-uid');if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('fd-uid',u)}return u}catch(e){return 'anon'}}
+function ev(e,s){try{fetch(API+'/ev',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({g:'vopros',e,s:s||'',u:uid()})})}catch(x){}}
+function order(q){const seed=[...q.id].reduce((x,c)=>x+c.charCodeAt(0),0);return [0,1,2,3].map(i=>[i,(i*5+seed)%7]).sort((a,b)=>a[1]-b[1]).map(p=>p[0])}
+const params=new URLSearchParams(location.search);
+let S={v:'home',q:null,mine:null,friend:null,name:''};
+const fp=params.get('f');if(fp){const[qi,ai,...nm]=fp.split('.');const q=Q.find(x=>x.id===qi);if(q&&q.a[+ai]){S={v:'ask',q,mine:null,friend:+ai,name:decodeURIComponent(nm.join('.')||'')}}}
+const qp=params.get('q')||(TG&&TG.initDataUnsafe&&(TG.initDataUnsafe.start_param||'').replace(/^q_/,''));
+if(!fp&&qp){const q=Q.find(x=>x.id===qp);if(q)S={v:'ask',q,mine:null,friend:null}}
+function back(){if(S.v==='ask'&&!S.friend)S.v='home';else if(S.v==='mine')S.v='ask';else S.v='home';render()}
+if(TG){try{TG.ready();TG.expand()}catch(e){}TG.BackButton&&TG.BackButton.onClick(back)}
+function sigBox(a){return `<div class="sig"><b>Уже появляется: ${esc(a[1])}</b>${esc(a[2])} <a href="${a[3]}" target="_blank" rel="noopener">Подробнее в саду Декодера</a></div>`}
+function render(){
+ if(TG&&TG.BackButton){S.v==='home'?TG.BackButton.hide():TG.BackButton.show()}
+ const bk=S.v!=='home'&&!TG?'<button class="back" data-a="back">← Назад</button>':'';
+ if(S.v==='home'){app.innerHTML=`<div class="top">Лаборатория «Архитектура человека»</div><h1>Вопрос из будущего</h1>
+  <p>Один вопрос о жизни через десять лет и четыре ответа. Каждый ответ — то, что ещё не стало нормой, но уже появляется в мире.</p>
+  <p class="muted">Выбери свой ответ и спроси друга: совпадёт ли ваше будущее?</p>
+  ${Q.map(q=>`<button class="qcard" data-q="${q.id}"><b>${esc(q.ask)}</b><span>4 ответа · спросить друга</span></button>`).join('')}
+  <p class="note">Сигналы — из сада Декодера будущего. Авторская методология Ольги Ерёминой. <a href="/">Лаборатория «Архитектура человека»</a></p>`;}
+ else if(S.v==='ask'){const q=S.q;app.innerHTML=bk+(S.friend!=null?`<div class="tag">${S.name?esc(S.name)+' ждёт':'Тебя ждут'} — друг уже ответил</div>`:'')+`<div class="ask"><h1>${esc(q.ask)}</h1></div>
+  <p class="muted">Всё это ещё не норма, но уже появляется. Что из этого будет про тебя?</p>
+  ${order(q).map(i=>`<button class="ans" data-ans="${i}">${esc(q.a[i][0])}</button>`).join('')}`;}
+ else if(S.v==='mine'){const q=S.q,a=q.a[S.mine];app.innerHTML=bk+`<div class="ask"><h1>${esc(q.ask)}</h1></div>
+  <div class="pick"><div class="who">Твой ответ</div><div class="t">${esc(a[0])}</div>${sigBox(a)}</div>
+  <h2>А что выберет твой близкий?</h2><p>Он увидит тот же вопрос, но не твой ответ. Узнаете, совпадает ли ваше будущее.</p>
+  <input class="copybox" id="nm" placeholder="Как тебя подписать (необязательно)" value="${esc(S.name)}">
+  <button class="btn" data-a="share">Спросить друга</button><div id="sharebox"></div>
+  <button class="btn alt" data-a="home">Другой вопрос</button>`;}
+ else if(S.v==='cmp'){const q=S.q,me=q.a[S.mine],fr=q.a[S.friend],same=S.mine===S.friend;app.innerHTML=bk+`<div class="ask"><h1>${esc(q.ask)}</h1></div>
+  <div class="match">${same?'Ваше будущее совпало':'Вы видите разное будущее'}</div>
+  <div class="pick"><div class="who">${S.name?esc(S.name):'Друг'}</div><div class="t">${esc(fr[0])}</div>${sigBox(fr)}</div>
+  ${same?'':`<div class="pick"><div class="who">Ты</div><div class="t">${esc(me[0])}</div>${sigBox(me)}</div>`}
+  <div class="talk"><b>Обсудите вместе</b><ul>
+   <li>${same?'Что вам нужно сделать уже в этом году, чтобы это стало вашей жизнью?':'Что в ответе другого тебя пугает, а что привлекает?'}</li>
+   <li>Это уже есть в мире. Где вы видели что-то похожее рядом с собой?</li>
+   <li>${same?'Чего вы оба не выбрали — и почему?':'Можно ли совместить оба ответа в одной жизни?'}</li></ul></div>
+  <button class="btn" data-a="shareback">Отправить свой ответ в ответ</button><div id="sharebox"></div>
+  <button class="btn alt" data-a="home">Другие вопросы</button>
+  <p class="note">Хочешь собрать свой проект будущего целиком? <a href="/">Лаборатория «Архитектура человека»</a></p>`;}
+ window.scrollTo(0,0);
+}
+function share(qid,ai){
+ const nm=(document.getElementById('nm')||{}).value||'';S.name=nm;
+ const url=location.origin+location.pathname+'?f='+qid+'.'+ai+(nm.trim()?'.'+encodeURIComponent(nm.trim().slice(0,30)):'');
+ const text='Вопрос из будущего: «'+S.q.ask+'» Мой ответ уже есть. Угадаешь его? Выбери свой — и сравним.';
+ ev('share',qid);
+ if(TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text));return}
+ if(navigator.share){navigator.share({title:'Вопрос из будущего',text,url}).catch(()=>{});return}
+ document.getElementById('sharebox').innerHTML='<p class="muted">Скопируй ссылку и отправь:</p><input class="copybox" readonly value="'+url+'">';
+}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.q){S={v:'ask',q:Q.find(x=>x.id===b.dataset.q),mine:null,friend:null,name:''};ev('q',S.q.id);render()}
+ else if(b.dataset.ans!=null){S.mine=+b.dataset.ans;ev('pick',S.q.id);if(S.friend!=null){ev('compare',S.q.id);S.v='cmp'}else S.v='mine';render()}
+ else if(b.dataset.a==='back')back();
+ else if(b.dataset.a==='home'){S={v:'home',q:null,mine:null,friend:null,name:''};render()}
+ else if(b.dataset.a==='share')share(S.q.id,S.mine);
+ else if(b.dataset.a==='shareback'){S.name='';share(S.q.id,S.mine)}
+});
+ev('open');if(fp)ev('friend',S.q&&S.q.id);render();
+</script>
+</body>
+</html>
