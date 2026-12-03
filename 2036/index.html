@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <title>Мой проект 2036: путь назад</title>
 <meta name="description" content="Игра-бэккастинг от лаборатории «Архитектура человека»: выбери мечту 2036 года и пройди путь назад к первому шагу.">
 <link rel="canonical" href="https://lab.futuredecoder.org/2036/">
@@ -127,7 +128,7 @@ const MANIFEST=['Будущее не приходит само. Его смеш�
 const BASEQ=['Кому принадлежат ресурсы и результат: тебе (и твоим людям) или большой системе — компании, государству, общему делу?','Хочешь ли ты участвовать в самом процессе? Добавляет ли твоё участие ценности — или процесс лучше автоматизировать?'];
 const ORDER=['ЦС','ЦЗ','ДС','ДЗ'],YEARS=[2032,2029,2027];
 const MAT={1:['Так уже живут многие',85],2:['Быстро растёт',70],3:['Пока у единиц',50],4:['Пока только прототип',35]};
-const SPH=[['Еда и быт','Что у тебя на ужин и кто его приготовил'],['Работа','Чем ты занят(а) днём и с кем'],['Деньги','Откуда деньги и на что опора'],['Дом и место жизни','Где ты просыпаешься'],['Учёба и развитие','Чему и как ты учишься'],['Здоровье','Кто и как бережёт твоё здоровье'],['Семья и близкие','Как устроена жизнь с близкими'],['Смысл и вклад','Ради чего ты это делаешь']];
+const SPH=[['Еда и быт','Что у тебя на ужин и кто его приготовил'],['Работа','Чем ты занимаешься днём и с кем'],['Деньги','Откуда деньги и на что опора'],['Дом и место жизни','Где ты просыпаешься'],['Учёба и развитие','Чему и как ты учишься'],['Здоровье','Кто и как бережёт твоё здоровье'],['Семья и близкие','Как устроена жизнь с близкими'],['Смысл и вклад','Ради чего ты это делаешь']];
 const {D,S,G}=DATA;
 const dById=Object.fromEntries(D.map(d=>[d.id,d])),sById=Object.fromEntries(S.map(s=>[s.id,s]));
 const w=k=>`<span class="w" style="--c:${WORLD[k][1]}"><i></i>${WORLD[k][0]}</span>`;
@@ -143,6 +144,10 @@ const S0=()=>({st:'intro',sp:null,d:null,i:0,pick:{},shown:false,ord:[0,1,2],my:
 const LT=['Кто это сделал','Как поделили','А если кто-то жадничает или едет на халяву','Чтобы не было скучно','Сколько достаточно','Что осталось от старого'];
 const myL=i=>ST.my[i]!==undefined&&ST.my[i].trim()?ST.my[i]:Dr().L[i];
 const ST=Object.assign(S0(),{friend:readFriend()});
+const SPID={eda:'Еда и быт',rab:'Работа',fin:'Деньги',dom:'Дом и место жизни',obr:'Учёба и развитие',zdr:'Здоровье',sem:'Семья и близкие',sml:'Смысл и вклад',jok:'Джокеры'};
+(function(){const tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.initData){try{tg.ready();tg.expand()}catch(e){}}
+ let q=new URLSearchParams(location.search).get('sp');if(!q&&tg&&tg.initDataUnsafe)q=(tg.initDataUnsafe.start_param||'').replace(/^sp_/,'');
+ if(q&&SPID[q]&&!ST.friend){ST.sp=SPID[q];ST.st=q==='jok'?'jwarn':'dreams'}})();
 const app=document.getElementById('app');
 const go=st=>{ST.st=st;render();window.scrollTo(0,0)};
 const Dr=()=>dById[ST.d];
@@ -169,7 +174,9 @@ const ACT={
  share:()=>{const nm=app.querySelector('[data-in=name]');if(nm)ST.name=nm.value;const my={};Object.keys(ST.my).forEach(k=>{if(ST.my[k].trim())my[k]=ST.my[k].slice(0,200)});const d={d:ST.d,s:myIds(),o:ST.ord,m:my,n:ST.name.slice(0,30)};
   const code=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d)))));
   const url=location.href.split(/[?#]/)[0]+'?f='+code;
-  const msg=`Я собрал(а) свой путь к проекту «${Dr().t}» в 2036 году. Пройди этот же проект — посмотрим, как ты видишь эту картинку и где мы совпадаем.`;
+  const msg=`Вот мой путь к проекту «${Dr().t}» в 2036 году. Пройди этот же проект — посмотрим, как ты видишь эту картинку и где мы совпадаем.`;
+  const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
+  if(TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(msg));return}
   if(navigator.share){navigator.share({title:'Мой проект 2036',text:msg,url}).catch(()=>{})}
   else{try{navigator.clipboard.writeText(msg+' '+url);ST.copied=true}catch(e){ST.copied=url}render()}},
  cmp:()=>go('cmp'),
