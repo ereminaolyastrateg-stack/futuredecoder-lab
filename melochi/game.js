@@ -1,6 +1,6 @@
 const app = document.querySelector('#app');
 const storageKey = 'future-decoder-small-choices-world';
-const chapters = ['Сейчас','2036 · Как будет','2036 · Как хочу','Взгляд в 2016-й'];
+const chapters = ['Сейчас','2036 · Как будет','2036 · Как хочу','Взгляд назад'];
 const API = 'https://futuredecoder-bot.futuredecoder.workers.dev';
 const TG = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
 const TGID = TG && TG.initDataUnsafe && TG.initDataUnsafe.user ? TG.initDataUnsafe.user.id : null;
@@ -66,11 +66,11 @@ function home() {
   draw(`<section class="hero">
     <div class="hero-copy"><p class="caption">Одна сценка · четыре хода</p>
     <h1>Будущее в мелочах</h1>
-    <p>Вспомни свой последний выбор, загляни в 2036-й и угадай, что уже было десять лет назад.</p>
+    <p>Вспомни свой последний выбор, загляни в 2036-й и угадай, что уже было раньше. Все варианты будущего — то, что ещё не норма, но уже появляется.</p>
     <button class="btn" type="button" data-scene="${next.id}">${Object.keys(game).length === 0 ? 'Начать: ' + next.title : 'Следующая сценка'}</button></div>
     <div class="hero-visual" aria-hidden="true">
-      <div class="doodles"><span>☕</span><span>🥐</span></div>
-      <img src="hero.webp" alt="" width="900" height="600">
+      <div class="doodles"><span>🧾</span><span>🔧</span></div>
+      <img src="../2036/hero.webp" alt="" width="960" height="540">
     </div></section>
     <h2 class="scene-list-title">Выбери момент из жизни</h2>
     ${plan ? '<p class="caption">Новая сценка приходит в бот раз в несколько дней.</p>' : ''}
@@ -150,7 +150,7 @@ function signalCard(k, label) {
   const L = LOGICS[k], [title, text, url] = active.signals[k];
   return `<article class="panel signal-card" style="border-top:6px solid ${L.color}">
     <p class="place" style="color:${L.color}">${label} · ${L.name}</p>
-    <h3>${title}</h3><p>Уже есть в мире: ${text}</p>${link(['Источник', url])}</article>`;
+    <h3>${title}</h3><p>Уже есть в мире: ${text}</p>${link(['Сигнал в саду Декодера', url])}</article>`;
 }
 
 function result() {
