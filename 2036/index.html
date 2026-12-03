@@ -81,8 +81,14 @@ a.btn{display:block;text-align:center;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
-.anchor{background:#fff8e6;border-radius:16px;padding:12px 14px;margin:6px 0 12px;font-size:17px}
-.anchor .k{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--CZ)}
+.anchor{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid var(--c);border-radius:18px;padding:14px;margin:8px 0 0;box-shadow:0 4px 0 var(--c)}
+.anchor .ai{flex:0 0 88px;height:88px;border-radius:12px;background-size:cover;background-position:center}
+.anchor .ab{min-width:0}
+.anchor .k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.anchor .at{font-size:22px;font-weight:800;line-height:1.15;margin-top:2px}
+.anchor .ad{font-size:14px;color:var(--muted);margin-top:4px}
+.bridge{display:flex;gap:10px;align-items:center;margin:10px 4px 4px;font-size:16px}
+.bridge .ar{flex:0 0 34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
 .o{grid-template-columns:96px 1fr;align-items:center;gap:12px}
 .o .th{width:96px;aspect-ratio:16/9;border-radius:8px;background-size:cover;background-position:center}
 .o .tx{display:grid;gap:4px}
@@ -237,11 +243,12 @@ ${d.w!=='любой'?`<div class="ly"><b>Логика «${LN(d.w)}»</b>${LOGIC[
 <p class="src">В конце строки «как это устроено» можно будет поправить под себя.</p>
 <button class="btn" data-act="back">Пройти назад: как я сюда попаду?</button>`},
 step:()=>{const y=YEARS[ST.i],os=opts(ST.d,y),p=ST.pick[y],first=ST.i===2;
- const prev=ST.i?sById[ST.pick[YEARS[ST.i-1]]].t:Dr().t+'. '+Dr().d;
+ const po=ST.i?sById[ST.pick[YEARS[ST.i-1]]]:null,py=ST.i?YEARS[ST.i-1]:2036,pw=po?po.w:Dr().w;
  return `<div class="hud"><span>Шаг назад · <b>${y}</b></span><span>${ST.i+1} из 3</span></div>
 <div class="track">${YEARS.map((_,j)=>`<i class="${j<=ST.i?'on':''}"></i>`).join('')}</div>
-<div class="anchor"><div class="k">${ST.i?'Твой выбор для '+YEARS[ST.i-1]+' года':'Твоя цель в 2036 году'}</div>${prev}</div>
-<h2>${first?'2027 год. С чего всё начинается?':y+' год. Что происходит до этого?'}</h2>
+<div class="anchor" style="--c:${WORLD[pw][1]}">${po?'':`<span class="ai" style="background-image:url(${Dr().img})"></span>`}<div class="ab"><div class="k">${po?'Твой шаг · '+py:'Твоя цель · 2036'}</div><div class="at">${po?po.t:Dr().t}</div>${po?'':`<div class="ad">${Dr().d}</div>`}</div></div>
+<div class="bridge"><span class="ar">↑</span><span>${first?'А с чего всё начинается в <b>2027</b> году?':'Чтобы это случилось, что должно произойти раньше, в <b>'+y+'</b> году?'}</span></div>
+<h2>Выбери один шаг</h2>
 <div class="opts">${os.map(o=>`<button class="o ${p===o.id?'on':''}" style="--c:${WORLD[o.w][1]}" data-act="opt" data-v="${o.id}" aria-pressed="${p===o.id}"><span class="th" style="background-image:url(${D.find(x=>x.sp===Dr().sp&&x.w===o.w)?.img||Dr().img})"></span><span class="tx">${w(o.w)}<span class="t">${o.t}</span>${cost(o.c)}</span></button>`).join('')}</div>
 ${ST.shown?(()=>{const o=sById[p],s=G[o.s];return `<div class="rv"><div class="good"><b>Уже хорошо:</b> ${lc(o.g)}.</div>
 <span class="mat m${o.m}">Такой шаг: ${lc(MAT[o.m][0])}</span><div class="src">Уже есть в мире:</div>${sigBox(s)}</div>
