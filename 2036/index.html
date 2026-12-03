@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "de40836b4b2743108a9ba81513f20f13"}'></script>
 <title>Мой проект 2036: путь назад</title>
 <meta name="description" content="Игра-бэккастинг от лаборатории «Архитектура человека»: выбери мечту 2036 года и пройди путь назад к первому шагу.">
 <link rel="canonical" href="https://lab.futuredecoder.org/2036/">
@@ -81,12 +82,19 @@ a.btn{display:block;text-align:center;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
-.anchor{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid var(--c);border-radius:18px;padding:14px;margin:8px 0 0;box-shadow:0 4px 0 var(--c)}
+.anchor{background:var(--c);color:#fff;border-radius:18px;margin:8px 0 0;box-shadow:0 5px 0 rgba(0,0,0,.18);overflow:hidden}
+.anchor .atop{display:flex;gap:12px;align-items:center;padding:16px}
+.anchor .aq{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.22);padding:12px 16px;font-size:16px;line-height:1.3}
+.anchor .aq .ar{flex:0 0 30px;height:30px;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;font-weight:800;font-size:18px}
+.anchor .k,.anchor .ad{color:#fff!important;opacity:.9}
+.pick{font-size:15px;font-weight:700;color:var(--muted);margin:16px 0 8px}
+.topback{font:inherit;font-size:14px;font-weight:600;background:none;border:0;color:var(--muted);padding:4px 0;margin:0 0 4px;cursor:pointer}
+.rv{scroll-margin-top:12px}
 .anchor .ai{flex:0 0 88px;height:88px;border-radius:12px;background-size:cover;background-position:center}
 .anchor .ab{min-width:0}
-.anchor .k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.anchor .k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .anchor .at{font-size:22px;font-weight:800;line-height:1.15;margin-top:2px}
-.anchor .ad{font-size:14px;color:var(--muted);margin-top:4px}
+.anchor .ad{font-size:14px;margin-top:4px}
 .bridge{display:flex;gap:10px;align-items:center;margin:10px 4px 4px;font-size:16px}
 .bridge .ar{flex:0 0 34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
 .o{grid-template-columns:96px 1fr;align-items:center;gap:12px}
@@ -153,37 +161,47 @@ const myL=i=>ST.my[i]!==undefined&&ST.my[i].trim()?ST.my[i]:Dr().L[i];
 const ST=Object.assign(S0(),{friend:readFriend()});
 const DRIP=['Еда и быт','Дом и место жизни','Работа','Деньги','Учёба и развитие','Здоровье','Семья и близкие','Смысл и вклад','Джокеры'];
 const BOTAPI='https://futuredecoder-bot.futuredecoder.workers.dev/open';
-function wait(s){if(ST.day==null)return '';const i=DRIP.indexOf(s);if(i<0)return '';const n=i*3-ST.day;if(n<=0)return '';return n===1?'откроется завтра':'откроется через '+n+' '+(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'дня':'дней')}
+function evUid(){const t=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;if(t)return 'tg'+t.id;try{let u=localStorage.getItem('fd-uid');if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('fd-uid',u)}return u}catch(e){return 'anon'}}
+function ev(e,s){try{fetch(BOTAPI.replace('/open','/ev'),{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({g:'p2036',e,s:s||'',u:evUid()})})}catch(x){}}
+function wait(s){if(ST.day==null)return '';const id=Object.keys(SPID).find(k=>SPID[k]===s);const p=ST.plan&&ST.plan.find(x=>x.id===id);const i=DRIP.indexOf(s);if(i<0)return '';const n=(p?p.day:i*3)-ST.day;if(n<=0)return '';return n===1?'откроется завтра':'откроется через '+n+' '+(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'дня':'дней')}
 const SPID={eda:'Еда и быт',rab:'Работа',fin:'Деньги',dom:'Дом и место жизни',obr:'Учёба и развитие',zdr:'Здоровье',sem:'Семья и близкие',sml:'Смысл и вклад',jok:'Джокеры'};
 (function(){const tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.initData){try{tg.ready();tg.expand()}catch(e){}}
  let q=new URLSearchParams(location.search).get('sp');if(!q&&tg&&tg.initDataUnsafe)q=(tg.initDataUnsafe.start_param||'').replace(/^sp_/,'');
  if(q&&SPID[q]&&!ST.friend){ST.sp=SPID[q];ST.st=q==='jok'?'jwarn':'dreams'}
  const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id;
- if(uid){ST.day=0;fetch(BOTAPI+'?id='+uid).then(r=>r.json()).then(j=>{ST.day=typeof j.d==='number'?j.d:0;if(ST.st==='spheres')render()}).catch(()=>{ST.day=null;if(ST.st==='spheres')render()})}})();
+ if(uid){ST.day=0;fetch(BOTAPI+'?id='+uid).then(r=>r.json()).then(j=>{ST.day=typeof j.d==='number'?j.d:0;ST.plan=j.plan||null;if(ST.st==='spheres')render()}).catch(()=>{ST.day=null;if(ST.st==='spheres')render()})}})();
+ev('open');if(ST.friend)ev('friend',ST.friend.d);
 const app=document.getElementById('app');
 const go=st=>{ST.st=st;render();window.scrollTo(0,0)};
 const Dr=()=>dById[ST.d];
-function render(){app.innerHTML=V[ST.st]();app.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>ACT[b.dataset.act](b.dataset.v)));
+const BACK={logics:()=>ACT.lback(),spheres:()=>go('intro'),jwarn:()=>go('spheres'),dreams:()=>go('spheres'),dream:()=>go('dreams'),
+ step:()=>{ST.shown=false;if(ST.i>0){ST.i--;ST.shown=!!ST.pick[YEARS[ST.i]];go('step')}else go('dream')},
+ tl:()=>{ST.i=2;ST.shown=true;go('step')},cmp:()=>go('tl')};
+const TGW=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
+if(TGW&&TGW.BackButton)TGW.BackButton.onClick(()=>{const f=BACK[ST.st];if(f)f()});
+function render(){const bk=BACK[ST.st];app.innerHTML=(bk&&!TGW?'<button class="topback" data-act="nav">← Назад</button>':'')+V[ST.st]();
+ if(TGW&&TGW.BackButton){bk?TGW.BackButton.show():TGW.BackButton.hide()}app.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>ACT[b.dataset.act](b.dataset.v)));
  app.querySelectorAll('[data-in]').forEach(el=>el.addEventListener('input',()=>{ST[el.dataset.in]=el.value}))}
 const path=(ids,ord=[0,1,2])=>ord.map((i,slot)=>[YEARS[slot],sById[ids[i]]]);
 const myIds=()=>YEARS.map(y=>ST.pick[y]);
 const ACT={
  start:()=>go('spheres'),
+ nav:()=>{const f=BACK[ST.st];if(f)f()},
  same:()=>{ST.d=ST.friend.d;ST.sp=dById[ST.d].sp;go('dream')},
  sp:v=>{ST.sp=v;go(v==='Джокеры'?'jwarn':'dreams')},
  jok:()=>go('dreams'),
- dream:v=>{ST.d=v;go('dream')},
+ dream:v=>{ST.d=v;ev('dream',v);go('dream')},
  back:()=>{ST.i=0;ST.pick={};ST.shown=false;ST.ord=[0,1,2];ST.my={};go('step')},
- opt:v=>{ST.pick[YEARS[ST.i]]=v;ST.shown=true;render()},
- next:()=>{ST.shown=false;if(ST.i<2){ST.i++;go('step')}else go('tl')},
+ opt:v=>{ST.pick[YEARS[ST.i]]=v;ST.shown=true;render();const r=app.querySelector('.rv');if(r)setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),60)},
+ next:()=>{ST.shown=false;if(ST.i<2){ST.i++;go('step')}else{ev('finish',ST.d);go('tl')}},
  ed:v=>{ST.edit=+v;render();const t=app.querySelector('[data-in=edtxt]');if(t)t.focus()},
- edsave:()=>{const t=app.querySelector('[data-in=edtxt]');ST.my[ST.edit]=t?t.value:'';ST.edit=null;render()},
+ edsave:()=>{ev('edit',ST.d);const t=app.querySelector('[data-in=edtxt]');ST.my[ST.edit]=t?t.value:'';ST.edit=null;render()},
  edreset:v=>{delete ST.my[+v];ST.edit=null;render()},
  tl:()=>go('tl'),
  mv:v=>{const[a,b]=v.split(',').map(Number);[ST.ord[a],ST.ord[b]]=[ST.ord[b],ST.ord[a]];render()},
  again:()=>ACT.back(),
  other:()=>go('spheres'),
- share:()=>{const nm=app.querySelector('[data-in=name]');if(nm)ST.name=nm.value;const my={};Object.keys(ST.my).forEach(k=>{if(ST.my[k].trim())my[k]=ST.my[k].slice(0,200)});const d={d:ST.d,s:myIds(),o:ST.ord,m:my,n:ST.name.slice(0,30)};
+ share:()=>{ev('share',ST.d);const nm=app.querySelector('[data-in=name]');if(nm)ST.name=nm.value;const my={};Object.keys(ST.my).forEach(k=>{if(ST.my[k].trim())my[k]=ST.my[k].slice(0,200)});const d={d:ST.d,s:myIds(),o:ST.ord,m:my,n:ST.name.slice(0,30)};
   const code=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d)))));
   const url=location.href.split(/[?#]/)[0]+'?f='+code;
   const msg=`Вот мой путь к проекту «${Dr().t}» в 2036 году. Пройди этот же проект — посмотрим, как ты видишь эту картинку и где мы совпадаем.`;
@@ -191,7 +209,7 @@ const ACT={
   if(TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(msg));return}
   if(navigator.share){navigator.share({title:'Мой проект 2036',text:msg,url}).catch(()=>{})}
   else{try{navigator.clipboard.writeText(msg+' '+url);ST.copied=true}catch(e){ST.copied=url}render()}},
- cmp:()=>go('cmp'),
+ cmp:()=>{ev('compare',ST.d);go('cmp')},
  logics:()=>{ST.from=ST.st;go('logics')},
  lback:()=>go(ST.from||'intro')
 };
@@ -246,9 +264,8 @@ step:()=>{const y=YEARS[ST.i],os=opts(ST.d,y),p=ST.pick[y],first=ST.i===2;
  const po=ST.i?sById[ST.pick[YEARS[ST.i-1]]]:null,py=ST.i?YEARS[ST.i-1]:2036,pw=po?po.w:Dr().w;
  return `<div class="hud"><span>Шаг назад · <b>${y}</b></span><span>${ST.i+1} из 3</span></div>
 <div class="track">${YEARS.map((_,j)=>`<i class="${j<=ST.i?'on':''}"></i>`).join('')}</div>
-<div class="anchor" style="--c:${WORLD[pw][1]}">${po?'':`<span class="ai" style="background-image:url(${Dr().img})"></span>`}<div class="ab"><div class="k">${po?'Твой шаг · '+py:'Твоя цель · 2036'}</div><div class="at">${po?po.t:Dr().t}</div>${po?'':`<div class="ad">${Dr().d}</div>`}</div></div>
-<div class="bridge"><span class="ar">↑</span><span>${first?'А с чего всё начинается в <b>2027</b> году?':'Чтобы это случилось, что должно произойти раньше, в <b>'+y+'</b> году?'}</span></div>
-<h2>Выбери один шаг</h2>
+<div class="anchor" style="--c:${WORLD[pw][1]}"><div class="atop">${po?'':`<span class="ai" style="background-image:url(${Dr().img})"></span>`}<div class="ab"><div class="k">${po?'Твой шаг · '+py:'Твоя цель · 2036'}</div><div class="at">${po?po.t:Dr().t}</div>${po?'':`<div class="ad">${Dr().d}</div>`}</div></div><div class="aq"><span class="ar">↓</span><span>${first?'С чего всё начинается в <b>2027</b> году?':'Что должно произойти раньше, в <b>'+y+'</b> году, чтобы это случилось?'}</span></div></div>
+<h3 class="pick">Выбери шаг, который ${po?'ведёт к шагу':'ведёт к цели'} наверху</h3>
 <div class="opts">${os.map(o=>`<button class="o ${p===o.id?'on':''}" style="--c:${WORLD[o.w][1]}" data-act="opt" data-v="${o.id}" aria-pressed="${p===o.id}"><span class="th" style="background-image:url(${D.find(x=>x.sp===Dr().sp&&x.w===o.w)?.img||Dr().img})"></span><span class="tx">${w(o.w)}<span class="t">${o.t}</span>${cost(o.c)}</span></button>`).join('')}</div>
 ${ST.shown?(()=>{const o=sById[p],s=G[o.s];return `<div class="rv"><div class="good"><b>Уже хорошо:</b> ${lc(o.g)}.</div>
 <span class="mat m${o.m}">Такой шаг: ${lc(MAT[o.m][0])}</span><div class="src">Уже есть в мире:</div>${sigBox(s)}</div>

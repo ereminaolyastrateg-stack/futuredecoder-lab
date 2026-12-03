@@ -1,11 +1,12 @@
 // Telegram-бот лаборатории «Архитектура человека» — @futuredecoderlab_bot
-// Cloudflare Worker. Нужны: KV-привязка BOT, секреты BOT_TOKEN и WEBHOOK_SECRET, переменная ADMIN_ID.
+// Cloudflare Worker. Нужны: KV-привязка BOT, база D1 с привязкой DB, секреты BOT_TOKEN и WEBHOOK_SECRET, переменная ADMIN_ID.
 // Кроны: "*/5 * * * *" (разносит очередь рассылок) и "0 8 * * *" (каждый день: сферы и сигнал недели по понедельникам).
 
 const GAME = 'https://lab.futuredecoder.org/2036/';
 const LAB = 'https://lab.futuredecoder.org/';
 const SIGNALS = 'https://lab.futuredecoder.org/2036/signals.json';
-const EVERY_DAYS = 3;     // новая сфера раз в 3 дня
+const MELOCHI = 'https://lab.futuredecoder.org/melochi/';
+const EVERY_DAYS = 3;     // что-то новое раз в 3 дня: сферы игры 2036 и сценки «Будущего в мелочах» по очереди
 const PER_RUN = 40;       // сколько сообщений за один запуск (лимит бесплатного Cloudflare — 50 запросов)
 
 // Порядок сфер. Первая приходит сразу после /start, дальше по одной раз в EVERY_DAYS дней.
@@ -19,11 +20,28 @@ const SPHERES = [
   ['sem', 'Семья и близкие', 'Как устроена жизнь с близкими в 2036 году?\n\nОткрылась сфера «Семья и близкие». Здесь особенно интересно позвать кого-то из них пройти тот же проект — и посмотреть, где ваши картинки совпадают.'],
   ['sml', 'Смысл и вклад', 'Ради чего ты всё это делаешь?\n\nОткрылась последняя сфера — «Смысл и вклад».'],
 ];
+// Сценки «Будущего в мелочах»
+const SCENES = [
+  ['pay', 'Как оплатить кофе?', 'Новая игра лаборатории — «Будущее в мелочах». Короткие сценки из обычной жизни.\n\nПервая — «Как оплатить кофе?». Четыре быстрых хода: как было в последний раз, чего ты ждёшь в 2036-м, чего хочется тебе — и угадай, что уже было в 2016-м.'],
+  ['dinner', 'Что на ужин?', 'Восемь вечера, все голодные, а ужин пока существует только в воображении.\n\nСценка «Что на ужин?»: как это будет в 2036-м и что уже было десять лет назад.'],
+  ['pastry', 'Что взять к кофе?', 'Кофе заказан, за стеклом булочки. А что происходит с ними вечером, когда их никто не купил?\n\nСценка «Что взять к кофе?».'],
+  ['shop', 'Где купить лампочку?', 'В коридоре перегорела лампочка. Магазин, доставка или что-то третье?\n\nСценка «Где купить лампочку?» — последняя из «Будущего в мелочах».'],
+];
+
+// Расписание: раз в EVERY_DAYS дней что-то одно. Сначала сферы и сценки по очереди, потом оставшиеся сферы.
+const PLAN = (() => {
+  const p = [], sp = SPHERES.map((x, i) => ({ t: 's', i, id: x[0] })), sc = SCENES.map((x, i) => ({ t: 'm', i, id: x[0] }));
+  while (sp.length || sc.length) { if (sp.length) p.push(sp.shift()); if (sc.length) p.push(sc.shift()); }
+  p.forEach((x, k) => x.day = k * EVERY_DAYS);
+  p.push({ t: 'f', id: 'jok', day: p.length * EVERY_DAYS });
+  return p;
+})();
+
 const FINAL = 'Все восемь сфер открыты. Можно возвращаться в любую и собирать другие пути.\n\nЕсли хочется проверить проект на прочность, есть трудные сценарии: война рядом, обвал денег, ИИ забрал профессию, болезнь.\n\nА собрать свой проект будущего целиком, со своими сигналами и людьми, можно в лаборатории «Архитектура человека».';
 
 const WELCOME = 'Привет! Это бот лаборатории «Архитектура человека».\n\nЗдесь игра «Мой проект 2036: путь назад». Ты выбираешь мечту — какой хочешь видеть свою жизнь в 2036 году — и идёшь от неё назад: 2032, 2029, 2027. На каждом шаге четыре варианта в четырёх логиках, и у каждого есть сигнал: это уже есть в мире.\n\nРаз в три дня я буду открывать новую сферу жизни. По понедельникам — сигнал недели. Иногда — анонсы игр и лаборатории.\n\nПредставления о будущем — это обычно продлённое настоящее. Давай посмотрим шире.';
 
-const HELP = 'Что я умею:\n/play — открыть игру\n/signal — случайный сигнал из будущего, которое уже наступило\n/lab — о лаборатории «Архитектура человека»\n/stop — отписаться от сообщений\n/start — подписаться снова';
+const HELP = 'Что я умею:\n/play — игры лаборатории\n/melochi — «Будущее в мелочах»\n/signal — случайный сигнал из будущего, которое уже наступило\n/lab — о лаборатории «Архитектура человека»\n/stop — отписаться от сообщений\n/start — подписаться снова';
 
 const LAB_TEXT = '«Архитектура человека» — лаборатория, где мы проектируем свою жизнь на горизонте 10 лет: по сферам, в четырёх логиках, с опорой на сигналы, которые уже есть в мире.\n\nАвторская методология «Декодер будущего» Ольги Ерёминой.';
 
@@ -55,6 +73,15 @@ function sphereMsg(n) {
   const [id, name, text] = SPHERES[n];
   return { text, reply_markup: kb([[gameBtn('Открыть: ' + name, id)]]) };
 }
+function sceneMsg(n) {
+  const [id, name, text] = SCENES[n];
+  return { text, reply_markup: kb([[{ text: 'Сыграть: ' + name, web_app: { url: MELOCHI + '?s=' + id } }]]) };
+}
+function planMsg(p) {
+  if (p.t === 's') return sphereMsg(p.i);
+  if (p.t === 'm') return sceneMsg(p.i);
+  return { text: FINAL, reply_markup: kb([[gameBtn('Трудные сценарии', 'jok')], [{ text: 'Лаборатория', url: LAB }]]) };
+}
 
 async function getSignals() {
   const r = await fetch(SIGNALS, { cf: { cacheTtl: 3600 } });
@@ -83,7 +110,8 @@ async function onMessage(env, m) {
     if (!u || u.off) await tg(env, 'sendMessage', { chat_id: chat, ...sphereMsg(0) });
     return;
   }
-  if (cmd === '/play') return tg(env, 'sendMessage', { chat_id: chat, text: 'Мой проект 2036: путь назад', reply_markup: kb([[gameBtn('Играть')]]) });
+  if (cmd === '/play') return tg(env, 'sendMessage', { chat_id: chat, text: 'Игры лаборатории:\n\n«Мой проект 2036» — выбери мечту и пройди к ней назад.\n«Будущее в мелочах» — короткие сценки из обычной жизни.', reply_markup: kb([[gameBtn('Мой проект 2036')], [{ text: 'Будущее в мелочах', web_app: { url: MELOCHI } }]]) });
+  if (cmd === '/melochi') return tg(env, 'sendMessage', { chat_id: chat, text: 'Будущее в мелочах: вспомни свой последний выбор, загляни в 2036-й и угадай, что уже было десять лет назад.', reply_markup: kb([[{ text: 'Играть', web_app: { url: MELOCHI } }]]) });
   if (cmd === '/help') return tg(env, 'sendMessage', { chat_id: chat, text: HELP });
   if (cmd === '/lab') return tg(env, 'sendMessage', { chat_id: chat, text: LAB_TEXT, reply_markup: kb([[{ text: 'Лаборатория', url: LAB }]]) });
   if (cmd === '/id') return tg(env, 'sendMessage', { chat_id: chat, text: 'Твой id: ' + chat });
@@ -108,7 +136,15 @@ async function onMessage(env, m) {
         cursor = l.list_complete ? null : l.cursor;
       } while (cursor);
       const q = JSON.parse((await env.BOT.get('jobs')) || '[]');
-      return tg(env, 'sendMessage', { chat_id: chat, text: `Всего: ${n}\nПодписаны: ${n - off}\nОтписались: ${off}\nВ очереди рассылок: ${q.length}` });
+      let extra = '';
+      try { extra = await gameStats(env); } catch (e) { extra = '\n\nСтатистика игр недоступна: ' + e.message; }
+      return tg(env, 'sendMessage', { chat_id: chat, text: `Бот\nВсего: ${n}\nПодписаны: ${n - off}\nОтписались: ${off}\nВ очереди рассылок: ${q.length}` + extra });
+    }
+    if (cmd === '/notes') {
+      await initDb(env);
+      const r = await env.DB.prepare('SELECT ts, s, t FROM notes ORDER BY ts DESC LIMIT 15').all();
+      const lines = r.results.map(x => `${new Date(x.ts).toISOString().slice(0, 10)} · ${x.s}\n${x.t}`);
+      return tg(env, 'sendMessage', { chat_id: chat, text: lines.length ? 'Последние наблюдения игроков:\n\n' + lines.join('\n\n') : 'Наблюдений пока нет.' });
     }
     if ((cmd === '/test' || cmd === '/broadcast') && !m.reply_to_message) {
       return tg(env, 'sendMessage', { chat_id: chat, text: 'Напиши пост (можно с картинкой), потом ответь на него командой /test — пришлю только тебе, или /broadcast — разошлю всем подписчикам.' });
@@ -149,11 +185,8 @@ async function runJobs(env) {
         res = await tg(env, 'sendMessage', { chat_id: id, ...signalMsg(job.signal, 'Сигнал недели') });
       } else if (job.kind === 'drip') {
         const d = dayIndex(meta.t, now);
-        if (d > 0 && d % EVERY_DAYS === 0) {
-          const n = d / EVERY_DAYS;
-          if (n < SPHERES.length) res = await tg(env, 'sendMessage', { chat_id: id, ...sphereMsg(n) });
-          else if (n === SPHERES.length) res = await tg(env, 'sendMessage', { chat_id: id, text: FINAL, reply_markup: kb([[gameBtn('Трудные сценарии', 'jok')], [{ text: 'Лаборатория', url: LAB }]]) });
-        }
+        const p = d > 0 && PLAN.find(x => x.day === d);
+        if (p) res = await tg(env, 'sendMessage', { chat_id: id, ...planMsg(p) });
       }
       if (res) {
         budget--;
@@ -184,12 +217,70 @@ async function daily(env) {
   }
 }
 
+// ---------- статистика игр (D1) ----------
+let dbReady = false;
+async function initDb(env) {
+  if (dbReady) return;
+  await env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS ev (ts INTEGER, g TEXT, e TEXT, s TEXT, u TEXT)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS ev_ts ON ev(ts)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS votes (s TEXT, u TEXT, p TEXT, ts INTEGER, PRIMARY KEY (s, u))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS notes (ts INTEGER, s TEXT, u TEXT, t TEXT)'),
+  ]);
+  dbReady = true;
+}
+const GAMES = { p2036: ['open', 'dream', 'finish', 'share', 'friend', 'compare', 'edit'], melochi: ['open', 'start', 'finish'] };
+const EV_RU = { open: 'открыли', dream: 'выбрали мечту', finish: 'дошли до результата', share: 'позвали близкого', friend: 'пришли по приглашению', compare: 'сравнили пути', edit: 'поправили слои', start: 'начали сценку' };
+const clean = (x, n) => String(x == null ? '' : x).slice(0, n);
+
+async function gameStats(env) {
+  await initDb(env);
+  const week = Date.now() - 7 * 86400000;
+  const r = await env.DB.prepare('SELECT g, e, COUNT(*) c, COUNT(DISTINCT u) uu, SUM(ts > ?) w FROM ev GROUP BY g, e').bind(week).all();
+  const v = await env.DB.prepare('SELECT COUNT(*) c FROM votes').first();
+  const nt = await env.DB.prepare('SELECT COUNT(*) c FROM notes').first();
+  const by = {};
+  r.results.forEach(x => { (by[x.g] = by[x.g] || {})[x.e] = x; });
+  const block = (g, title) => {
+    const rows = GAMES[g].filter(e => by[g] && by[g][e]).map(e => `${EV_RU[e]}: ${by[g][e].uu} чел. (за 7 дней событий: ${by[g][e].w})`);
+    return `\n\n${title}\n` + (rows.length ? rows.join('\n') : 'пока никого');
+  };
+  return block('p2036', 'Мой проект 2036') + block('melochi', 'Будущее в мелочах') + `\nответов в общий опрос: ${v.c}\nнаблюдений: ${nt.c} (смотреть — /notes)`;
+}
+
+async function onApi(env, path, body) {
+  await initDb(env);
+  const u = clean(body.u, 40), now = Date.now();
+  if (!u) return;
+  if (path === '/ev') {
+    const g = clean(body.g, 10), e = clean(body.e, 10);
+    if (!GAMES[g] || !GAMES[g].includes(e)) return;
+    await env.DB.prepare('INSERT INTO ev VALUES (?, ?, ?, ?, ?)').bind(now, g, e, clean(body.s, 30), u).run();
+  } else if (path === '/vote') {
+    const p = Array.isArray(body.p) ? body.p.slice(0, 4).map(n => Math.max(0, Math.min(9, n | 0))) : null;
+    if (!p) return;
+    await env.DB.prepare('INSERT OR REPLACE INTO votes VALUES (?, ?, ?, ?)').bind(clean(body.s, 20), u, JSON.stringify(p), now).run();
+  } else if (path === '/note') {
+    const t = clean(body.t, 300).trim();
+    if (t) await env.DB.prepare('INSERT INTO notes VALUES (?, ?, ?, ?)').bind(now, clean(body.s, 20), u, t).run();
+  }
+}
+
+async function poll(env, s) {
+  await initDb(env);
+  const r = await env.DB.prepare('SELECT p FROM votes WHERE s = ?').bind(clean(s, 20)).all();
+  const out = { n: 0, exp: {}, want: {} };
+  r.results.forEach(x => { const p = JSON.parse(x.p); out.n++; out.exp[p[1]] = (out.exp[p[1]] || 0) + 1; out.want[p[2]] = (out.want[p[2]] || 0) + 1; });
+  return out;
+}
+
 // ---------- настройка ----------
 async function setup(env, origin) {
   const out = {};
   out.webhook = await tg(env, 'setWebhook', { url: origin + '/', secret_token: env.WEBHOOK_SECRET, allowed_updates: ['message'] });
   out.commands = await tg(env, 'setMyCommands', { commands: [
-    { command: 'play', description: 'Играть: Мой проект 2036' },
+    { command: 'play', description: 'Игры лаборатории' },
+    { command: 'melochi', description: 'Будущее в мелочах' },
     { command: 'signal', description: 'Сигнал из будущего' },
     { command: 'lab', description: 'Лаборатория «Архитектура человека»' },
     { command: 'help', description: 'Что умеет бот' },
@@ -208,12 +299,20 @@ export default {
       if (url.searchParams.get('key') !== env.WEBHOOK_SECRET) return new Response('no', { status: 403 });
       return new Response(JSON.stringify(await setup(env, url.origin), null, 2), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
+    const J = { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' };
     if (req.method === 'GET' && url.pathname === '/open') {
-      // сколько дней прошло с /start — игра по этому числу решает, какие сферы уже открыты
+      // сколько дней прошло с /start и расписание — игры по ним решают, что уже открыто
       const id = (url.searchParams.get('id') || '').replace(/\D/g, '');
       const u = id ? await getUser(env, id) : null;
       const d = u ? dayIndex(u.t, Date.now()) : 0;
-      return new Response(JSON.stringify({ d }), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' } });
+      return new Response(JSON.stringify({ d, plan: PLAN.map(({ t, id, day }) => ({ t, id, day })) }), { headers: J });
+    }
+    if (req.method === 'GET' && url.pathname === '/poll') {
+      return new Response(JSON.stringify(await poll(env, url.searchParams.get('s'))), { headers: J });
+    }
+    if (req.method === 'POST' && ['/ev', '/vote', '/note'].includes(url.pathname)) {
+      try { await onApi(env, url.pathname, JSON.parse((await req.text()).slice(0, 2000))); } catch (e) { console.log(e.stack); }
+      return new Response('ok', { headers: J });
     }
     if (req.method === 'POST') {
       if (req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== env.WEBHOOK_SECRET) return new Response('no', { status: 403 });
