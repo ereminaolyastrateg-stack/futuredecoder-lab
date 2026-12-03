@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Сигнал дня · расследование будущего</title>
+<title>Новость из будущего · 5 минут</title>
 <meta name="description" content="Один сигнал из будущего и протокол расследования: что станет нормой, чем платишь, что забираешь себе и какой рычаг начнёшь двигать. Можно одному, с другом или компанией.">
 <link rel="canonical" href="https://lab.futuredecoder.org/signal/">
 <meta property="og:title" content="Сигнал дня: расследуем будущее вместе">
@@ -93,13 +93,13 @@ function pick(arr,n,seed){const a=arr.map((x,i)=>[x,hash(seed+i)]).sort((p,q)=>p
 
 let D,S,ST;
 const STEPS=[
- {k:'clue',q:'В чём суть этой улики? Почему это стало возможно уже сейчас?',tip:'Своими словами, в одну-две фразы. Можно начать с того, что зацепило при чтении.'},
- {k:'norm',q:'Если это станет массовым, какое новое правило жизни появится?',pre:'Нормой станет…'},
- {k:'sphere',q:'Где это сильнее всего изменит жизнь? Что здесь уже перестало быть человеческим по умолчанию?'},
- {k:'pm',q:'Что в этой норме ты поддерживаешь, а что учитываешь: не нравится, но игнорировать нельзя?'},
- {k:'take',q:'Что из этого мира ты забираешь в свой?'},
- {k:'joker',q:'Карта-поворот. Что теперь хочется усилить, а что ослабить?'},
- {k:'lever',q:'Рычаг. Что начать менять в ближайшие 30 дней?',pre:'Чтобы это усилить, я начинаю регулярно…',tip:'Пиши конкретно, как задачу на завтра: что, когда, с кем. «Поддерживать связи» — не рычаг. «В воскресенье позвонить двум бывшим коллегам» — рычаг.'}
+ {k:'clue',q:'Как тебе такая новость?',tip:'Нажми, что ближе. Можно дописать пару слов.'},
+ {k:'sphere',q:'Какую часть твоей жизни это изменит сильнее всего?'},
+ {k:'norm',q:'Прошло десять лет, и так живут почти все. Как теперь выглядит эта часть жизни?',tip:'Опиши одну картинку из обычного дня.'},
+ {k:'pm',q:'Что в таком мире хорошего, а что настораживает?'},
+ {k:'take',q:'Что из этого хочется взять в свою жизнь?',tip:'Не обязательно всё. Одну вещь, которая нравится.'},
+ {k:'joker',q:'А теперь неожиданный поворот.'},
+ {k:'lever',q:'Какой маленький шаг можно сделать уже в этом месяце?',tip:'Конкретно, как дело в списке на завтра. Не «больше общаться», а «в субботу позвонить двум старым друзьям».'}
 ];
 const FEEL=['Хочу такое будущее','Тревожно','Странно','Уже вижу вокруг'];
 
@@ -122,30 +122,29 @@ function home(){
   const lens=D.lens[S.L];
   app.innerHTML=`
   <div class="top">Лаборатория «Архитектура человека»</div>
-  <h1>Сигнал дня: расследование</h1>
-  <p class="muted">Улика из настоящего, которая ещё не стала нормой, и семь вопросов, чтобы понять, какой мир из неё вырастает и что ты хочешь из него взять.</p>
-  ${ST.friend?'<div class="banner">Друг уже разобрал этот сигнал. Пройди протокол — в конце увидите ответы рядом.</div>':''}
-  <div class="clue"><div class="k">Улика</div><b>${esc(S.n)}</b><p>Уже есть в мире: ${esc(S.p)}</p><a href="${esc(S.u)}" target="_blank" rel="noopener">Сигнал в саду Декодера →</a></div>
-  <div class="lens"><div class="k">Линза</div><b>${esc(lens[0])}</b>${esc(lens[2])}</div>
-  <h2>Как разбираем?</h2>
+  <h1>Новость из будущего</h1>
+  <p class="muted">Это уже происходит в мире, но пока редко. Представь, что через десять лет так будет везде. Семь коротких вопросов, пять минут — а потом сравни свои ответы с другом.</p>
+  ${ST.friend?'<div class="banner">Ответы друга уже здесь. Ответь и ты — в конце увидите их рядом.</div>':''}
+  <div class="clue"><div class="k">Уже происходит</div><b>${esc(S.n)}</b><p>${esc(S.p)}</p><a href="${esc(S.u)}" target="_blank" rel="noopener">Откуда это известно →</a></div>
+  <p class="muted"><b style="color:var(--c)">Про что это:</b> ${esc(lens[3])}</p>
   <div class="modes">
-    <button class="mode ${ST.mode==='solo'?'on':''}" onclick="setMode('solo')"><b>Своими силами</b><span>Семь вопросов, 5 минут. Потом можно позвать друга.</span></button>
-    <button class="mode ${ST.mode==='group'?'on':''}" onclick="setMode('group')"><b>Компанией, с одного телефона</b><span>Каждый тянет роль, телефон идёт по кругу: один шаг — один человек.</span></button>
+    <button class="mode ${ST.mode==='solo'?'on':''}" onclick="setMode('solo')"><b>Отвечаю один</b><span>Потом можно отправить другу.</span></button>
+    <button class="mode ${ST.mode==='group'?'on':''}" onclick="setMode('group')"><b>Играем компанией с одного телефона</b><span>Телефон идёт по кругу: на каждый вопрос отвечает следующий.</span></button>
   </div>
   <div id="grp"></div>
-  <button class="btn" onclick="go(0)">Начать расследование</button>
-  <p class="note">Протокол — из игры «Мирайгочи». Подсказки — из того, что говорили люди на играх Декодера. Авторская методология «Декодер будущего» Ольги Ерёминой. <a href="https://lab.futuredecoder.org/" target="_blank">Лаборатория</a></p>`;
+  <button class="btn" onclick="go(0)">Начать</button>
+  <p class="note">Вопросы — из игр «Декодера будущего», подсказки — то, что говорили люди на этих играх. Авторская методология «Декодер будущего» Ольги Ерёминой. <a href="https://lab.futuredecoder.org/" target="_blank">Лаборатория</a></p>`;
   if(ST.mode==='group')grp();
 }
 function setMode(m){ST.mode=m;home()}
 function grp(){
   document.getElementById('grp').innerHTML=`<label class="f">Сколько вас?</label><input type="number" min="2" max="7" value="${ST.n}" oninput="ST.n=Math.max(2,Math.min(7,parseInt(this.value)||2))">
-  <p class="tip">Роли раздам случайно: ${D.roles.join(', ')}. Каждый смотрит на улику глазами своей роли.</p>`;
+  <p class="tip">Каждому достанется роль: ${D.roles.join(', ')}. Отвечай так, как ответил бы человек с этой ролью.</p>`;
 }
 function who(i){
   if(ST.mode!=='group')return '';
   if(!ST.roles.length)ST.roles=pick(D.roles,ST.n,ST.seed).map((r,k)=>'Игрок '+(k+1)+' · '+r);
-  return `<div class="who">Отвечает: <b>${esc(ST.roles[i%ST.roles.length])}</b>. Смотри на улику глазами своей роли, остальные дополняют.</div>`;
+  return `<div class="who">Отвечает: <b>${esc(ST.roles[i%ST.roles.length])}</b>. Остальные могут дополнить.</div>`;
 }
 
 function go(i){ST.step=i;bb();if(i===0)ev('start',S.id+':'+ST.mode);render();window.scrollTo(0,0)}
@@ -154,7 +153,7 @@ function bb(){if(!TG)return;ST.step>=0?TG.BackButton.show():TG.BackButton.hide()
 
 function hintBox(id,title,items){
   if(!items.length)return '';
-  return `<button class="peek" onclick="peek('${id}')">Подсмотреть, что говорили на играх</button>
+  return `<button class="peek" onclick="peek('${id}')">Не знаю, что написать — покажи примеры</button>
   <div class="hints" id="h-${id}" hidden><div class="k">${esc(title)}</div><div class="chips">${items.map(t=>`<button class="chip" onclick="put('${id}',this.textContent)">${esc(t)}</button>`).join('')}</div></div>`;
 }
 function peek(id){const b=document.getElementById('h-'+id);b.hidden=!b.hidden;if(!b.hidden)ev('hint',S.id+':'+id)}
@@ -173,54 +172,54 @@ function render(){
   const s=STEPS[i],L=S.L;
   let body='';
   if(s.k==='clue'){
-    body=`<div class="clue"><div class="k">Улика</div><b>${esc(S.n)}</b><p>${esc(S.p)}</p></div>
+    body=`<div class="clue"><div class="k">Уже происходит</div><b>${esc(S.n)}</b><p>${esc(S.p)}</p></div>
     <div class="chips">${FEEL.map(f=>`<button class="chip ${ST.a.feel===f?'on':''}" onclick="ST.a.feel='${f}';render()">${f}</button>`).join('')}</div>
-    ${field('clue','Суть в том, что…')}`;
+    ${field('clue','Почему? Пара слов, если хочется')}`;
   }else if(s.k==='norm'){
-    body=`<label class="f">${s.pre}</label>${field('norm','непривязанность человека к одному жилью, например')}
-    ${hintBox('norm','Так на играх описывали жизнь в мире «'+D.lens[L][0]+'»',game(L,'','norm',4))}`;
+    body=`${field('norm','Например: утром агент уже оплатил счета, и мне приходит только короткий отчёт',3)}
+    ${hintBox('norm','Так это представляли люди на играх',[S.f].concat(game(L,ST.sp,'norm',3)))}`;
   }else if(s.k==='sphere'){
     body=`<div class="chips">${D.spheres.map(([id,n])=>`<button class="chip ${ST.sp===id?'on':''}" onclick="ST.sp='${id}';render()">${n}</button>`).join('')}</div>
-    ${ST.sp?`<label class="f">Что меняется и что перестаёт быть «как обычно»?</label>${field('change','')}`:'<p class="tip">Выбери сферу — от неё зависят подсказки дальше.</p>'}`;
+    <p class="tip">Выбери одну — дальше будут вопросы про неё.</p>`;
   }else if(s.k==='pm'){
-    body=`<label class="f">Поддерживаю (плюс)</label>${field('plus','')}
-    ${hintBox('plus','Плюсы, которые называли на играх',pick(D.plus[L],4,ST.seed))}
-    <label class="f">Учитываю (минус, цена)</label>${field('minus','')}
-    ${hintBox('minus','Цена этого мира — так говорили на играх',game(L,ST.sp,'minus',4))}`;
+    body=`<label class="f">Хорошее</label>${field('plus','Например: освободится время')}
+    ${hintBox('plus','Что хорошего видели люди на играх',pick(D.plus[L],4,ST.seed))}
+    <label class="f">Настораживает</label>${field('minus','Например: решать будут за меня')}
+    ${hintBox('minus','Что настораживало людей на играх',game(L,ST.sp,'minus',4))}`;
   }else if(s.k==='take'){
-    body=`${field('take','Забираю себе…')}
-    ${hintBox('take','Что люди забирали в свой мир на играх',[...new Set(D.take[L].concat(game(L,ST.sp,'norm',2)))])}`;
+    body=`${field('take','Например: чтобы рутину делала машина, а время оставалось мне')}
+    ${hintBox('take','Что хотели взять себе люди на играх',[...new Set(D.take[L].concat(game(L,ST.sp,'norm',2)))])}`;
   }else if(s.k==='joker'){
-    body=`<div class="joker"><span class="k">Карта-поворот</span>${esc(D.jokers[ST.joker])}</div>
-    <label class="f">Что теперь усилить, а что ослабить?</label>${field('joker','')}
-    <button class="peek" onclick="ST.joker=(ST.joker+1)%D.jokers.length;render()">Другая карта</button>`;
+    body=`<div class="joker"><span class="k">Представь, что</span>${esc(D.jokers[ST.joker][0].toUpperCase()+D.jokers[ST.joker].slice(1))}.</div>
+    <label class="f">Что тогда поменяется? Что станет важнее?</label>${field('joker','Например: будем больше помогать друг другу')}
+    <button class="peek" onclick="ST.joker=(ST.joker+1)%D.jokers.length;render()">Другой поворот</button>`;
   }else if(s.k==='lever'){
-    body=`<label class="f">${s.pre}</label>${field('lever','',3)}
-    ${hintBox('lever','Шаги, которые предлагали на играх',game(L,ST.sp,'lever',4))}`;
+    body=`${field('lever','Мой шаг: ',3)}
+    ${hintBox('lever','Шаги, которые придумывали люди на играх',game(L,ST.sp,'lever',4))}`;
   }
   const can=s.k==='sphere'?!!ST.sp:true;
   app.innerHTML=`
   <button class="back" onclick="goBack()">← Назад</button>
-  <div class="step"><div class="num">${i+1}</div><div class="prog">Шаг ${i+1} из ${STEPS.length} · линза «${esc(D.lens[L][0])}»</div></div>
-  <h2>${esc(s.q)}</h2>
+  <div class="step"><div class="num">${i+1}</div><div class="prog">Вопрос ${i+1} из ${STEPS.length}</div></div>
+  <h2>${esc(s.q)}${s.k!=='sphere'&&ST.sp&&i>1?` <span style="color:var(--c)">(${esc(spName(ST.sp))})</span>`:''}</h2>
   ${s.tip?`<p class="tip">${esc(s.tip)}</p>`:''}
   ${who(i)}
   ${body}
-  <button class="btn" ${can?'':'disabled'} onclick="go(${i+1})">${i===STEPS.length-1?'Собрать протокол':'Дальше'}</button>
+  <button class="btn" ${can?'':'disabled'} onclick="go(${i+1})">${i===STEPS.length-1?'Готово':'Дальше'}</button>
   ${ST.mode==='group'&&i<STEPS.length-1?'<p class="tip">Передай телефон следующему.</p>':''}`;
 }
 
 const spName=id=>(D.spheres.find(x=>x[0]===id)||['',''])[1];
 function protoHTML(a,sp,j){
   const row=(k,v)=>v?`<div class="row"><div class="k">${k}</div>${esc(v)}</div>`:'';
-  return `<div class="proto"><div class="head">Протокол расследования · ${esc(D.lens[S.L][0])}</div>
-  ${row('Улика',S.n)}${row('Суть',[a.feel,a.clue].filter(Boolean).join('. '))}${row('Нормой станет',a.norm)}
-  ${row('Сфера',[spName(sp),a.change].filter(Boolean).join(': '))}${row('Поддерживаю',a.plus)}${row('Учитываю',a.minus)}
-  ${row('Забираю в свой мир',a.take)}${row('Карта-поворот: '+(D.jokers[j]||''),a.joker)}${row('Рычаг на 30 дней',a.lever)}</div>`;
+  return `<div class="proto"><div class="head">Моя картинка будущего</div>
+  ${row('Уже происходит',S.n)}${row('Как мне это',[a.feel,a.clue].filter(Boolean).join('. '))}${row('Часть жизни',spName(sp))}${row('Через десять лет',a.norm)}
+  ${row('Хорошее',a.plus)}${row('Настораживает',a.minus)}
+  ${row('Беру в свою жизнь',a.take)}${row('А если '+(D.jokers[j]||''),a.joker)}${row('Мой шаг в этом месяце',a.lever)}</div>`;
 }
 function protoText(){
   const a=ST.a,l=(k,v)=>v?k+': '+v+'\n':'';
-  return 'Сигнал дня: '+S.n+'\nЛинза: '+D.lens[S.L][0]+'\n'+l('Нормой станет',a.norm)+l('Поддерживаю',a.plus)+l('Учитываю',a.minus)+l('Забираю в свой мир',a.take)+l('Рычаг',a.lever);
+  return 'Новость из будущего: '+S.n+'\n'+l('Через десять лет',a.norm)+l('Хорошее',a.plus)+l('Настораживает',a.minus)+l('Беру в свою жизнь',a.take)+l('Мой шаг',a.lever);
 }
 
 async function finish(){
@@ -228,21 +227,21 @@ async function finish(){
   const q=pick(D.game.filter(x=>x.L===S.L&&x.sp===ST.sp&&x.quote),1,ST.seed)[0]||pick(D.game.filter(x=>x.L===S.L&&x.quote),1,ST.seed)[0];
   app.innerHTML=`
   <button class="back" onclick="goBack()">← Назад</button>
-  <h1>Дело собрано</h1>
+  <h1>Готово</h1>
   ${protoHTML(ST.a,ST.sp,ST.joker)}
   ${q?`<div class="quote"><span class="k">Так говорили на играх Декодера</span>${esc(q.quote)}</div>`:''}
   <div id="cmp"></div>
-  <div class="talk"><b>Обсудить с другом или компанией</b><ul>
-   <li>Какое правило жизни из этой улики тебе ближе всего — и почему?</li>
-   <li>Кто выиграет в этом мире, а кто заплатит больше всех?</li>
-   <li>Что останется у человека, если технология исчезнет?</li>
-   <li>Чей рычаг проще всего начать завтра?</li></ul></div>
-  <button class="btn" id="share" onclick="share()">Разобрать этот сигнал с другом</button>
-  <button class="btn alt" onclick="copy()">Скопировать протокол</button>
+  <div class="talk"><b>О чём поговорить с друзьями</b><ul>
+   <li>Хочешь жить в таком мире? Почему?</li>
+   <li>Кому в нём будет лучше всех, а кому труднее всего?</li>
+   <li>Что останется, если эта технология вдруг исчезнет?</li>
+   <li>Чей шаг проще всего сделать уже завтра?</li></ul></div>
+  <button class="btn" id="share" onclick="share()">Спросить друга</button>
+  <button class="btn alt" onclick="copy()">Скопировать ответы</button>
   <div id="others"></div>
-  <button class="btn alt" onclick="next()">Другой сигнал</button>
-  ${TG?'':'<a class="btn alt" href="https://t.me/futuredecoderlab_bot?start=signal">Сигнал каждую неделю — в боте</a>'}
-  <p class="note">Это короткая версия того, что мы делаем на играх Декодера: из одной улики раскапываем целый мир. Подробнее — в <a href="https://lab.futuredecoder.org/" target="_blank">лаборатории «Архитектура человека»</a>.</p>`;
+  <button class="btn alt" onclick="next()">Другая новость</button>
+  ${TG?'':'<a class="btn alt" href="https://t.me/futuredecoderlab_bot?start=signal">Новость из будущего каждую неделю — в боте</a>'}
+  <p class="note">Это короткая версия того, что мы делаем на играх «Декодера будущего»: из одной новости вырастает целый мир. Подробнее — в <a href="https://lab.futuredecoder.org/" target="_blank">лаборатории «Архитектура человека»</a>.</p>`;
   window.scrollTo(0,0);
   ev('finish',S.id+':'+ST.mode);
   if(!ST.id){
@@ -259,7 +258,7 @@ async function loadOthers(){
   try{
     const r=await (await fetch(API+'/inv?s='+encodeURIComponent(S.id)+'&u='+encodeURIComponent(uid()))).json();
     const li=(r.items||[]).filter(x=>x.norm||x.take).slice(0,5);
-    document.getElementById('others').innerHTML=li.length?`<h2>Что нашли другие</h2><ul class="others">${li.map(x=>`<li>${x.norm?'Нормой станет: '+esc(x.norm):''}${x.norm&&x.take?'<br>':''}${x.take?'Забирают: '+esc(x.take):''}</li>`).join('')}</ul>`:'<p class="muted">Ты разбираешь этот сигнал первым — следующие игроки увидят твои ответы.</p>';
+    document.getElementById('others').innerHTML=li.length?`<h2>Что ответили другие</h2><ul class="others">${li.map(x=>`<li>${x.norm?'Через десять лет: '+esc(x.norm):''}${x.norm&&x.take?'<br>':''}${x.take?'Берут себе: '+esc(x.take):''}</li>`).join('')}</ul>`:'<p class="muted">Других ответов пока нет — твой будет первым, его увидят следующие.</p>';
   }catch(e){}
 }
 async function loadFriend(){
@@ -267,14 +266,14 @@ async function loadFriend(){
     const f=await (await fetch(API+'/inv?id='+ST.friend)).json();
     if(!f||!f.a)return;
     const c=(k,t)=>`<div><span class="k">${t} · друг</span><br>${esc(f.a[k]||'—')}</div><div><span class="k">${t} · ты</span><br>${esc(ST.a[k]||'—')}</div>`;
-    document.getElementById('cmp').innerHTML=`<h2>Ваши расследования рядом</h2><div class="cmp">${c('norm','Нормой станет')}${c('take','Забираю')}${c('lever','Рычаг')}</div>
+    document.getElementById('cmp').innerHTML=`<h2>Ваши ответы рядом</h2><div class="cmp">${c('norm','Через десять лет')}${c('take','Беру себе')}${c('lever','Шаг')}</div>
     <p class="muted">Где вы разошлись — там самое интересное. Обсудите, почему.</p>`;
     ev('compare',S.id);
   }catch(e){}
 }
 function link(){return 'https://lab.futuredecoder.org/signal/?s='+S.id+'&j='+ST.joker+(ST.id?'&r='+ST.id:'')}
 function share(){
-  const t='Разбираю сигнал из будущего: «'+S.n+'». Нормой станет: '+(ST.a.norm||'…')+'. Пройди этот же протокол — сравним, что каждый заберёт себе.';
+  const t='Новость из будущего: «'+S.n+'». Представь, что через десять лет так живут все. Ответь на эти же вопросы — сравним.';
   ev('share',S.id);
   if(TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent(t));return}
   if(navigator.share){navigator.share({title:'Сигнал дня',text:t,url:link()}).catch(()=>{});return}

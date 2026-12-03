@@ -63,7 +63,7 @@ const WELCOME = 'Привет! Это бот лаборатории «Архит
   'Позови близкого пройти тот же путь в 2036 или ответить на твой вопрос из будущего — и сравните ваши картинки будущего.\n\n' +
   '<b>Что будет приходить</b>\n' +
   '• раз в три дня — новая сфера жизни или сценка\n' +
-  '• по понедельникам — сигнал недели: улика из будущего, которую можно разобрать с друзьями\n' +
+  '• по понедельникам — новость из будущего: что уже происходит в мире и как бы мы так жили\n' +
   '• по четвергам — вопрос из будущего, чтобы спросить друга\n' +
   '• иногда — анонсы игр Декодера и лаборатории\n\n' +
   '<b>Лаборатория «Архитектура человека»</b>\n' +
@@ -131,12 +131,12 @@ async function getSignals() {
 const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function signalMsg(s, title) {
   const page = SIGNAL_PAGE + '?s=' + s.id;
-  const text = `<b>${title}</b>\n\n<b>${esc(s.n)}</b>\nУже есть в мире: ${esc(s.p)}\n\n` +
-    'Разбери эту улику по протоколу расследования: что станет нормой, чем за это платят, что ты заберёшь в свой мир и какой рычаг начнёшь двигать. Пять минут — одному, с другом или компанией. Подсказки — из того, что говорили люди на играх Декодера.';
-  const share = 'https://t.me/share/url?url=' + encodeURIComponent(page) + '&text=' + encodeURIComponent('Давай разберём сигнал из будущего: «' + s.n + '». Пройди протокол — потом сравним.');
+  const text = `<b>${title}</b>\n\nЭто уже происходит в мире, но пока редко:\n<b>${esc(s.n)}</b>\n${esc(s.p)}\n\n` +
+    'Представь, что через десять лет так живут все. Как будет выглядеть обычный день? Что в этом хорошего, а что настораживает? Какой маленький шаг можно сделать уже сейчас?\n\nСемь коротких вопросов, пять минут. Можно одному, с другом или компанией.';
+  const share = 'https://t.me/share/url?url=' + encodeURIComponent(page) + '&text=' + encodeURIComponent('Новость из будущего: «' + s.n + '». Представь, что через десять лет так живут все. Ответь на эти вопросы — сравним.');
   return { text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: kb([
-    [{ text: 'Разобрать сигнал', web_app: { url: page } }],
-    [{ text: 'Разобрать с другом', url: share }, { text: 'Сигнал в саду', url: s.u }],
+    [{ text: 'Ответить на вопросы', web_app: { url: page } }],
+    [{ text: 'Спросить друга', url: share }, { text: 'Откуда это известно', url: s.u }],
   ]) };
 }
 
@@ -150,7 +150,7 @@ async function sendLevers(env) {
     const lever = (JSON.parse(x.a || '{}').lever || '').trim();
     if (!lever) continue;
     const s = all.find(y => y.id === x.s);
-    await tg(env, 'sendMessage', { chat_id: x.tg, text: `Неделю назад в расследовании сигнала${s ? ' «' + s.n + '»' : ''} рычаг был такой:\n\n«${lever}»\n\nПолучается?`, reply_markup: kb([[{ text: 'Да, двигаю', callback_data: 'l:y:' + x.id }, { text: 'Пока нет', callback_data: 'l:n:' + x.id }]]) });
+    await tg(env, 'sendMessage', { chat_id: x.tg, text: `Неделю назад, после новости из будущего${s ? ' «' + s.n + '»' : ''}, твой шаг был такой:\n\n«${lever}»\n\nПолучается?`, reply_markup: kb([[{ text: 'Да, делаю', callback_data: 'l:y:' + x.id }, { text: 'Пока нет', callback_data: 'l:n:' + x.id }]]) });
   }
 }
 
@@ -191,7 +191,7 @@ async function onMessage(env, m) {
     const all = await getSignals();
     if (!all.length) return;
     const s = all[Math.floor(Math.random() * all.length)];
-    return tg(env, 'sendMessage', { chat_id: chat, ...signalMsg(s, 'Сигнал из будущего') });
+    return tg(env, 'sendMessage', { chat_id: chat, ...signalMsg(s, 'Новость из будущего') });
   }
   if (cmd === '/stop') {
     const u = await getUser(env, chat);
@@ -252,8 +252,8 @@ async function onCallback(env, cq) {
     await env.DB.prepare('UPDATE inv SET rem = ? WHERE id = ? AND tg = ?').bind(v === 'y' ? 2 : 3, clean(id, 20), String(chat)).run();
     await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
     const text = v === 'y'
-      ? 'Здорово. Значит, этот кусочек будущего уже складывается — у тебя. Следующую улику пришлёт /signal, а в понедельник придёт сигнал недели.'
-      : 'Так бывает: рычаг часто слишком большой. Попробуй уменьшить шаг — что можно сделать за десять минут на этой неделе? Или разбери новую улику: /signal';
+      ? 'Здорово! Значит, кусочек будущего уже складывается. Новую новость из будущего пришлёт /signal, а в понедельник придёт новость недели.'
+      : 'Так бывает: часто шаг слишком большой. Попробуй уменьшить его — что можно сделать за десять минут на этой неделе? Или возьми новую новость из будущего: /signal';
     return tg(env, 'sendMessage', { chat_id: chat, text });
   }
   await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
@@ -284,7 +284,7 @@ async function runJobs(env) {
       } else if (job.kind === 'question') {
         res = await tg(env, 'sendMessage', { chat_id: id, text: `Вопрос недели:\n\n«${job.q.ask}»\n\nЧетыре ответа — всё это ещё не норма, но уже появляется в мире. Выбери свой и спроси близкого: совпадёт ли ваше будущее?`, reply_markup: kb([[{ text: 'Ответить и спросить друга', web_app: { url: VOPROS + '?q=' + job.q.id } }]]) });
       } else if (job.kind === 'signal') {
-        res = await tg(env, 'sendMessage', { chat_id: id, ...signalMsg(job.signal, 'Сигнал недели') });
+        res = await tg(env, 'sendMessage', { chat_id: id, ...signalMsg(job.signal, 'Новость из будущего недели') });
       } else if (job.kind === 'drip') {
         const d = dayIndex(meta.t, now);
         const p = d > 0 && PLAN.find(x => x.day === d);
@@ -358,7 +358,7 @@ async function gameStats(env) {
     const rows = GAMES[g].filter(e => by[g] && by[g][e]).map(e => `${EV_RU[e]}: ${by[g][e].uu} чел. (за 7 дней событий: ${by[g][e].w})`);
     return `\n\n${title}\n` + (rows.length ? rows.join('\n') : 'пока никого');
   };
-  return block('p2036', 'Мой проект 2036') + block('melochi', 'Будущее в мелочах') + block('vopros', 'Вопрос другу') + block('pismo', 'Письмо себе') + block('signal', 'Сигнал дня: расследование') + `\nпротоколов: ${iv.c} (смотреть — /arts)\nрычаг через неделю: двигают ${iv.y || 0} · пока нет ${iv.n || 0}` + `\n\nответов в общий опрос «мелочей»: ${v.c}\nнаблюдений: ${nt.c} (смотреть — /notes)`;
+  return block('p2036', 'Мой проект 2036') + block('melochi', 'Будущее в мелочах') + block('vopros', 'Вопрос другу') + block('pismo', 'Письмо себе') + block('signal', 'Новость из будущего (сигнал)') + `\nпротоколов: ${iv.c} (смотреть — /arts)\nрычаг через неделю: двигают ${iv.y || 0} · пока нет ${iv.n || 0}` + `\n\nответов в общий опрос «мелочей»: ${v.c}\nнаблюдений: ${nt.c} (смотреть — /notes)`;
 }
 
 async function onApi(env, path, body) {
@@ -441,7 +441,7 @@ async function setup(env, origin) {
     { command: 'melochi', description: 'Будущее в мелочах' },
     { command: 'vopros', description: 'Вопрос из будущего: спроси друга' },
     { command: 'pismo', description: 'Письмо себе из 2036' },
-    { command: 'signal', description: 'Сигнал дня: расследуй улику из будущего' },
+    { command: 'signal', description: 'Новость из будущего: 7 вопросов за 5 минут' },
     { command: 'lab', description: 'Лаборатория «Архитектура человека»' },
     { command: 'help', description: 'Что здесь есть' },
     { command: 'stop', description: 'Отписаться' },
