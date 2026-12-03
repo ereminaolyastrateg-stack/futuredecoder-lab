@@ -6,6 +6,7 @@ const GAME = 'https://lab.futuredecoder.org/2036/';
 const LAB = 'https://lab.futuredecoder.org/';
 const SIGNALS = 'https://lab.futuredecoder.org/2036/signals.json';
 const MELOCHI = 'https://lab.futuredecoder.org/melochi/';
+const POLOTNO = 'https://futuredecoder.org/static/polotno/';
 const EVERY_DAYS = 3;     // что-то новое раз в 3 дня: сферы игры 2036 и сценки «Будущего в мелочах» по очереди
 const PER_RUN = 40;       // сколько сообщений за один запуск (лимит бесплатного Cloudflare — 50 запросов)
 
@@ -39,11 +40,35 @@ const PLAN = (() => {
 
 const FINAL = 'Все восемь сфер открыты. Можно возвращаться в любую и собирать другие пути.\n\nЕсли хочется проверить проект на прочность, есть трудные сценарии: война рядом, обвал денег, ИИ забрал профессию, болезнь.\n\nА собрать свой проект будущего целиком, со своими сигналами и людьми, можно в лаборатории «Архитектура человека».';
 
-const WELCOME = 'Привет! Это бот лаборатории «Архитектура человека».\n\nЗдесь игра «Мой проект 2036: путь назад». Ты выбираешь мечту — какой хочешь видеть свою жизнь в 2036 году — и идёшь от неё назад: 2032, 2029, 2027. На каждом шаге четыре варианта в четырёх логиках, и у каждого есть сигнал: это уже есть в мире.\n\nРаз в три дня я буду открывать новую сферу жизни. По понедельникам — сигнал недели. Иногда — анонсы игр и лаборатории.\n\nПредставления о будущем — это обычно продлённое настоящее. Давай посмотрим шире.';
+const WELCOME = 'Привет! Это бот лаборатории «Архитектура человека». Здесь можно поиграть в будущее, поделиться своим образом будущего с близкими и узнать про лабораторию.\n\n' +
+  '<b>Игры</b>\n' +
+  '• <b>Мой проект 2036</b> — выбери мечту и пройди к ней назад, год за годом, до шага, который можно сделать уже сейчас.\n' +
+  '• <b>Будущее в мелочах</b> — короткие сценки из обычной жизни: кофе, ужин, лампочка. Что ты делаешь сейчас и что уже было десять лет назад.\n' +
+  '• <b>Полотно будущего</b> — вопросы, которые волнуют всех, и четыре ответа из игр Декодера.\n\n' +
+  '<b>Поделиться с близкими</b>\n' +
+  'Позови близкого пройти тот же путь в 2036 — и сравните ваши картинки будущего. Или вызови друга на дуэль миров в полотне.\n\n' +
+  '<b>Что будет приходить</b>\n' +
+  '• раз в три дня — новая сфера жизни или сценка\n' +
+  '• по понедельникам — сигнал недели: это уже есть в мире\n' +
+  '• по четвергам — вопрос для дуэли миров\n' +
+  '• иногда — анонсы игр Декодера и лаборатории\n\n' +
+  '<b>Лаборатория «Архитектура человека»</b>\n' +
+  'Пять онлайн-встреч, старт 10 января. Даты, форматы и запись — кнопка «Лаборатория».\n\n' +
+  'Все кнопки — внизу, под полем ввода.';
 
-const HELP = 'Что я умею:\n/play — игры лаборатории\n/melochi — «Будущее в мелочах»\n/signal — случайный сигнал из будущего, которое уже наступило\n/lab — о лаборатории «Архитектура человека»\n/stop — отписаться от сообщений\n/start — подписаться снова';
+const KEYBOARD = { keyboard: [
+  [{ text: 'Мой проект 2036', web_app: { url: GAME } }, { text: 'Будущее в мелочах', web_app: { url: MELOCHI } }],
+  [{ text: 'Полотно будущего', web_app: { url: POLOTNO } }],
+  [{ text: 'Лаборатория' }, { text: 'Что здесь есть' }],
+], resize_keyboard: true, is_persistent: true };
 
-const LAB_TEXT = '«Архитектура человека» — лаборатория, где мы проектируем свою жизнь на горизонте 10 лет: по сферам, в четырёх логиках, с опорой на сигналы, которые уже есть в мире.\n\nАвторская методология «Декодер будущего» Ольги Ерёминой.';
+const HELP = WELCOME + '\n\nКоманды: /play, /melochi, /polotno, /signal, /lab, /stop.';
+
+const LAB_TEXT = '<b>Лаборатория «Архитектура человека»</b>\n\n' +
+  'Смотрим на свою жизнь как на систему из восьми сфер, находим рычаги — решения, которые двигают сразу несколько сфер, — и проверяем первый шаг в жизни. Это не коучинг и не марафон: сначала смотрим, как по-разному мир уже даёт важное для тебя, потом выбираешь своё.\n\n' +
+  '<b>Когда</b>\nПять онлайн-встреч по 2 часа, воскресенья в 10:00: 10, 17, 24, 31 января и 14 февраля 2027. Между встречами — задания, онлайн-лаборатория и общий чат. В потоке 10 мест.\n\n' +
+  '<b>Форматы</b>\n• Базовый — 35 000 ₽ до 15 декабря, потом 45 000 ₽\n• Профи — 55 000 ₽ до 15 декабря, потом 65 000 ₽: плюс личный разбор с Олей по каждому заданию\n\n' +
+  'Сейчас оплата не нужна: оставь заявку, и место будет за тобой.\n\nАвторская методология «Декодер будущего» Ольги Ерёминой.';
 
 // ---------- Telegram ----------
 async function tg(env, method, body) {
@@ -106,14 +131,15 @@ async function onMessage(env, m) {
     const u = await getUser(env, chat);
     const t = u && !u.off ? u.t : Date.now();
     await putUser(env, chat, { t, off: false }, { name: m.from.first_name || '', src: text.split(' ')[1] || '' });
-    await tg(env, 'sendMessage', { chat_id: chat, text: WELCOME, reply_markup: kb([[gameBtn('Играть')]]) });
+    await tg(env, 'sendMessage', { chat_id: chat, text: WELCOME, parse_mode: 'HTML', reply_markup: KEYBOARD });
     if (!u || u.off) await tg(env, 'sendMessage', { chat_id: chat, ...sphereMsg(0) });
     return;
   }
-  if (cmd === '/play') return tg(env, 'sendMessage', { chat_id: chat, text: 'Игры лаборатории:\n\n«Мой проект 2036» — выбери мечту и пройди к ней назад.\n«Будущее в мелочах» — короткие сценки из обычной жизни.', reply_markup: kb([[gameBtn('Мой проект 2036')], [{ text: 'Будущее в мелочах', web_app: { url: MELOCHI } }]]) });
+  if (cmd === '/play') return tg(env, 'sendMessage', { chat_id: chat, text: 'Игры лаборатории:\n\n«Мой проект 2036» — выбери мечту и пройди к ней назад.\n«Будущее в мелочах» — короткие сценки из обычной жизни.\n«Полотно будущего» — вопросы о будущем и дуэль миров с другом.', reply_markup: kb([[gameBtn('Мой проект 2036')], [{ text: 'Будущее в мелочах', web_app: { url: MELOCHI } }], [{ text: 'Полотно будущего · дуэль миров', web_app: { url: POLOTNO } }]]) });
+  if (cmd === '/polotno') return tg(env, 'sendMessage', { chat_id: chat, text: 'Полотно будущего: вопросы, которые волнуют всех, и четыре ответа на каждый от участников игр Декодера. Выбери свой мир и вызови друга на дуэль миров.', reply_markup: kb([[{ text: 'Открыть полотно', web_app: { url: POLOTNO } }]]) });
   if (cmd === '/melochi') return tg(env, 'sendMessage', { chat_id: chat, text: 'Будущее в мелочах: вспомни свой последний выбор, загляни в 2036-й и угадай, что уже было десять лет назад.', reply_markup: kb([[{ text: 'Играть', web_app: { url: MELOCHI } }]]) });
-  if (cmd === '/help') return tg(env, 'sendMessage', { chat_id: chat, text: HELP });
-  if (cmd === '/lab') return tg(env, 'sendMessage', { chat_id: chat, text: LAB_TEXT, reply_markup: kb([[{ text: 'Лаборатория', url: LAB }]]) });
+  if (cmd === '/help' || text === 'Что здесь есть') return tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: KEYBOARD });
+  if (cmd === '/lab' || text === 'Лаборатория') return tg(env, 'sendMessage', { chat_id: chat, text: LAB_TEXT, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Оставить заявку', url: 'https://futuredecoder.ru/lab' }], [{ text: 'Подробнее на сайте', url: LAB }], [{ text: 'Задать вопрос Оле', url: 'https://t.me/Olya_v_trende' }]]) });
   if (cmd === '/id') return tg(env, 'sendMessage', { chat_id: chat, text: 'Твой id: ' + chat });
   if (cmd === '/signal') {
     const all = await getSignals();
@@ -156,7 +182,7 @@ async function onMessage(env, m) {
     }
   }
 
-  return tg(env, 'sendMessage', { chat_id: chat, text: 'Открой игру или выбери команду в меню.', reply_markup: kb([[gameBtn('Играть')]]) });
+  return tg(env, 'sendMessage', { chat_id: chat, text: 'Выбери игру или раздел на кнопках внизу.', reply_markup: KEYBOARD });
 }
 
 // ---------- очередь рассылок ----------
@@ -181,6 +207,8 @@ async function runJobs(env) {
       let res = null;
       if (job.kind === 'copy') {
         res = await tg(env, 'copyMessage', { chat_id: id, from_chat_id: job.from, message_id: job.mid });
+      } else if (job.kind === 'question') {
+        res = await tg(env, 'sendMessage', { chat_id: id, text: `Вопрос недели из «Полотна будущего»:\n\n«${job.q.ask}»\n\nЧетыре ответа из игр Декодера — четыре разных мира. Выбери свой и вызови друга на дуэль: кто какое будущее строит?`, reply_markup: kb([[{ text: 'Выбрать свой мир', web_app: { url: POLOTNO + '#q-' + job.q.id } }]]) });
       } else if (job.kind === 'signal') {
         res = await tg(env, 'sendMessage', { chat_id: id, ...signalMsg(job.signal, 'Сигнал недели') });
       } else if (job.kind === 'drip') {
@@ -208,6 +236,16 @@ async function runJobs(env) {
 async function daily(env) {
   await addJob(env, { kind: 'drip' });
   const now = new Date();
+  if (now.getUTCDay() === 4) { // четверг — вопрос недели из полотна
+    try {
+      const r = await fetch(POLOTNO + 'data.json', { cf: { cacheTtl: 3600 } });
+      const qs = ((await r.json()).q || []).filter(x => x.show !== false && x.w && Object.keys(x.w).length >= 2);
+      if (qs.length) {
+        const q = qs[Math.floor(now.getTime() / (7 * 86400000)) % qs.length];
+        await addJob(env, { kind: 'question', q: { id: q.id, ask: q.ask } });
+      }
+    } catch (e) { console.log('polotno', e.message); }
+  }
   if (now.getUTCDay() === 1) { // понедельник
     const all = await getSignals();
     if (all.length) {
@@ -229,8 +267,8 @@ async function initDb(env) {
   ]);
   dbReady = true;
 }
-const GAMES = { p2036: ['open', 'dream', 'finish', 'share', 'friend', 'compare', 'edit'], melochi: ['open', 'start', 'finish'] };
-const EV_RU = { open: 'открыли', dream: 'выбрали мечту', finish: 'дошли до результата', share: 'позвали близкого', friend: 'пришли по приглашению', compare: 'сравнили пути', edit: 'поправили слои', start: 'начали сценку' };
+const GAMES = { p2036: ['open', 'dream', 'finish', 'share', 'friend', 'compare', 'edit'], melochi: ['open', 'start', 'finish'], polotno: ['open', 'q', 'duel', 'duelans', 'dil', 'signal'] };
+const EV_RU = { open: 'открыли', dream: 'выбрали мечту', finish: 'дошли до результата', share: 'позвали близкого', friend: 'пришли по приглашению', compare: 'сравнили пути', edit: 'поправили слои', start: 'начали сценку', q: 'открыли вопрос', duel: 'вызвали друга на дуэль', duelans: 'ответили на дуэль', dil: 'играли в дилеммы', signal: 'открыли сигнал дня' };
 const clean = (x, n) => String(x == null ? '' : x).slice(0, n);
 
 async function gameStats(env) {
@@ -245,7 +283,7 @@ async function gameStats(env) {
     const rows = GAMES[g].filter(e => by[g] && by[g][e]).map(e => `${EV_RU[e]}: ${by[g][e].uu} чел. (за 7 дней событий: ${by[g][e].w})`);
     return `\n\n${title}\n` + (rows.length ? rows.join('\n') : 'пока никого');
   };
-  return block('p2036', 'Мой проект 2036') + block('melochi', 'Будущее в мелочах') + `\nответов в общий опрос: ${v.c}\nнаблюдений: ${nt.c} (смотреть — /notes)`;
+  return block('p2036', 'Мой проект 2036') + block('melochi', 'Будущее в мелочах') + block('polotno', 'Полотно будущего') + `\nответов в общий опрос: ${v.c}\nнаблюдений: ${nt.c} (смотреть — /notes)`;
 }
 
 async function onApi(env, path, body) {
@@ -281,14 +319,15 @@ async function setup(env, origin) {
   out.commands = await tg(env, 'setMyCommands', { commands: [
     { command: 'play', description: 'Игры лаборатории' },
     { command: 'melochi', description: 'Будущее в мелочах' },
+    { command: 'polotno', description: 'Полотно будущего: дуэль миров' },
     { command: 'signal', description: 'Сигнал из будущего' },
     { command: 'lab', description: 'Лаборатория «Архитектура человека»' },
-    { command: 'help', description: 'Что умеет бот' },
+    { command: 'help', description: 'Что здесь есть' },
     { command: 'stop', description: 'Отписаться' },
   ] });
-  out.menu = await tg(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: 'Играть', web_app: { url: GAME } } });
+  out.menu = await tg(env, 'setChatMenuButton', { menu_button: { type: 'commands' } });
   out.short = await tg(env, 'setMyShortDescription', { short_description: 'Игра «Мой проект 2036»: выбери мечту и пройди к ней назад. Лаборатория «Архитектура человека».' });
-  out.descr = await tg(env, 'setMyDescription', { description: 'Выбери, какой хочешь видеть свою жизнь в 2036 году, и пройди путь назад — до шага, который можно сделать уже сейчас. Раз в три дня открывается новая сфера жизни.' });
+  out.descr = await tg(env, 'setMyDescription', { description: 'Бот лаборатории «Архитектура человека». Три игры про будущее: «Мой проект 2036», «Будущее в мелочах» и «Полотно будущего» с дуэлью миров. Делись своим образом будущего с близкими. Раз в три дня — новая сфера или сценка, по понедельникам — сигнал недели.' });
   return out;
 }
 
