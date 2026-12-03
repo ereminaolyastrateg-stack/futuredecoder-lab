@@ -386,6 +386,7 @@ async function poll(env, s) {
 // ---------- настройка ----------
 async function setup(env, origin) {
   const out = {};
+  await tg(env, 'deleteWebhook', {});
   out.webhook = await tg(env, 'setWebhook', { url: origin + '/', secret_token: env.WEBHOOK_SECRET, allowed_updates: ['message', 'callback_query'] });
   out.commands = await tg(env, 'setMyCommands', { commands: [
     { command: 'play', description: 'Игры лаборатории' },
