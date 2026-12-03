@@ -112,12 +112,44 @@ async function getSignals() {
   const r = await fetch(SIGNALS, { cf: { cacheTtl: 3600 } });
   return r.ok ? r.json() : [];
 }
-function signalMsg(s, title) {
-  const text = `${title}\n\n${s.n}\n\nУже есть в мире: ${s.p}`;
-  const rows = [];
-  if (s.u) rows.push([{ text: 'Источник', url: s.u }]);
-  rows.push([gameBtn('Куда это может привести? Играть')]);
-  return { text, reply_markup: kb(rows), disable_web_page_preview: true };
+// Сигнал как упражнение спекулятивного дизайна: факт → «прошло десять лет, это норма» → человек придумывает артефакт из будущего
+const PROMPTS = [
+  'Придумай заголовок новости 2036 года — в мире, где это стало обычным делом.',
+  'Что лежит у тебя в кармане или на кухне в 2036-м, если это стало нормой? Опиши вещь в паре слов.',
+  'Какое объявление висит на двери твоего подъезда в 2036-м? Напиши его.',
+  'Какая новая профессия выросла из этого к 2036 году? Назови её и чем она занята.',
+  'Что ребёнок в 2036-м скажет про это бабушке? Одна фраза.',
+  'Какое правило или закон появилось из-за этого к 2036 году? Сформулируй.',
+  'За что ты платишь в 2036-м, если это стало нормой? Напиши строчку из чека.',
+];
+const pickPrompt = k => PROMPTS[Math.abs(k) % PROMPTS.length];
+function signalMsg(s, title, prompt) {
+  const text = `<b>${title}</b>\n\n<b>${esc(s.n)}</b>\nУже есть в мире: ${esc(s.p)}\n\n<b>Теперь представь:</b> прошло десять лет, и это стало нормой.\n${prompt}\n\n<i>Просто напиши ответ сюда, в паре слов. А я покажу, что придумали другие.</i>`;
+  const rows = [[{ text: 'Хочу такое будущее', callback_data: 'r:y' }, { text: 'Тревожно', callback_data: 'r:n' }, { text: 'Странно', callback_data: 'r:s' }]];
+  if (s.u) rows.push([{ text: 'Источник сигнала', url: s.u }]);
+  return { text, parse_mode: 'HTML', reply_markup: kb(rows), disable_web_page_preview: true };
+}
+const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// что сейчас ждёт ответа: свой сигнал по /signal или общий сигнал недели (3 дня)
+async function currentSignal(env, chat) {
+  const own = await env.BOT.get('sig:' + chat, 'json');
+  if (own) return own;
+  const wk = await env.BOT.get('sig:week', 'json');
+  if (wk && Date.now() - wk.ts < 3 * 86400000) return wk;
+  return null;
+}
+async function onArtifact(env, chat, text, sig) {
+  await initDb(env);
+  const t = text.slice(0, 200);
+  await env.DB.prepare('INSERT INTO arts (ts, sig, prompt, u, t, hidden) VALUES (?, ?, ?, ?, ?, 0)').bind(Date.now(), sig.s.n, sig.prompt, String(chat), t).run();
+  await env.BOT.delete('sig:' + chat);
+  const r = await env.DB.prepare('SELECT t FROM arts WHERE sig = ? AND u != ? AND hidden = 0 ORDER BY ts DESC LIMIT 3').bind(sig.s.n, String(chat)).all();
+  const others = r.results.map(x => '— ' + esc(x.t)).join('\n');
+  const msg = `Твой артефакт из 2036 года сохранён:\n<b>«${esc(t)}»</b>\n\n` +
+    (others ? `<b>Что придумали другие:</b>\n${others}\n\n` : 'Твой вариант здесь первый — следующие игроки увидят его.\n\n') +
+    'Так работает спекулятивный дизайн: из сигнала сегодняшнего дня собираешь вещь из будущего — и сразу видно, хочешь ли ты в такой мир.';
+  await tg(env, 'sendMessage', { chat_id: chat, text: msg, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Отправить этот сигнал другу', url: 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/futuredecoderlab_bot') + '&text=' + encodeURIComponent('Сигнал из будущего: ' + sig.s.n + '. Мой артефакт из 2036: «' + t + '». А что придумаешь ты?') }], [gameBtn('Собрать свой проект 2036')]]) });
 }
 
 // ---------- входящие сообщения ----------
@@ -139,12 +171,14 @@ async function onMessage(env, m) {
   if (cmd === '/polotno') return tg(env, 'sendMessage', { chat_id: chat, text: 'Полотно будущего: вопросы, которые волнуют всех, и четыре ответа на каждый от участников игр Декодера. Выбери свой мир и вызови друга на дуэль миров.', reply_markup: kb([[{ text: 'Открыть полотно', web_app: { url: POLOTNO } }]]) });
   if (cmd === '/melochi') return tg(env, 'sendMessage', { chat_id: chat, text: 'Будущее в мелочах: вспомни свой последний выбор, загляни в 2036-й и угадай, что уже было десять лет назад.', reply_markup: kb([[{ text: 'Играть', web_app: { url: MELOCHI } }]]) });
   if (cmd === '/help' || text === 'Что здесь есть') return tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: KEYBOARD });
-  if (cmd === '/lab' || text === 'Лаборатория') return tg(env, 'sendMessage', { chat_id: chat, text: LAB_TEXT, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Оставить заявку', url: 'https://futuredecoder.ru/lab' }], [{ text: 'Подробнее на сайте', url: LAB }], [{ text: 'Задать вопрос Оле', url: 'https://t.me/Olya_v_trende' }]]) });
+  if (cmd === '/lab' || text === 'Лаборатория') return tg(env, 'sendMessage', { chat_id: chat, text: LAB_TEXT, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Оставить заявку', url: 'https://futuredecoder.ru/lab' }], [{ text: 'Подробнее на сайте', url: LAB }], [{ text: 'Написать Оле Ерёминой', url: 'https://t.me/Olya_v_trende' }]]) });
   if (cmd === '/id') return tg(env, 'sendMessage', { chat_id: chat, text: 'Твой id: ' + chat });
   if (cmd === '/signal') {
     const all = await getSignals();
     if (!all.length) return;
-    return tg(env, 'sendMessage', { chat_id: chat, ...signalMsg(all[Math.floor(Math.random() * all.length)], 'Сигнал из будущего, которое уже наступило') });
+    const k = Math.floor(Math.random() * all.length), s = all[k], prompt = pickPrompt(k + Date.now() % 7);
+    await env.BOT.put('sig:' + chat, JSON.stringify({ s, prompt, ts: Date.now() }), { expirationTtl: 3 * 86400 });
+    return tg(env, 'sendMessage', { chat_id: chat, ...signalMsg(s, 'Сигнал из будущего', prompt) });
   }
   if (cmd === '/stop') {
     const u = await getUser(env, chat);
@@ -166,6 +200,18 @@ async function onMessage(env, m) {
       try { extra = await gameStats(env); } catch (e) { extra = '\n\nСтатистика игр недоступна: ' + e.message; }
       return tg(env, 'sendMessage', { chat_id: chat, text: `Бот\nВсего: ${n}\nПодписаны: ${n - off}\nОтписались: ${off}\nВ очереди рассылок: ${q.length}` + extra });
     }
+    if (cmd === '/arts') {
+      await initDb(env);
+      const r = await env.DB.prepare('SELECT rowid id, ts, sig, t FROM arts WHERE hidden = 0 ORDER BY ts DESC LIMIT 20').all();
+      const lines = r.results.map(x => `#${x.id} · ${x.sig}\n${x.t}`);
+      return tg(env, 'sendMessage', { chat_id: chat, text: lines.length ? 'Артефакты из будущего (скрыть: /hide номер):\n\n' + lines.join('\n\n') : 'Артефактов пока нет.' });
+    }
+    if (cmd === '/hide') {
+      await initDb(env);
+      const n = parseInt(text.split(' ')[1], 10);
+      if (n) await env.DB.prepare('UPDATE arts SET hidden = 1 WHERE rowid = ?').bind(n).run();
+      return tg(env, 'sendMessage', { chat_id: chat, text: n ? 'Скрыто: #' + n + '.' : 'Напиши номер: /hide 12' });
+    }
     if (cmd === '/notes') {
       await initDb(env);
       const r = await env.DB.prepare('SELECT ts, s, t FROM notes ORDER BY ts DESC LIMIT 15').all();
@@ -182,7 +228,26 @@ async function onMessage(env, m) {
     }
   }
 
-  return tg(env, 'sendMessage', { chat_id: chat, text: 'Выбери игру или раздел на кнопках внизу.', reply_markup: KEYBOARD });
+  if (text && !text.startsWith('/')) {
+    const sig = await currentSignal(env, chat);
+    if (sig) return onArtifact(env, chat, text, sig);
+  }
+  return tg(env, 'sendMessage', { chat_id: chat, text: 'Выбери игру или раздел на кнопках внизу. А /signal пришлёт сигнал из будущего, с которым можно поиграть.', reply_markup: KEYBOARD });
+}
+
+async function onCallback(env, cq) {
+  const chat = cq.message && cq.message.chat.id, d = cq.data || '';
+  if (d.startsWith('r:') && chat) {
+    const sig = await currentSignal(env, chat);
+    const name = sig ? sig.s.n : ((cq.message.text || '').split('\n')[2] || '').slice(0, 120);
+    await initDb(env);
+    await env.DB.prepare('INSERT OR REPLACE INTO reacts VALUES (?, ?, ?, ?)').bind(name, String(chat), d.slice(2), Date.now()).run();
+    const r = await env.DB.prepare("SELECT COUNT(*) c, SUM(r='y') y, SUM(r='n') n, SUM(r='s') s FROM reacts WHERE sig = ?").bind(name).first();
+    const pct = x => r.c ? Math.round((x || 0) / r.c * 100) : 0;
+    await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: `Хотят такое будущее ${pct(r.y)}% · тревожно ${pct(r.n)}% · странно ${pct(r.s)}%. А теперь придумай артефакт — просто напиши.`, show_alert: true });
+    return;
+  }
+  await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
 }
 
 // ---------- очередь рассылок ----------
@@ -210,7 +275,7 @@ async function runJobs(env) {
       } else if (job.kind === 'question') {
         res = await tg(env, 'sendMessage', { chat_id: id, text: `Вопрос недели из «Полотна будущего»:\n\n«${job.q.ask}»\n\nЧетыре ответа из игр Декодера — четыре разных мира. Выбери свой и вызови друга на дуэль: кто какое будущее строит?`, reply_markup: kb([[{ text: 'Выбрать свой мир', web_app: { url: POLOTNO + '#q-' + job.q.id } }]]) });
       } else if (job.kind === 'signal') {
-        res = await tg(env, 'sendMessage', { chat_id: id, ...signalMsg(job.signal, 'Сигнал недели') });
+        res = await tg(env, 'sendMessage', { chat_id: id, ...signalMsg(job.signal, 'Сигнал недели', job.prompt) });
       } else if (job.kind === 'drip') {
         const d = dayIndex(meta.t, now);
         const p = d > 0 && PLAN.find(x => x.day === d);
@@ -250,7 +315,9 @@ async function daily(env) {
     const all = await getSignals();
     if (all.length) {
       const week = Math.floor(now.getTime() / (7 * 86400000));
-      await addJob(env, { kind: 'signal', signal: all[week % all.length] });
+      const prompt = pickPrompt(week), signal = all[week % all.length];
+      await env.BOT.put('sig:week', JSON.stringify({ s: signal, prompt, ts: Date.now() }));
+      await addJob(env, { kind: 'signal', signal, prompt });
     }
   }
 }
@@ -264,6 +331,8 @@ async function initDb(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS ev_ts ON ev(ts)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS votes (s TEXT, u TEXT, p TEXT, ts INTEGER, PRIMARY KEY (s, u))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS notes (ts INTEGER, s TEXT, u TEXT, t TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS arts (ts INTEGER, sig TEXT, prompt TEXT, u TEXT, t TEXT, hidden INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS reacts (sig TEXT, u TEXT, r TEXT, ts INTEGER, PRIMARY KEY (sig, u))'),
   ]);
   dbReady = true;
 }
@@ -277,13 +346,15 @@ async function gameStats(env) {
   const r = await env.DB.prepare('SELECT g, e, COUNT(*) c, COUNT(DISTINCT u) uu, SUM(ts > ?) w FROM ev GROUP BY g, e').bind(week).all();
   const v = await env.DB.prepare('SELECT COUNT(*) c FROM votes').first();
   const nt = await env.DB.prepare('SELECT COUNT(*) c FROM notes').first();
+  const ar = await env.DB.prepare('SELECT COUNT(*) c FROM arts').first();
+  const rc = await env.DB.prepare("SELECT SUM(r='y') y, SUM(r='n') n, SUM(r='s') s FROM reacts").first();
   const by = {};
   r.results.forEach(x => { (by[x.g] = by[x.g] || {})[x.e] = x; });
   const block = (g, title) => {
     const rows = GAMES[g].filter(e => by[g] && by[g][e]).map(e => `${EV_RU[e]}: ${by[g][e].uu} чел. (за 7 дней событий: ${by[g][e].w})`);
     return `\n\n${title}\n` + (rows.length ? rows.join('\n') : 'пока никого');
   };
-  return block('p2036', 'Мой проект 2036') + block('melochi', 'Будущее в мелочах') + block('polotno', 'Полотно будущего') + `\nответов в общий опрос: ${v.c}\nнаблюдений: ${nt.c} (смотреть — /notes)`;
+  return block('p2036', 'Мой проект 2036') + block('melochi', 'Будущее в мелочах') + block('polotno', 'Полотно будущего') + `\nответов в общий опрос: ${v.c}\nнаблюдений: ${nt.c} (смотреть — /notes)\n\nСигналы\nартефактов из будущего: ${ar.c} (смотреть — /arts)\nреакции: хочу ${rc.y || 0} · тревожно ${rc.n || 0} · странно ${rc.s || 0}`;
 }
 
 async function onApi(env, path, body) {
@@ -315,12 +386,13 @@ async function poll(env, s) {
 // ---------- настройка ----------
 async function setup(env, origin) {
   const out = {};
-  out.webhook = await tg(env, 'setWebhook', { url: origin + '/', secret_token: env.WEBHOOK_SECRET, allowed_updates: ['message'] });
+  await tg(env, 'deleteWebhook', {});
+  out.webhook = await tg(env, 'setWebhook', { url: origin + '/', secret_token: env.WEBHOOK_SECRET, allowed_updates: ['message', 'callback_query'] });
   out.commands = await tg(env, 'setMyCommands', { commands: [
     { command: 'play', description: 'Игры лаборатории' },
     { command: 'melochi', description: 'Будущее в мелочах' },
     { command: 'polotno', description: 'Полотно будущего: дуэль миров' },
-    { command: 'signal', description: 'Сигнал из будущего' },
+    { command: 'signal', description: 'Сигнал из будущего: придумай вещь из 2036' },
     { command: 'lab', description: 'Лаборатория «Архитектура человека»' },
     { command: 'help', description: 'Что здесь есть' },
     { command: 'stop', description: 'Отписаться' },
@@ -357,6 +429,7 @@ export default {
       if (req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== env.WEBHOOK_SECRET) return new Response('no', { status: 403 });
       const u = await req.json();
       if (u.message) { try { await onMessage(env, u.message); } catch (e) { console.log(e.stack); } }
+      if (u.callback_query) { try { await onCallback(env, u.callback_query); } catch (e) { console.log(e.stack); } }
       return new Response('ok');
     }
     return new Response('futuredecoderlab bot');
