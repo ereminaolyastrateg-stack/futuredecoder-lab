@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Письмо себе из 2036</title>
+<meta name="description" content="Собери письмо себе из 2036 года по шаблону: где живёшь, чем занят день, на что живёшь, с кем рядом. Бот пришлёт его тебе через полгода.">
+<link rel="canonical" href="https://lab.futuredecoder.org/pismo/">
+<meta property="og:title" content="Письмо себе из 2036">
+<meta property="og:description" content="Шаблон и примеры того, что уже появляется в мире. Бот пришлёт письмо тебе через полгода.">
+<meta property="og:image" content="https://lab.futuredecoder.org/2036/hero.webp">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "de40836b4b2743108a9ba81513f20f13"}'></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fdfefc;--ink:#161819;--muted:#4f5a63;--line:#dde3e5;--blue:#244bc8;--sun:#f2b81c;--green:#2f8f5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Fira Sans",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+.top{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:30px;line-height:1.1;margin:6px 0 10px;font-weight:800}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.blank{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.blank label{display:block;font-weight:800;font-size:18px;margin-bottom:6px}
+.blank textarea{width:100%;font:inherit;border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:52px;resize:vertical}
+.blank textarea:focus{outline:none;border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:inherit;font-size:14px;background:#fff8e1;border:1px solid #f0d98a;border-radius:999px;padding:5px 11px;cursor:pointer;text-align:left}
+.chip:hover{background:#ffefb8}
+.btn{display:block;width:100%;font:inherit;font-weight:800;font-size:18px;border:0;border-radius:14px;padding:15px;margin:10px 0;background:var(--blue);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.letter{background:#fffdf6;border:2px solid var(--ink);border-radius:6px;padding:22px 20px;margin:14px 0;box-shadow:6px 6px 0 var(--sun);font-size:18px;line-height:1.55;white-space:pre-wrap}
+.ok{background:#f1faf4;border:2px solid var(--green);border-radius:14px;padding:12px 14px;margin:10px 0}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+.note{font-size:13px;color:var(--muted);margin-top:24px}.note a{color:inherit}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// Шаблон письма себе из 2036. Примеры — то, что ещё не норма, но уже появляется в мире (сигналы сада Декодера).
+const BL=[
+ {id:'home',q:'Я живу…',ex:['в доме, где по вечерам общий ужин и общая полка вещей','в маленьком городе, а работаю на весь мир','там, где у дома своя мастерская и грядки на крыше']},
+ {id:'day',q:'Мой день начинается с того, что…',ex:['агент уже разобрал почту, оплатил счета и заказал продукты','я час работаю руками в мастерской','мы с соседями пьём кофе и решаем, кто что сегодня берёт на себя']},
+ {id:'money',q:'Я зарабатываю тем, что…',ex:['делаю свой продукт для своих клиентов','даю то, чего нет у машины: живое внимание и разговор','работаю там, где людей не хватает: забочусь о других']},
+ {id:'learn',q:'Учусь я…',ex:['вокруг своего проекта: беру ровно то, что нужно для дела','в кружке, где ведущий не эксперт, а такой же ученик','у ИИ-наставника, который не льстит и честно ставит оценки']},
+ {id:'people',q:'Рядом со мной…',ex:['люди, с которыми мы делим ужин, инструменты и планы','несколько близких, которым можно доверить всё','команда, с которой мы ни разу не виделись вживую']},
+ {id:'joy',q:'Больше всего радует, что…',ex:['у меня есть время, и оно моё','то, что я делаю, кому-то по-настоящему нужно','решения о моей жизни принимаю я']},
+ {id:'step',q:'А началось всё с шага, который я делаю на этой неделе:',ex:['пишу соседям в общий чат','нахожу кружок по своей теме','считаю, сколько отдаю посредникам за то, что можно сделать своими силами']}
+];
+const API='https://futuredecoder-bot.futuredecoder.workers.dev';
+const BOT='futuredecoderlab_bot';
+const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
+const TGID=TG&&TG.initDataUnsafe.user?TG.initDataUnsafe.user.id:null;
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function uid(){if(TGID)return 'tg'+TGID;try{let u=localStorage.getItem('fd-uid');if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('fd-uid',u)}return u}catch(e){return 'anon'}}
+function ev(e){try{fetch(API+'/ev',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({g:'pismo',e,u:uid()})})}catch(x){}}
+let A={};try{A=JSON.parse(localStorage.getItem('fd-pismo')||'{}')}catch(e){}
+let view='form',saved=null;
+if(TG){try{TG.ready();TG.expand()}catch(e){}TG.BackButton&&TG.BackButton.onClick(()=>{view='form';render()})}
+function letterText(){
+ const L=['Привет! Пишу тебе из 2036 года.',''];
+ for(const b of BL){const v=(A[b.id]||'').trim();if(v)L.push(b.q.replace(/…$/,'').replace(/:$/,':')+' '+v.replace(/[.!]?$/,'.'))}
+ L.push('','Не жди, что всё случится само. Начни с малого.','','Я из 2036');
+ return L.join('\n');
+}
+function save(){try{localStorage.setItem('fd-pismo',JSON.stringify(A))}catch(e){}}
+function render(){
+ if(TG&&TG.BackButton){view==='form'?TG.BackButton.hide():TG.BackButton.show()}
+ if(view==='form'){app.innerHTML=`<div class="top">Лаборатория «Архитектура человека»</div><h1>Письмо себе из 2036</h1>
+  <p>Заполни шаблон — своими словами или нажми на пример. Все примеры — то, что ещё не норма, но уже появляется в мире.</p>
+  <p class="muted">Бот пришлёт тебе это письмо через полгода — и будет видно, что из него уже сбылось.</p>
+  ${BL.map(b=>`<div class="blank"><label for="f-${b.id}">${esc(b.q)}</label><textarea id="f-${b.id}" data-id="${b.id}" maxlength="200" rows="2">${esc(A[b.id]||'')}</textarea>
+   <div class="chips">${b.ex.map(x=>`<button class="chip" data-for="${b.id}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`).join('')}
+  <button class="btn" data-a="done">Собрать письмо</button>
+  <p class="note">Примеры собраны из сигналов сада Декодера будущего. Авторская методология Ольги Ерёминой. <a href="/">Лаборатория</a></p>`;}
+ else{const t=letterText();app.innerHTML=`<h1>Твоё письмо</h1><div class="letter">${esc(t)}</div>
+  ${saved?`<div class="ok">${saved}</div>`:`<p><b>Когда прислать его тебе?</b></p><div class="row"><button class="btn" data-a="send" data-m="6">Через полгода</button><button class="btn" data-a="send" data-m="12">Через год</button></div>`}
+  <div class="row"><button class="btn alt" data-a="copy">Скопировать</button><button class="btn alt" data-a="edit">Поправить</button></div>
+  <button class="btn alt" data-a="share">Позвать друга написать своё</button>
+  <p class="note">Хочешь собрать проект будущего целиком, по всем сферам жизни? <a href="/">Лаборатория «Архитектура человека»</a></p>`;}
+ window.scrollTo(0,0);
+}
+function when(m){const d=new Date();d.setMonth(d.getMonth()+ +m);return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}).replace(' г.','')}
+app.addEventListener('input',e=>{const id=e.target.dataset.id;if(id){A[id]=e.target.value;save()}});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.for){const ta=document.getElementById('f-'+b.dataset.for);ta.value=b.dataset.v;A[b.dataset.for]=b.dataset.v;save();return}
+ const a=b.dataset.a;
+ if(a==='done'){if(!BL.some(x=>(A[x.id]||'').trim())){alert('Заполни хотя бы одну строчку');return}view='letter';saved=null;ev('write');render()}
+ else if(a==='edit'){view='form';render()}
+ else if(a==='copy'){navigator.clipboard&&navigator.clipboard.writeText(letterText());b.textContent='Скопировано'}
+ else if(a==='share'){const url=location.origin+location.pathname;
+  const msg='Письмо себе из 2036 года: шаблон и примеры, а бот пришлёт его тебе через полгода. Попробуй.';
+  if(TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(msg));return}
+  if(navigator.share){navigator.share({title:'Письмо себе из 2036',text:msg,url}).catch(()=>{});return}
+  navigator.clipboard&&navigator.clipboard.writeText(url);b.textContent='Ссылка скопирована'}
+ else if(a==='send'){const m=b.dataset.m,k=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+  fetch(API+'/letter',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({k,m:+m,t:letterText(),tg:TGID||undefined,u:uid()})});
+  ev('save');
+  if(TGID){saved='Готово. Бот пришлёт это письмо '+when(m)+'.';render()}
+  else{saved='Осталось открыть бота и нажать «Старт» — он сохранит письмо и пришлёт его '+when(m)+'. <a href="https://t.me/'+BOT+'?start=L_'+k+'" target="_blank" rel="noopener"><b>Открыть бота</b></a>';render()}}
+});
+ev('open');render();
+</script>
+</body>
+</html>

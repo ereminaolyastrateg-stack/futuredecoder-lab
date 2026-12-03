@@ -6,7 +6,9 @@ const GAME = 'https://lab.futuredecoder.org/2036/';
 const LAB = 'https://lab.futuredecoder.org/';
 const SIGNALS = 'https://lab.futuredecoder.org/2036/signals.json';
 const MELOCHI = 'https://lab.futuredecoder.org/melochi/';
-const POLOTNO = 'https://futuredecoder.org/static/polotno/';
+const VOPROS = 'https://lab.futuredecoder.org/vopros/';
+const PISMO = 'https://lab.futuredecoder.org/pismo/';
+const VQ = [['learn', 'Чему и как я буду учиться, чтобы не отстать?'], ['kids', 'Как будет учиться мой ребёнок?'], ['work', 'Что будет с моей работой, когда ИИ заберёт часть задач?'], ['ai', 'Как я буду жить рядом с ИИ?'], ['trust', 'Кому я буду доверять, когда всё может сделать ИИ?'], ['value', 'Что будет по-настоящему ценным, когда всё можно сгенерировать?']];
 const EVERY_DAYS = 3;     // что-то новое раз в 3 дня: сферы игры 2036 и сценки «Будущего в мелочах» по очереди
 const PER_RUN = 40;       // сколько сообщений за один запуск (лимит бесплатного Cloudflare — 50 запросов)
 
@@ -23,10 +25,20 @@ const SPHERES = [
 ];
 // Сценки «Будущего в мелочах»
 const SCENES = [
-  ['pay', 'Как оплатить кофе?', 'Новая игра лаборатории — «Будущее в мелочах». Короткие сценки из обычной жизни.\n\nПервая — «Как оплатить кофе?». Четыре быстрых хода: как было в последний раз, чего ты ждёшь в 2036-м, чего хочется тебе — и угадай, что уже было в 2016-м.'],
-  ['dinner', 'Что на ужин?', 'Восемь вечера, все голодные, а ужин пока существует только в воображении.\n\nСценка «Что на ужин?»: как это будет в 2036-м и что уже было десять лет назад.'],
-  ['pastry', 'Что взять к кофе?', 'Кофе заказан, за стеклом булочки. А что происходит с ними вечером, когда их никто не купил?\n\nСценка «Что взять к кофе?».'],
-  ['shop', 'Где купить лампочку?', 'В коридоре перегорела лампочка. Магазин, доставка или что-то третье?\n\nСценка «Где купить лампочку?» — последняя из «Будущего в мелочах».'],
+  ['dela', 'Кто разберёт вечерние дела?', 'Новая игра лаборатории — «Будущее в мелочах». Короткие сценки из обычной жизни, а варианты будущего — то, что ещё не норма, но уже появляется.\n\nПервая сценка: вечер, счета, покупки и домашка ребёнка. Кто всё это разберёт в 2036-м?'],
+  ['zadachi', 'Откуда у тебя задачи?', 'Понедельник, 9:00. Откуда у тебя сегодня задачи — и откуда они будут браться в 2036-м?\n\nСценка «Откуда у тебя задачи?».'],
+  ['stena', 'Что повесить на стену?', 'Над диваном пустая стена. Что на ней появится в 2036-м и кто это выберет?\n\nСценка «Что повесить на стену?».'],
+  ['uchus', 'Как научиться чинить?', 'Сломалась кофемашина. Как в 2036-м люди будут учиться чинить вещи?\n\nСценка «Как научиться чинить?».'],
+  ['detsad', 'Чем занят ребёнок днём?', 'Утро буднего дня, ребёнок уходит учиться. Чем будет занят его день в 2036-м?\n\nСценка «Чем занят ребёнок днём?».'],
+  ['kino', 'Что посмотреть вечером?', 'Пятница, 21:00. Что ты будешь смотреть в 2036-м — и кто это снимет?\n\nСценка «Что посмотреть вечером?».'],
+  ['feik', 'Это правда твой знакомый?', 'Пришло видео: знакомый просит срочно перевести денег. Голос похож, лицо похоже. Как в 2036-м понять, что это он?\n\nСценка «Это правда твой знакомый?».'],
+  ['prof', 'Куда идти учиться?', 'Подросток заканчивает школу и не понимает, кем быть. Как он будет выбирать в 2036-м?\n\nСценка «Куда идти учиться?».'],
+  ['prognoz', 'Как понять, что будет дальше?', 'Новостей столько, что непонятно, куда всё идёт. Как в 2036-м люди будут понимать, к чему готовиться?\n\nСценка «Как понять, что будет дальше?».'],
+  ['datacentr', 'Рядом строят дата-центр', 'За домом огородили пустырь: будут строить огромный дата-центр. Кто и как это решит?\n\nСценка «Рядом строят дата-центр».'],
+  ['domashka', 'Домашка с ИИ', 'Ребёнок делает домашку, а ИИ может решить её за минуту. Как это будет устроено в 2036-м?\n\nСценка «Домашка с ИИ».'],
+  ['umeyu', 'Как показать, что умеешь?', 'Зовут на собеседование. Диплом старый, а умеешь ты гораздо больше. Как это будут показывать в 2036-м?\n\nСценка «Как показать, что умеешь?».'],
+  ['pravila', 'Как договориться с соседями?', 'В доме спорят, что делать с пустующим подвалом. Как соседи будут договариваться в 2036-м?\n\nСценка «Как договориться с соседями?».'],
+  ['offline', 'Неделя без интернета', 'Связь пропала на неделю: мессенджеры, карты, сервисы. Как справиться?\n\nСценка «Неделя без интернета» — последняя из «Будущего в мелочах».'],
 ];
 
 // Расписание: раз в EVERY_DAYS дней что-то одно. Сначала сферы и сценки по очереди, потом оставшиеся сферы.
@@ -43,14 +55,15 @@ const FINAL = 'Все восемь сфер открыты. Можно возв�
 const WELCOME = 'Привет! Это бот лаборатории «Архитектура человека». Здесь можно поиграть в будущее, поделиться своим образом будущего с близкими и узнать про лабораторию.\n\n' +
   '<b>Игры</b>\n' +
   '• <b>Мой проект 2036</b> — выбери мечту и пройди к ней назад, год за годом, до шага, который можно сделать уже сейчас.\n' +
-  '• <b>Будущее в мелочах</b> — короткие сценки из обычной жизни: кофе, ужин, лампочка. Что ты делаешь сейчас и что уже было десять лет назад.\n' +
-  '• <b>Полотно будущего</b> — вопросы, которые волнуют всех, и четыре ответа из игр Декодера.\n\n' +
+  '• <b>Будущее в мелочах</b> — короткие сценки из обычной жизни: кофе, ужин, лампочка. Как это может быть устроено в 2036-м.\n' +
+  '• <b>Вопрос другу</b> — один вопрос о жизни через десять лет и четыре ответа, которые уже появляются в мире. Выбери свой и спроси близкого.\n' +
+  '• <b>Письмо себе из 2036</b> — шаблон с примерами. Бот пришлёт письмо тебе через полгода.\n\n' +
   '<b>Поделиться с близкими</b>\n' +
-  'Позови близкого пройти тот же путь в 2036 — и сравните ваши картинки будущего. Или вызови друга на дуэль миров в полотне.\n\n' +
+  'Позови близкого пройти тот же путь в 2036 или ответить на твой вопрос из будущего — и сравните ваши картинки будущего.\n\n' +
   '<b>Что будет приходить</b>\n' +
   '• раз в три дня — новая сфера жизни или сценка\n' +
   '• по понедельникам — сигнал недели: это уже есть в мире\n' +
-  '• по четвергам — вопрос для дуэли миров\n' +
+  '• по четвергам — вопрос из будущего, чтобы спросить друга\n' +
   '• иногда — анонсы игр Декодера и лаборатории\n\n' +
   '<b>Лаборатория «Архитектура человека»</b>\n' +
   'Пять онлайн-встреч, старт 10 января. Даты, форматы и запись — кнопка «Лаборатория».\n\n' +
@@ -58,11 +71,11 @@ const WELCOME = 'Привет! Это бот лаборатории «Архит
 
 const KEYBOARD = { keyboard: [
   [{ text: 'Мой проект 2036', web_app: { url: GAME } }, { text: 'Будущее в мелочах', web_app: { url: MELOCHI } }],
-  [{ text: 'Полотно будущего', web_app: { url: POLOTNO } }],
+  [{ text: 'Вопрос другу', web_app: { url: VOPROS } }, { text: 'Письмо себе', web_app: { url: PISMO } }],
   [{ text: 'Лаборатория' }, { text: 'Что здесь есть' }],
 ], resize_keyboard: true, is_persistent: true };
 
-const HELP = WELCOME + '\n\nКоманды: /play, /melochi, /polotno, /signal, /lab, /stop.';
+const HELP = WELCOME + '\n\nКоманды: /play, /melochi, /vopros, /pismo, /signal, /lab, /stop.';
 
 const LAB_TEXT = '<b>Лаборатория «Архитектура человека»</b>\n\n' +
   'Смотрим на свою жизнь как на систему из восьми сфер, находим рычаги — решения, которые двигают сразу несколько сфер, — и проверяем первый шаг в жизни. Это не коучинг и не марафон: сначала смотрим, как по-разному мир уже даёт важное для тебя, потом выбираешь своё.\n\n' +
@@ -165,10 +178,22 @@ async function onMessage(env, m) {
     await putUser(env, chat, { t, off: false }, { name: m.from.first_name || '', src: text.split(' ')[1] || '' });
     await tg(env, 'sendMessage', { chat_id: chat, text: WELCOME, parse_mode: 'HTML', reply_markup: KEYBOARD });
     if (!u || u.off) await tg(env, 'sendMessage', { chat_id: chat, ...sphereMsg(0) });
+    const pl = text.split(' ')[1] || '';
+    if (pl.startsWith('L_')) {
+      await initDb(env);
+      const k = pl.slice(2).replace(/[^a-z0-9]/g, '');
+      const l = await env.DB.prepare('SELECT due FROM letters WHERE k = ?').bind(k).first();
+      if (l) {
+        await env.DB.prepare('UPDATE letters SET tg = ? WHERE k = ? AND tg IS NULL').bind(String(chat), k).run();
+        const d = new Date(l.due).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '');
+        await tg(env, 'sendMessage', { chat_id: chat, text: `Письмо себе из 2036 сохранено. Пришлю его ${d}.` });
+      }
+    }
     return;
   }
-  if (cmd === '/play') return tg(env, 'sendMessage', { chat_id: chat, text: 'Игры лаборатории:\n\n«Мой проект 2036» — выбери мечту и пройди к ней назад.\n«Будущее в мелочах» — короткие сценки из обычной жизни.\n«Полотно будущего» — вопросы о будущем и дуэль миров с другом.', reply_markup: kb([[gameBtn('Мой проект 2036')], [{ text: 'Будущее в мелочах', web_app: { url: MELOCHI } }], [{ text: 'Полотно будущего · дуэль миров', web_app: { url: POLOTNO } }]]) });
-  if (cmd === '/polotno') return tg(env, 'sendMessage', { chat_id: chat, text: 'Полотно будущего: вопросы, которые волнуют всех, и четыре ответа на каждый от участников игр Декодера. Выбери свой мир и вызови друга на дуэль миров.', reply_markup: kb([[{ text: 'Открыть полотно', web_app: { url: POLOTNO } }]]) });
+  if (cmd === '/play') return tg(env, 'sendMessage', { chat_id: chat, text: 'Игры лаборатории:\n\n«Мой проект 2036» — выбери мечту и пройди к ней назад.\n«Будущее в мелочах» — короткие сценки из обычной жизни.\n«Вопрос другу» — один вопрос из будущего, сравни ответы с близким.\n«Письмо себе из 2036» — бот пришлёт его через полгода.', reply_markup: kb([[gameBtn('Мой проект 2036')], [{ text: 'Будущее в мелочах', web_app: { url: MELOCHI } }], [{ text: 'Вопрос другу', web_app: { url: VOPROS } }], [{ text: 'Письмо себе из 2036', web_app: { url: PISMO } }]]) });
+  if (cmd === '/vopros') return tg(env, 'sendMessage', { chat_id: chat, text: 'Вопрос из будущего: один вопрос о жизни через десять лет и четыре ответа, которые уже появляются в мире. Выбери свой и спроси друга.', reply_markup: kb([[{ text: 'Выбрать вопрос', web_app: { url: VOPROS } }]]) });
+  if (cmd === '/pismo') return tg(env, 'sendMessage', { chat_id: chat, text: 'Письмо себе из 2036 года: шаблон и примеры. Бот пришлёт письмо тебе через полгода или год.', reply_markup: kb([[{ text: 'Написать письмо', web_app: { url: PISMO } }]]) });
   if (cmd === '/melochi') return tg(env, 'sendMessage', { chat_id: chat, text: 'Будущее в мелочах: вспомни свой последний выбор, загляни в 2036-й и угадай, что уже было десять лет назад.', reply_markup: kb([[{ text: 'Играть', web_app: { url: MELOCHI } }]]) });
   if (cmd === '/help' || text === 'Что здесь есть') return tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: KEYBOARD });
   if (cmd === '/lab' || text === 'Лаборатория') return tg(env, 'sendMessage', { chat_id: chat, text: LAB_TEXT, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Оставить заявку', url: 'https://futuredecoder.ru/lab' }], [{ text: 'Подробнее на сайте', url: LAB }], [{ text: 'Написать Оле Ерёминой', url: 'https://t.me/Olya_v_trende' }]]) });
@@ -273,7 +298,7 @@ async function runJobs(env) {
       if (job.kind === 'copy') {
         res = await tg(env, 'copyMessage', { chat_id: id, from_chat_id: job.from, message_id: job.mid });
       } else if (job.kind === 'question') {
-        res = await tg(env, 'sendMessage', { chat_id: id, text: `Вопрос недели из «Полотна будущего»:\n\n«${job.q.ask}»\n\nЧетыре ответа из игр Декодера — четыре разных мира. Выбери свой и вызови друга на дуэль: кто какое будущее строит?`, reply_markup: kb([[{ text: 'Выбрать свой мир', web_app: { url: POLOTNO + '#q-' + job.q.id } }]]) });
+        res = await tg(env, 'sendMessage', { chat_id: id, text: `Вопрос недели:\n\n«${job.q.ask}»\n\nЧетыре ответа — всё это ещё не норма, но уже появляется в мире. Выбери свой и спроси близкого: совпадёт ли ваше будущее?`, reply_markup: kb([[{ text: 'Ответить и спросить друга', web_app: { url: VOPROS + '?q=' + job.q.id } }]]) });
       } else if (job.kind === 'signal') {
         res = await tg(env, 'sendMessage', { chat_id: id, ...signalMsg(job.signal, 'Сигнал недели', job.prompt) });
       } else if (job.kind === 'drip') {
@@ -301,16 +326,11 @@ async function runJobs(env) {
 async function daily(env) {
   await addJob(env, { kind: 'drip' });
   const now = new Date();
-  if (now.getUTCDay() === 4) { // четверг — вопрос недели из полотна
-    try {
-      const r = await fetch(POLOTNO + 'data.json', { cf: { cacheTtl: 3600 } });
-      const qs = ((await r.json()).q || []).filter(x => x.show !== false && x.w && Object.keys(x.w).length >= 2);
-      if (qs.length) {
-        const q = qs[Math.floor(now.getTime() / (7 * 86400000)) % qs.length];
-        await addJob(env, { kind: 'question', q: { id: q.id, ask: q.ask } });
-      }
-    } catch (e) { console.log('polotno', e.message); }
+  if (now.getUTCDay() === 4) { // четверг — вопрос из будущего, чтобы спросить друга
+    const q = VQ[Math.floor(now.getTime() / (7 * 86400000)) % VQ.length];
+    await addJob(env, { kind: 'question', q: { id: q[0], ask: q[1] } });
   }
+  await sendLetters(env);
   if (now.getUTCDay() === 1) { // понедельник
     const all = await getSignals();
     if (all.length) {
@@ -332,12 +352,13 @@ async function initDb(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS votes (s TEXT, u TEXT, p TEXT, ts INTEGER, PRIMARY KEY (s, u))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS notes (ts INTEGER, s TEXT, u TEXT, t TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS arts (ts INTEGER, sig TEXT, prompt TEXT, u TEXT, t TEXT, hidden INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS letters (k TEXT PRIMARY KEY, tg TEXT, t TEXT, due INTEGER, ts INTEGER, sent INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS reacts (sig TEXT, u TEXT, r TEXT, ts INTEGER, PRIMARY KEY (sig, u))'),
   ]);
   dbReady = true;
 }
-const GAMES = { p2036: ['open', 'dream', 'finish', 'share', 'friend', 'compare', 'edit'], melochi: ['open', 'start', 'finish'], polotno: ['open', 'q', 'duel', 'duelans', 'dil', 'signal'] };
-const EV_RU = { open: 'открыли', dream: 'выбрали мечту', finish: 'дошли до результата', share: 'позвали близкого', friend: 'пришли по приглашению', compare: 'сравнили пути', edit: 'поправили слои', start: 'начали сценку', q: 'открыли вопрос', duel: 'вызвали друга на дуэль', duelans: 'ответили на дуэль', dil: 'играли в дилеммы', signal: 'открыли сигнал дня' };
+const GAMES = { p2036: ['open', 'dream', 'finish', 'share', 'friend', 'compare', 'edit'], melochi: ['open', 'start', 'finish'], polotno: ['open', 'q', 'duel', 'duelans', 'dil', 'signal'], vopros: ['open', 'q', 'pick', 'share', 'friend', 'compare'], pismo: ['open', 'write', 'save'] };
+const EV_RU = { open: 'открыли', dream: 'выбрали мечту', finish: 'дошли до результата', share: 'позвали близкого', friend: 'пришли по приглашению', compare: 'сравнили пути', edit: 'поправили слои', start: 'начали сценку', q: 'открыли вопрос', duel: 'вызвали друга на дуэль', duelans: 'ответили на дуэль', dil: 'играли в дилеммы', signal: 'открыли сигнал дня', pick: 'выбрали ответ', write: 'собрали письмо', save: 'отправили письмо себе в будущее' };
 const clean = (x, n) => String(x == null ? '' : x).slice(0, n);
 
 async function gameStats(env) {
@@ -354,7 +375,7 @@ async function gameStats(env) {
     const rows = GAMES[g].filter(e => by[g] && by[g][e]).map(e => `${EV_RU[e]}: ${by[g][e].uu} чел. (за 7 дней событий: ${by[g][e].w})`);
     return `\n\n${title}\n` + (rows.length ? rows.join('\n') : 'пока никого');
   };
-  return block('p2036', 'Мой проект 2036') + block('melochi', 'Будущее в мелочах') + block('polotno', 'Полотно будущего') + `\nответов в общий опрос: ${v.c}\nнаблюдений: ${nt.c} (смотреть — /notes)\n\nСигналы\nартефактов из будущего: ${ar.c} (смотреть — /arts)\nреакции: хочу ${rc.y || 0} · тревожно ${rc.n || 0} · странно ${rc.s || 0}`;
+  return block('p2036', 'Мой проект 2036') + block('melochi', 'Будущее в мелочах') + block('vopros', 'Вопрос другу') + block('pismo', 'Письмо себе') + `\nответов в общий опрос: ${v.c}\nнаблюдений: ${nt.c} (смотреть — /notes)\n\nСигналы\nартефактов из будущего: ${ar.c} (смотреть — /arts)\nреакции: хочу ${rc.y || 0} · тревожно ${rc.n || 0} · странно ${rc.s || 0}`;
 }
 
 async function onApi(env, path, body) {
@@ -369,6 +390,12 @@ async function onApi(env, path, body) {
     const p = Array.isArray(body.p) ? body.p.slice(0, 4).map(n => Math.max(0, Math.min(9, n | 0))) : null;
     if (!p) return;
     await env.DB.prepare('INSERT OR REPLACE INTO votes VALUES (?, ?, ?, ?)').bind(clean(body.s, 20), u, JSON.stringify(p), now).run();
+  } else if (path === '/letter') {
+    const k = clean(body.k, 40).replace(/[^a-z0-9]/g, ''), t = clean(body.t, 2500).trim(), m = body.m === 12 ? 12 : 6;
+    if (!k || !t) return;
+    let tgid = String(body.tg || '').replace(/\D/g, '');
+    if (tgid && !(await getUser(env, tgid))) tgid = '';
+    await env.DB.prepare('INSERT OR IGNORE INTO letters VALUES (?, ?, ?, ?, ?, 0)').bind(k, tgid || null, t, now + m * 30 * 86400000, now).run();
   } else if (path === '/note') {
     const t = clean(body.t, 300).trim();
     if (t) await env.DB.prepare('INSERT INTO notes VALUES (?, ?, ?, ?)').bind(now, clean(body.s, 20), u, t).run();
@@ -383,6 +410,16 @@ async function poll(env, s) {
   return out;
 }
 
+async function sendLetters(env) {
+  await initDb(env);
+  const r = await env.DB.prepare('SELECT k, tg, t, ts FROM letters WHERE tg IS NOT NULL AND sent = 0 AND due <= ? LIMIT 30').bind(Date.now()).all();
+  for (const l of r.results) {
+    const d = new Date(l.ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '');
+    await tg(env, 'sendMessage', { chat_id: l.tg, text: `Письмо тебе из 2036 года. Оно написано здесь ${d}:\n\n${l.t}\n\nЧто из этого уже начало сбываться? А что хочется поменять?`, reply_markup: kb([[{ text: 'Написать новое письмо', web_app: { url: PISMO } }], [gameBtn('Собрать свой проект 2036')]]) });
+    await env.DB.prepare('UPDATE letters SET sent = 1 WHERE k = ?').bind(l.k).run();
+  }
+}
+
 // ---------- настройка ----------
 async function setup(env, origin) {
   const out = {};
@@ -391,7 +428,8 @@ async function setup(env, origin) {
   out.commands = await tg(env, 'setMyCommands', { commands: [
     { command: 'play', description: 'Игры лаборатории' },
     { command: 'melochi', description: 'Будущее в мелочах' },
-    { command: 'polotno', description: 'Полотно будущего: дуэль миров' },
+    { command: 'vopros', description: 'Вопрос из будущего: спроси друга' },
+    { command: 'pismo', description: 'Письмо себе из 2036' },
     { command: 'signal', description: 'Сигнал из будущего: придумай вещь из 2036' },
     { command: 'lab', description: 'Лаборатория «Архитектура человека»' },
     { command: 'help', description: 'Что здесь есть' },
@@ -399,7 +437,7 @@ async function setup(env, origin) {
   ] });
   out.menu = await tg(env, 'setChatMenuButton', { menu_button: { type: 'commands' } });
   out.short = await tg(env, 'setMyShortDescription', { short_description: 'Игра «Мой проект 2036»: выбери мечту и пройди к ней назад. Лаборатория «Архитектура человека».' });
-  out.descr = await tg(env, 'setMyDescription', { description: 'Бот лаборатории «Архитектура человека». Три игры про будущее: «Мой проект 2036», «Будущее в мелочах» и «Полотно будущего» с дуэлью миров. Делись своим образом будущего с близкими. Раз в три дня — новая сфера или сценка, по понедельникам — сигнал недели.' });
+  out.descr = await tg(env, 'setMyDescription', { description: 'Бот лаборатории «Архитектура человека». Игры про будущее: «Мой проект 2036», «Будущее в мелочах», «Вопрос другу» и «Письмо себе из 2036». Делись своим образом будущего с близкими. Раз в три дня — новая сфера или сценка, по понедельникам — сигнал недели.' });
   return out;
 }
 
@@ -421,8 +459,8 @@ export default {
     if (req.method === 'GET' && url.pathname === '/poll') {
       return new Response(JSON.stringify(await poll(env, url.searchParams.get('s'))), { headers: J });
     }
-    if (req.method === 'POST' && ['/ev', '/vote', '/note'].includes(url.pathname)) {
-      try { await onApi(env, url.pathname, JSON.parse((await req.text()).slice(0, 2000))); } catch (e) { console.log(e.stack); }
+    if (req.method === 'POST' && ['/ev', '/vote', '/note', '/letter'].includes(url.pathname)) {
+      try { await onApi(env, url.pathname, JSON.parse((await req.text()).slice(0, 6000))); } catch (e) { console.log(e.stack); }
       return new Response('ok', { headers: J });
     }
     if (req.method === 'POST') {
