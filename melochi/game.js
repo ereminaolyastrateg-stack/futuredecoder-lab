@@ -8,7 +8,8 @@ let game = readProgress();
 let active = null;
 let step = 0;
 let picks = [];
-let plan = null, day = null; // расписание открытия сценок в Telegram
+let plan = null, day = null;
+const totalSteps = () => active && active.past ? 4 : 3; // расписание открытия сценок в Telegram
 
 function uid() {
   if (TGID) return 'tg' + TGID;
@@ -89,7 +90,7 @@ function start(id, replay = false) {
   if (!active || !isOpen(active)) return home();
   step = 0;
   picks = !replay && game[id]?.picks ? [...game[id].picks] : [];
-  if (picks.length === chapters.length) result();
+  if (picks.length >= totalSteps()) result();
   else { ev('start', id); question(); }
 }
 
@@ -113,8 +114,8 @@ function question() {
     <button class="breadcrumb" type="button" data-action="home">Все сценки</button>
     <div class="step-banner" style="--tone:${active.color}"><span class="big-icon" aria-hidden="true">${active.icon}</span>
       <div><strong>${active.title}</strong>${step === 0 ? `<p>${active.story}</p>` : ''}</div></div>
-    <div class="progress" aria-hidden="true">${chapters.map((_,i)=>`<span class="${i <= step ? 'active' : ''}"></span>`).join('')}</div>
-    <p class="caption">Ход ${step+1} из 4 · ${chapters[step]}</p><h1>${prompts[step]}</h1>
+    <div class="progress" aria-hidden="true">${chapters.slice(0, totalSteps()).map((_,i)=>`<span class="${i <= step ? 'active' : ''}"></span>`).join('')}</div>
+    <p class="caption">Ход ${step+1} из ${totalSteps()} · ${chapters[step]}</p><h1>${prompts[step]}</h1>
     <div class="answer-list${step === 1 || step === 2 ? ' future' : ''}">${options.map(([emoji,text,v]) =>
       `<button class="answer" type="button" data-answer="${v}" aria-pressed="${picks[step] === v}">
       ${emoji ? `<span class="answer-icon" aria-hidden="true">${emoji}</span>` : ''}${text}</button>`).join('')}</div>
@@ -161,7 +162,7 @@ function result() {
   if (fresh) { send('/vote', {s:active.id, p:picks}); ev('finish', active.id); }
   const kE = logicOf(expected), kW = logicOf(wanted);
   const title = kE && kW ? (kE === kW ? 'Твои ожидания и желания совпали' : 'Твои ожидания и желания разошлись') : 'Как выглядит твой 2036-й';
-  const guess = active.guesses[past];
+  const guess = active.guesses ? active.guesses[past] : null;
   const tip = !guess ? 'Разгадка' : past === active.correct ? 'В точку' : `Твоя догадка: «${guess}»`;
   const history = active.history;
   const open = scenes.filter(isOpen);
@@ -185,10 +186,10 @@ function result() {
       ${LOGIC_ORDER.map(k => `<div class="logic-row" style="border-left:5px solid ${LOGICS[k].color}"><strong style="color:${LOGICS[k].color}">${LOGICS[k].name}</strong><p>${active.future[k][1]}</p><p class="caption">${LOGICS[k].ask}</p></div>`).join('')}
       <p class="caption">От тебя зависит, в каких пропорциях смешивать логики. Авторская методология «Декодер будущего» Ольги Ерёминой.</p></article>
     <article class="panel"><h2>Что выбирают другие</h2><div id="poll"><p>Загружаю ответы игроков…</p></div></article>
-    <article class="panel history-card">
+    ${history ? `<article class="panel history-card">
       <p class="caption">${tip}</p><h2>${history.headline}</h2><p>${history.body}</p>
       ${link(history.source)}${history.extra ? link(history.extra) : ''}
-    </article>
+    </article>` : ''}
     <article class="panel"><h2>Поймай сигнал</h2><p>${active.hunt}</p>
       <details id="signal-details"><summary class="summary">Мне тоже такое попадалось</summary>
         <form id="signal"><label class="signal-label" for="observation">Что попалось на глаза и где?</label>
@@ -219,7 +220,7 @@ document.addEventListener('click', event => {
   if (button.dataset.answer !== undefined) {
     picks[step] = Number(button.dataset.answer);
     step++;
-    if (step === chapters.length) result();
+    if (step >= totalSteps()) result();
     else question();
   }
 });
