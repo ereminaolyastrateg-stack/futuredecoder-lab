@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сигнал дня · расследование будущего</title>
+<meta name="description" content="Один сигнал из будущего и протокол расследования: что станет нормой, чем платишь, что забираешь себе и какой рычаг начнёшь двигать. Можно одному, с другом или компанией.">
+<link rel="canonical" href="https://lab.futuredecoder.org/signal/">
+<meta property="og:title" content="Сигнал дня: расследуем будущее вместе">
+<meta property="og:description" content="Сигнал, который уже появляется в мире. Разбери его по протоколу и сравни с другом.">
+<meta property="og:image" content="https://lab.futuredecoder.org/2036/hero.webp">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "de40836b4b2743108a9ba81513f20f13"}'></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fdfefc;--ink:#161819;--muted:#4f5a63;--line:#dde3e5;--blue:#244bc8;--sun:#f2b81c;--green:#2f8f5a;--c:#244bc8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Fira Sans",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+.top{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:30px;line-height:1.1;margin:6px 0 10px;font-weight:800}
+h2{font-size:21px;line-height:1.25;margin:4px 0 8px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.lens{background:var(--c);color:#fff;border-radius:18px;padding:16px;margin:12px 0}
+.lens .k{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.lens b{display:block;font-size:24px;line-height:1.15;margin:2px 0 6px}
+.clue{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:16px;margin:12px 0}
+.clue .k{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.clue b{display:block;font-size:20px;line-height:1.25;margin:4px 0 6px}
+.clue a{color:var(--blue);font-size:14px}
+.modes{display:grid;gap:8px;margin:14px 0}
+.mode{display:block;text-align:left;font:inherit;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:inherit}
+.mode b{display:block}
+.mode span{font-size:14px;color:var(--muted)}
+.mode.on{border-color:var(--ink);background:#fffbea}
+.step{display:flex;gap:10px;align-items:center;margin:10px 0 4px}
+.num{flex:none;width:36px;height:36px;border-radius:10px;background:var(--ink);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.prog{font-size:13px;color:var(--muted)}
+.who{background:#fff3cf;border-radius:12px;padding:8px 12px;font-size:15px;margin:8px 0}
+textarea,input[type=text],input[type=number]{width:100%;font:inherit;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:inherit;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--ink)}
+label.f{display:block;font-weight:600;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{font:inherit;font-size:15px;line-height:1.3;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;color:inherit}
+.chip.on{border-color:var(--ink);background:#fffbea}
+.peek{font:inherit;font-size:15px;font-weight:600;background:none;border:0;color:var(--blue);padding:6px 0;cursor:pointer}
+.hints{background:#f3f6f8;border-radius:14px;padding:10px 12px;margin:6px 0 10px}
+.hints .k{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.hints .chip{background:#fff;border-color:#fff;width:100%}
+.joker{background:var(--sun);border-radius:18px;padding:16px;margin:10px 0;font-size:20px;font-weight:800;line-height:1.25}
+.joker .k{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.tip{font-size:14px;color:var(--muted);margin:6px 0}
+.btn{display:block;width:100%;font:inherit;font-weight:800;font-size:18px;border:0;border-radius:14px;padding:15px;margin:10px 0;background:var(--blue);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.back{font:inherit;font-size:14px;font-weight:600;background:none;border:0;color:var(--muted);padding:4px 0;cursor:pointer}
+.proto{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px 16px 12px;margin:12px 0}
+.proto .row{border-top:1px solid var(--line);padding:8px 0}
+.proto .row:first-child{border-top:0}
+.proto .k{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.proto .head{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--c);padding:10px 0 2px}
+.quote{border-left:4px solid var(--c);padding:4px 12px;margin:12px 0;font-size:16px}
+.quote .k{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.talk{background:#f1faf4;border:2px solid var(--green);border-radius:16px;padding:14px 16px;margin:14px 0}
+.talk ul{margin:6px 0 0;padding-left:20px}
+.talk li{margin:4px 0}
+.others li{margin:6px 0}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.cmp div{background:#f3f6f8;border-radius:12px;padding:8px 10px;font-size:15px}
+.cmp .k{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.banner{background:#e8eefc;border-radius:14px;padding:12px 14px;margin:10px 0}
+.note{font-size:13px;color:var(--muted);margin-top:24px}
+.note a{color:inherit}
+</style>
+</head>
+<body>
+<main id="app"><p class="muted">Загружаю сигнал…</p></main>
+<script>
+// «Сигнал дня» — протокол расследования по игре «Мирайгочи» и методологии «Декодер будущего» Ольги Ерёминой.
+// Сигналы — фронтирные, из сада Декодера (futuredecoder.org/materialy/signaly).
+// Подсказки «так говорили на играх» — из разобранных транскриптов игр Декодера, без имён.
+const API='https://futuredecoder-bot.futuredecoder.workers.dev';
+const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
+const app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const params=new URLSearchParams(location.search);
+function uid(){if(TG&&TG.initDataUnsafe.user)return 'tg'+TG.initDataUnsafe.user.id;try{let u=localStorage.getItem('fd-uid');if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('fd-uid',u)}return u}catch(e){return 'anon'}}
+function ev(e,s){try{fetch(API+'/ev',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({g:'signal',e,s:s||'',u:uid()})})}catch(x){}}
+function hash(s){return [...s].reduce((x,c)=>(x*31+c.charCodeAt(0))>>>0,7)}
+function pick(arr,n,seed){const a=arr.map((x,i)=>[x,hash(seed+i)]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);return a.slice(0,n)}
+
+let D,S,ST;
+const STEPS=[
+ {k:'clue',q:'В чём суть этой улики? Почему это стало возможно уже сейчас?',tip:'Своими словами, в одну-две фразы. Можно начать с того, что зацепило при чтении.'},
+ {k:'norm',q:'Если это станет массовым, какое новое правило жизни появится?',pre:'Нормой станет…'},
+ {k:'sphere',q:'Где это сильнее всего изменит жизнь? Что здесь уже перестало быть человеческим по умолчанию?'},
+ {k:'pm',q:'Что в этой норме ты поддерживаешь, а что учитываешь: не нравится, но игнорировать нельзя?'},
+ {k:'take',q:'Что из этого мира ты забираешь в свой?'},
+ {k:'joker',q:'Карта-поворот. Что теперь хочется усилить, а что ослабить?'},
+ {k:'lever',q:'Рычаг. Что начать менять в ближайшие 30 дней?',pre:'Чтобы это усилить, я начинаю регулярно…',tip:'Пиши конкретно, как задачу на завтра: что, когда, с кем. «Поддерживать связи» — не рычаг. «В воскресенье позвонить двум бывшим коллегам» — рычаг.'}
+];
+const FEEL=['Хочу такое будущее','Тревожно','Странно','Уже вижу вокруг'];
+
+async function boot(){
+  if(TG){TG.ready();TG.expand();TG.BackButton.onClick(goBack)}
+  try{D=await (await fetch('data.json')).json()}catch(e){app.innerHTML='<p>Не получилось загрузить сигнал. Обнови страницу.</p>';return}
+  const sid=params.get('s');
+  const day=Math.floor(Date.now()/86400000);
+  S=D.signals.find(x=>x.id===sid)||D.signals[(day*7)%D.signals.length];
+  const lens=D.lens[S.L];document.documentElement.style.setProperty('--c',lens[1]);
+  const j=parseInt(params.get('j'));
+  ST={step:-1,mode:'solo',n:3,roles:[],a:{},sp:'',joker:Number.isInteger(j)&&D.jokers[j]?j:hash(S.id+day)%D.jokers.length,
+      friend:(params.get('r')||'').replace(/[^a-z0-9]/g,''),seed:String(Math.random())};
+  ev('open',S.id);
+  home();
+}
+
+function home(){
+  ST.step=-1;bb();
+  const lens=D.lens[S.L];
+  app.innerHTML=`
+  <div class="top">Лаборатория «Архитектура человека»</div>
+  <h1>Сигнал дня: расследование</h1>
+  <p class="muted">Улика из настоящего, которая ещё не стала нормой, и семь вопросов, чтобы понять, какой мир из неё вырастает и что ты хочешь из него взять.</p>
+  ${ST.friend?'<div class="banner">Друг уже разобрал этот сигнал. Пройди протокол — в конце увидите ответы рядом.</div>':''}
+  <div class="clue"><div class="k">Улика</div><b>${esc(S.n)}</b><p>Уже есть в мире: ${esc(S.p)}</p><a href="${esc(S.u)}" target="_blank" rel="noopener">Сигнал в саду Декодера →</a></div>
+  <div class="lens"><div class="k">Линза</div><b>${esc(lens[0])}</b>${esc(lens[2])}</div>
+  <h2>Как разбираем?</h2>
+  <div class="modes">
+    <button class="mode ${ST.mode==='solo'?'on':''}" onclick="setMode('solo')"><b>Своими силами</b><span>Семь вопросов, 5 минут. Потом можно позвать друга.</span></button>
+    <button class="mode ${ST.mode==='group'?'on':''}" onclick="setMode('group')"><b>Компанией, с одного телефона</b><span>Каждый тянет роль, телефон идёт по кругу: один шаг — один человек.</span></button>
+  </div>
+  <div id="grp"></div>
+  <button class="btn" onclick="go(0)">Начать расследование</button>
+  <p class="note">Протокол — из игры «Мирайгочи». Подсказки — из того, что говорили люди на играх Декодера. Авторская методология «Декодер будущего» Ольги Ерёминой. <a href="https://lab.futuredecoder.org/" target="_blank">Лаборатория</a></p>`;
+  if(ST.mode==='group')grp();
+}
+function setMode(m){ST.mode=m;home()}
+function grp(){
+  document.getElementById('grp').innerHTML=`<label class="f">Сколько вас?</label><input type="number" min="2" max="7" value="${ST.n}" oninput="ST.n=Math.max(2,Math.min(7,parseInt(this.value)||2))">
+  <p class="tip">Роли раздам случайно: ${D.roles.join(', ')}. Каждый смотрит на улику глазами своей роли.</p>`;
+}
+function who(i){
+  if(ST.mode!=='group')return '';
+  if(!ST.roles.length)ST.roles=pick(D.roles,ST.n,ST.seed).map((r,k)=>'Игрок '+(k+1)+' · '+r);
+  return `<div class="who">Отвечает: <b>${esc(ST.roles[i%ST.roles.length])}</b>. Смотри на улику глазами своей роли, остальные дополняют.</div>`;
+}
+
+function go(i){ST.step=i;bb();if(i===0)ev('start',S.id+':'+ST.mode);render();window.scrollTo(0,0)}
+function goBack(){if(ST.step<=0)home();else if(ST.step>=STEPS.length)go(STEPS.length-1);else go(ST.step-1)}
+function bb(){if(!TG)return;ST.step>=0?TG.BackButton.show():TG.BackButton.hide()}
+
+function hintBox(id,title,items){
+  if(!items.length)return '';
+  return `<button class="peek" onclick="peek('${id}')">Подсмотреть, что говорили на играх</button>
+  <div class="hints" id="h-${id}" hidden><div class="k">${esc(title)}</div><div class="chips">${items.map(t=>`<button class="chip" onclick="put('${id}',this.textContent)">${esc(t)}</button>`).join('')}</div></div>`;
+}
+function peek(id){const b=document.getElementById('h-'+id);b.hidden=!b.hidden;if(!b.hidden)ev('hint',S.id+':'+id)}
+function put(id,t){const el=document.getElementById(id);el.value=el.value.trim()?el.value.trim()+'; '+t:t;el.focus();save(id)}
+function save(id){ST.a[id]=document.getElementById(id).value.trim()}
+function field(id,ph,rows){return `<textarea id="${id}" rows="${rows||2}" placeholder="${esc(ph||'')}" oninput="save('${id}')">${esc(ST.a[id]||'')}</textarea>`}
+function game(L,sp,key,n){
+  let g=D.game.filter(x=>x.L===L&&(!sp||x.sp===sp));
+  if(g.length<n)g=g.concat(D.game.filter(x=>x.L===L&&x.sp!==sp));
+  return [...new Set(pick(g,n+3,ST.seed+key).map(x=>x[key]))].slice(0,n);
+}
+
+function render(){
+  const i=ST.step;
+  if(i>=STEPS.length)return finish();
+  const s=STEPS[i],L=S.L;
+  let body='';
+  if(s.k==='clue'){
+    body=`<div class="clue"><div class="k">Улика</div><b>${esc(S.n)}</b><p>${esc(S.p)}</p></div>
+    <div class="chips">${FEEL.map(f=>`<button class="chip ${ST.a.feel===f?'on':''}" onclick="ST.a.feel='${f}';render()">${f}</button>`).join('')}</div>
+    ${field('clue','Суть в том, что…')}`;
+  }else if(s.k==='norm'){
+    body=`<label class="f">${s.pre}</label>${field('norm','непривязанность человека к одному жилью, например')}
+    ${hintBox('norm','Так на играх описывали жизнь в мире «'+D.lens[L][0]+'»',game(L,'','norm',4))}`;
+  }else if(s.k==='sphere'){
+    body=`<div class="chips">${D.spheres.map(([id,n])=>`<button class="chip ${ST.sp===id?'on':''}" onclick="ST.sp='${id}';render()">${n}</button>`).join('')}</div>
+    ${ST.sp?`<label class="f">Что меняется и что перестаёт быть «как обычно»?</label>${field('change','')}`:'<p class="tip">Выбери сферу — от неё зависят подсказки дальше.</p>'}`;
+  }else if(s.k==='pm'){
+    body=`<label class="f">Поддерживаю (плюс)</label>${field('plus','')}
+    ${hintBox('plus','Плюсы, которые называли на играх',pick(D.plus[L],4,ST.seed))}
+    <label class="f">Учитываю (минус, цена)</label>${field('minus','')}
+    ${hintBox('minus','Цена этого мира — так говорили на играх',game(L,ST.sp,'minus',4))}`;
+  }else if(s.k==='take'){
+    body=`${field('take','Забираю себе…')}
+    ${hintBox('take','Что люди забирали в свой мир на играх',[...new Set(D.take[L].concat(game(L,ST.sp,'norm',2)))])}`;
+  }else if(s.k==='joker'){
+    body=`<div class="joker"><span class="k">Карта-поворот</span>${esc(D.jokers[ST.joker])}</div>
+    <label class="f">Что теперь усилить, а что ослабить?</label>${field('joker','')}
+    <button class="peek" onclick="ST.joker=(ST.joker+1)%D.jokers.length;render()">Другая карта</button>`;
+  }else if(s.k==='lever'){
+    body=`<label class="f">${s.pre}</label>${field('lever','',3)}
+    ${hintBox('lever','Шаги, которые предлагали на играх',game(L,ST.sp,'lever',4))}`;
+  }
+  const can=s.k==='sphere'?!!ST.sp:true;
+  app.innerHTML=`
+  <button class="back" onclick="goBack()">← Назад</button>
+  <div class="step"><div class="num">${i+1}</div><div class="prog">Шаг ${i+1} из ${STEPS.length} · линза «${esc(D.lens[L][0])}»</div></div>
+  <h2>${esc(s.q)}</h2>
+  ${s.tip?`<p class="tip">${esc(s.tip)}</p>`:''}
+  ${who(i)}
+  ${body}
+  <button class="btn" ${can?'':'disabled'} onclick="go(${i+1})">${i===STEPS.length-1?'Собрать протокол':'Дальше'}</button>
+  ${ST.mode==='group'&&i<STEPS.length-1?'<p class="tip">Передай телефон следующему.</p>':''}`;
+}
+
+const spName=id=>(D.spheres.find(x=>x[0]===id)||['',''])[1];
+function protoHTML(a,sp,j){
+  const row=(k,v)=>v?`<div class="row"><div class="k">${k}</div>${esc(v)}</div>`:'';
+  return `<div class="proto"><div class="head">Протокол расследования · ${esc(D.lens[S.L][0])}</div>
+  ${row('Улика',S.n)}${row('Суть',[a.feel,a.clue].filter(Boolean).join('. '))}${row('Нормой станет',a.norm)}
+  ${row('Сфера',[spName(sp),a.change].filter(Boolean).join(': '))}${row('Поддерживаю',a.plus)}${row('Учитываю',a.minus)}
+  ${row('Забираю в свой мир',a.take)}${row('Карта-поворот: '+(D.jokers[j]||''),a.joker)}${row('Рычаг на 30 дней',a.lever)}</div>`;
+}
+function protoText(){
+  const a=ST.a,l=(k,v)=>v?k+': '+v+'\n':'';
+  return 'Сигнал дня: '+S.n+'\nЛинза: '+D.lens[S.L][0]+'\n'+l('Нормой станет',a.norm)+l('Поддерживаю',a.plus)+l('Учитываю',a.minus)+l('Забираю в свой мир',a.take)+l('Рычаг',a.lever);
+}
+
+async function finish(){
+  bb();
+  const q=pick(D.game.filter(x=>x.L===S.L&&x.sp===ST.sp&&x.quote),1,ST.seed)[0]||pick(D.game.filter(x=>x.L===S.L&&x.quote),1,ST.seed)[0];
+  app.innerHTML=`
+  <button class="back" onclick="goBack()">← Назад</button>
+  <h1>Дело собрано</h1>
+  ${protoHTML(ST.a,ST.sp,ST.joker)}
+  ${q?`<div class="quote"><span class="k">Так говорили на играх Декодера</span>${esc(q.quote)}</div>`:''}
+  <div id="cmp"></div>
+  <div class="talk"><b>Обсудить с другом или компанией</b><ul>
+   <li>Какое правило жизни из этой улики тебе ближе всего — и почему?</li>
+   <li>Кто выиграет в этом мире, а кто заплатит больше всех?</li>
+   <li>Что останется у человека, если технология исчезнет?</li>
+   <li>Чей рычаг проще всего начать завтра?</li></ul></div>
+  <button class="btn" id="share" onclick="share()">Разобрать этот сигнал с другом</button>
+  <button class="btn alt" onclick="copy()">Скопировать протокол</button>
+  <div id="others"></div>
+  <button class="btn alt" onclick="next()">Другой сигнал</button>
+  ${TG?'':'<a class="btn alt" href="https://t.me/futuredecoderlab_bot?start=signal">Сигнал каждую неделю — в боте</a>'}
+  <p class="note">Это короткая версия того, что мы делаем на играх Декодера: из одной улики раскапываем целый мир. Подробнее — в <a href="https://lab.futuredecoder.org/" target="_blank">лаборатории «Архитектура человека»</a>.</p>`;
+  window.scrollTo(0,0);
+  ev('finish',S.id+':'+ST.mode);
+  if(!ST.id){
+    try{
+      const tgid=TG&&TG.initDataUnsafe.user?TG.initDataUnsafe.user.id:'';
+      const r=await fetch(API+'/inv',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({s:S.id,L:S.L,sp:ST.sp,j:ST.joker,m:ST.mode,a:ST.a,u:uid(),tg:tgid})});
+      const x=await r.json();ST.id=x.id||'';
+    }catch(e){}
+  }
+  loadOthers();
+  if(ST.friend)loadFriend();
+}
+async function loadOthers(){
+  try{
+    const r=await (await fetch(API+'/inv?s='+encodeURIComponent(S.id)+'&u='+encodeURIComponent(uid()))).json();
+    const li=(r.items||[]).filter(x=>x.norm||x.take).slice(0,5);
+    document.getElementById('others').innerHTML=li.length?`<h2>Что нашли другие</h2><ul class="others">${li.map(x=>`<li>${x.norm?'Нормой станет: '+esc(x.norm):''}${x.norm&&x.take?'<br>':''}${x.take?'Забирают: '+esc(x.take):''}</li>`).join('')}</ul>`:'<p class="muted">Ты разбираешь этот сигнал первым — следующие игроки увидят твои ответы.</p>';
+  }catch(e){}
+}
+async function loadFriend(){
+  try{
+    const f=await (await fetch(API+'/inv?id='+ST.friend)).json();
+    if(!f||!f.a)return;
+    const c=(k,t)=>`<div><span class="k">${t} · друг</span><br>${esc(f.a[k]||'—')}</div><div><span class="k">${t} · ты</span><br>${esc(ST.a[k]||'—')}</div>`;
+    document.getElementById('cmp').innerHTML=`<h2>Ваши расследования рядом</h2><div class="cmp">${c('norm','Нормой станет')}${c('take','Забираю')}${c('lever','Рычаг')}</div>
+    <p class="muted">Где вы разошлись — там самое интересное. Обсудите, почему.</p>`;
+    ev('compare',S.id);
+  }catch(e){}
+}
+function link(){return 'https://lab.futuredecoder.org/signal/?s='+S.id+'&j='+ST.joker+(ST.id?'&r='+ST.id:'')}
+function share(){
+  const t='Разбираю сигнал из будущего: «'+S.n+'». Нормой станет: '+(ST.a.norm||'…')+'. Пройди этот же протокол — сравним, что каждый заберёт себе.';
+  ev('share',S.id);
+  if(TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent(t));return}
+  if(navigator.share){navigator.share({title:'Сигнал дня',text:t,url:link()}).catch(()=>{});return}
+  navigator.clipboard&&navigator.clipboard.writeText(t+' '+link());document.getElementById('share').textContent='Ссылка скопирована';
+}
+function copy(){const t=protoText()+'\n'+link();try{navigator.clipboard.writeText(t)}catch(e){}ev('copy',S.id);const b=event.target;b.textContent='Скопировано'}
+function next(){const i=D.signals.indexOf(S);location.href='?s='+D.signals[(i+1)%D.signals.length].id}
+boot();
+</script>
+</body>
+</html>
