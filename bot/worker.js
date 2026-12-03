@@ -208,6 +208,13 @@ export default {
       if (url.searchParams.get('key') !== env.WEBHOOK_SECRET) return new Response('no', { status: 403 });
       return new Response(JSON.stringify(await setup(env, url.origin), null, 2), { headers: { 'content-type': 'application/json; charset=utf-8' } });
     }
+    if (req.method === 'GET' && url.pathname === '/open') {
+      // сколько дней прошло с /start — игра по этому числу решает, какие сферы уже открыты
+      const id = (url.searchParams.get('id') || '').replace(/\D/g, '');
+      const u = id ? await getUser(env, id) : null;
+      const d = u ? dayIndex(u.t, Date.now()) : 0;
+      return new Response(JSON.stringify({ d }), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' } });
+    }
     if (req.method === 'POST') {
       if (req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== env.WEBHOOK_SECRET) return new Response('no', { status: 403 });
       const u = await req.json();

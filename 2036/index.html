@@ -81,8 +81,14 @@ a.btn{display:block;text-align:center;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
-.anchor{background:#fff8e6;border-radius:16px;padding:12px 14px;margin:6px 0 12px;font-size:17px}
-.anchor .k{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--CZ)}
+.anchor{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid var(--c);border-radius:18px;padding:14px;margin:8px 0 0;box-shadow:0 4px 0 var(--c)}
+.anchor .ai{flex:0 0 88px;height:88px;border-radius:12px;background-size:cover;background-position:center}
+.anchor .ab{min-width:0}
+.anchor .k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.anchor .at{font-size:22px;font-weight:800;line-height:1.15;margin-top:2px}
+.anchor .ad{font-size:14px;color:var(--muted);margin-top:4px}
+.bridge{display:flex;gap:10px;align-items:center;margin:10px 4px 4px;font-size:16px}
+.bridge .ar{flex:0 0 34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
 .o{grid-template-columns:96px 1fr;align-items:center;gap:12px}
 .o .th{width:96px;aspect-ratio:16/9;border-radius:8px;background-size:cover;background-position:center}
 .o .tx{display:grid;gap:4px}
@@ -101,6 +107,7 @@ textarea,input[type=text]{font:inherit;width:100%;border:2px solid var(--line);b
 .sp{font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px;cursor:pointer;text-align:start}
 .sp img{display:block;width:100%;height:auto;border-radius:10px}.sp b{display:block;margin:6px 4px 2px;font-size:16px}.sp span{display:block;font-size:13px;color:var(--muted);margin:0 4px 4px}
 .sp.jk{grid-column:1/-1;border-style:dashed}
+.sp.lock{cursor:default;background:#f4f1ea;border-style:dashed}.sp.lock img{filter:grayscale(1);opacity:.45}.sp.lock b{color:var(--muted)}.sp .soon{color:var(--CZ);font-weight:600}
 .warn{background:#fff2e8;border-radius:14px;padding:12px 14px;margin:10px 0;color:#7a3a00;font-size:15px}
 .q{background:#f6f4ff;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15.5px}
 .score{display:flex;align-items:center;gap:14px}.score .n{min-width:110px}
@@ -144,10 +151,15 @@ const S0=()=>({st:'intro',sp:null,d:null,i:0,pick:{},shown:false,ord:[0,1,2],my:
 const LT=['Кто это сделал','Как поделили','А если кто-то жадничает или едет на халяву','Чтобы не было скучно','Сколько достаточно','Что осталось от старого'];
 const myL=i=>ST.my[i]!==undefined&&ST.my[i].trim()?ST.my[i]:Dr().L[i];
 const ST=Object.assign(S0(),{friend:readFriend()});
+const DRIP=['Еда и быт','Дом и место жизни','Работа','Деньги','Учёба и развитие','Здоровье','Семья и близкие','Смысл и вклад','Джокеры'];
+const BOTAPI='https://futuredecoder-bot.futuredecoder.workers.dev/open';
+function wait(s){if(ST.day==null)return '';const i=DRIP.indexOf(s);if(i<0)return '';const n=i*3-ST.day;if(n<=0)return '';return n===1?'откроется завтра':'откроется через '+n+' '+(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'дня':'дней')}
 const SPID={eda:'Еда и быт',rab:'Работа',fin:'Деньги',dom:'Дом и место жизни',obr:'Учёба и развитие',zdr:'Здоровье',sem:'Семья и близкие',sml:'Смысл и вклад',jok:'Джокеры'};
 (function(){const tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.initData){try{tg.ready();tg.expand()}catch(e){}}
  let q=new URLSearchParams(location.search).get('sp');if(!q&&tg&&tg.initDataUnsafe)q=(tg.initDataUnsafe.start_param||'').replace(/^sp_/,'');
- if(q&&SPID[q]&&!ST.friend){ST.sp=SPID[q];ST.st=q==='jok'?'jwarn':'dreams'}})();
+ if(q&&SPID[q]&&!ST.friend){ST.sp=SPID[q];ST.st=q==='jok'?'jwarn':'dreams'}
+ const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id;
+ if(uid){ST.day=0;fetch(BOTAPI+'?id='+uid).then(r=>r.json()).then(j=>{ST.day=typeof j.d==='number'?j.d:0;if(ST.st==='spheres')render()}).catch(()=>{ST.day=null;if(ST.st==='spheres')render()})}})();
 const app=document.getElementById('app');
 const go=st=>{ST.st=st;render();window.scrollTo(0,0)};
 const Dr=()=>dById[ST.d];
@@ -210,8 +222,9 @@ ${ST.friend?`<div class="anchor"><div class="k">Тебя позвали срав
 <p class="note">Игра, а не научный тест. Сигналы — настоящие, с источниками.</p>`,
 spheres:()=>`<div class="hud"><span>2036</span><span>выбери сферу</span></div>
 <h2>Про что твой проект?</h2>
-<div class="spheres">${SPH.map(([s,d])=>{const im=D.find(x=>x.sp===s).img;return `<button class="sp" data-act="sp" data-v="${s}"><img src="${im}" alt=""><b>${s}</b><span>${d}</span></button>`}).join('')}
-<button class="sp jk" data-act="sp" data-v="Джокеры"><b>Трудные сценарии</b><span>Война рядом, обвал денег, ИИ забрал профессию, болезнь. Как пройти через беду и выйти с опорой.</span></button></div>`,
+${ST.day!=null?`<p>Новая сфера открывается раз в три дня. Бот напомнит.</p>`:''}
+<div class="spheres">${(ST.day!=null?[...SPH].sort((a,b)=>DRIP.indexOf(a[0])-DRIP.indexOf(b[0])):SPH).map(([s,d])=>{const im=D.find(x=>x.sp===s).img,w=wait(s);return w?`<div class="sp lock"><img src="${im}" alt=""><b>${s}</b><span class="soon">Скоро · ${w}</span></div>`:`<button class="sp" data-act="sp" data-v="${s}"><img src="${im}" alt=""><b>${s}</b><span>${d}</span></button>`}).join('')}
+${wait('Джокеры')?`<div class="sp jk lock"><b>Трудные сценарии</b><span class="soon">Скоро · ${wait('Джокеры')}</span></div>`:`<button class="sp jk" data-act="sp" data-v="Джокеры"><b>Трудные сценарии</b><span>Война рядом, обвал денег, ИИ забрал профессию, болезнь. Как пройти через беду и выйти с опорой.</span></button>`}</div>`,
 jwarn:()=>`<div class="hud"><span>Трудные сценарии</span></div>
 <h2>Это про трудное</h2>
 <div class="warn">Здесь мы проходим через беду: войну рядом, обвал денег, потерю профессии, болезнь. Цель — увидеть, на что можно опереться заранее. Если сейчас тяжело, лучше выбрать другую сферу, к этим сценариям можно вернуться потом.</div>
@@ -230,11 +243,12 @@ ${d.w!=='любой'?`<div class="ly"><b>Логика «${LN(d.w)}»</b>${LOGIC[
 <p class="src">В конце строки «как это устроено» можно будет поправить под себя.</p>
 <button class="btn" data-act="back">Пройти назад: как я сюда попаду?</button>`},
 step:()=>{const y=YEARS[ST.i],os=opts(ST.d,y),p=ST.pick[y],first=ST.i===2;
- const prev=ST.i?sById[ST.pick[YEARS[ST.i-1]]].t:Dr().t+'. '+Dr().d;
+ const po=ST.i?sById[ST.pick[YEARS[ST.i-1]]]:null,py=ST.i?YEARS[ST.i-1]:2036,pw=po?po.w:Dr().w;
  return `<div class="hud"><span>Шаг назад · <b>${y}</b></span><span>${ST.i+1} из 3</span></div>
 <div class="track">${YEARS.map((_,j)=>`<i class="${j<=ST.i?'on':''}"></i>`).join('')}</div>
-<div class="anchor"><div class="k">${ST.i?'Твой выбор для '+YEARS[ST.i-1]+' года':'Твоя цель в 2036 году'}</div>${prev}</div>
-<h2>${first?'2027 год. С чего всё начинается?':y+' год. Что происходит до этого?'}</h2>
+<div class="anchor" style="--c:${WORLD[pw][1]}">${po?'':`<span class="ai" style="background-image:url(${Dr().img})"></span>`}<div class="ab"><div class="k">${po?'Твой шаг · '+py:'Твоя цель · 2036'}</div><div class="at">${po?po.t:Dr().t}</div>${po?'':`<div class="ad">${Dr().d}</div>`}</div></div>
+<div class="bridge"><span class="ar">↑</span><span>${first?'А с чего всё начинается в <b>2027</b> году?':'Чтобы это случилось, что должно произойти раньше, в <b>'+y+'</b> году?'}</span></div>
+<h2>Выбери один шаг</h2>
 <div class="opts">${os.map(o=>`<button class="o ${p===o.id?'on':''}" style="--c:${WORLD[o.w][1]}" data-act="opt" data-v="${o.id}" aria-pressed="${p===o.id}"><span class="th" style="background-image:url(${D.find(x=>x.sp===Dr().sp&&x.w===o.w)?.img||Dr().img})"></span><span class="tx">${w(o.w)}<span class="t">${o.t}</span>${cost(o.c)}</span></button>`).join('')}</div>
 ${ST.shown?(()=>{const o=sById[p],s=G[o.s];return `<div class="rv"><div class="good"><b>Уже хорошо:</b> ${lc(o.g)}.</div>
 <span class="mat m${o.m}">Такой шаг: ${lc(MAT[o.m][0])}</span><div class="src">Уже есть в мире:</div>${sigBox(s)}</div>
