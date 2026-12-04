@@ -137,8 +137,18 @@ async function startMsg() {
   rows.push([{ text: '5. Мой проект 2036: тренажёр или свой', web_app: { url: GAME } }]);
   return { text: '<b>С чего начать</b> — по порядку, по пять минут:\n\n1. Сценка из обычной жизни: кто разберёт вечерние дела через десять лет?\n2. Вопрос, который хочется задать другу.\n3. Новость из будущего: это уже происходит в мире.\n4. Письмо себе из 2036 года.\n5. Мой проект 2036: потренироваться на готовых мечтах или собрать свой — от мечты назад до шага на этой неделе.\n\nЗавтра откроется следующее.', parse_mode: 'HTML', reply_markup: kb(rows) };
 }
-function questionMsg(i, title) {
-  const [id, ask] = VQ[i % VQ.length];
+// вопросы с полотна игр (vopros/extra.json): после основного курса — по одному каждую среду
+async function getExtra() {
+  const r = await fetch(VOPROS + 'extra.json', { cf: { cacheTtl: 3600 } });
+  return r.ok ? r.json() : [];
+}
+function extraIndex(d, wd) { // какой по счёту вопрос с полотна открывается у человека в его день d (wd — сегодняшний день недели)
+  const wdOf = x => ((wd + (x - d)) % 7 + 7) % 7;
+  let b = PLAN_END + 1; while (wdOf(b) !== 3) b++;
+  return d >= b && (d - b) % 7 === 0 ? (d - b) / 7 : -1;
+}
+function questionMsg(i, title, q) {
+  const [id, ask] = q ? [q.id, q.ask] : VQ[i % VQ.length];
   return { text: `<b>${title}</b>\n\n«${ask}»\n\nЧетыре ответа — всё это уже появляется в мире. Выбери свой и спроси близкого: совпадёт ли ваше будущее?`, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Ответить и спросить друга', web_app: { url: VOPROS + '?q=' + id } }]]) };
 }
 function sphereMsg(n) {
@@ -322,8 +332,12 @@ async function runJobs(env) {
       } else if (['question', 'signal', 'scene'].includes(job.kind)) {
         // недельный ритм — только тем, у кого уже всё открыто (остальным и так каждый день новое)
         if (dayIndex(meta.t, now) > PLAN_END) {
-          const msg = job.kind === 'question' ? questionMsg(job.i, 'Вопрос недели') : job.kind === 'scene' ? sceneMsg(job.i) : signalMsg(job.signal, 'Новость из будущего');
-          res = await tg(env, 'sendMessage', { chat_id: id, ...msg });
+          let msg = null;
+          if (job.kind === 'question') {
+            const j = extraIndex(dayIndex(meta.t, now), new Date(now).getUTCDay());
+            if (j >= 0) { if (!job.extra) job.extra = await getExtra(); const q = job.extra[j]; if (q) msg = questionMsg(0, 'Новый вопрос из будущего', q); }
+          } else msg = job.kind === 'scene' ? sceneMsg(job.i) : signalMsg(job.signal, 'Новость из будущего');
+          if (msg) res = await tg(env, 'sendMessage', { chat_id: id, ...msg });
         }
       } else if (job.kind === 'drip') {
         const d = dayIndex(meta.t, now);
