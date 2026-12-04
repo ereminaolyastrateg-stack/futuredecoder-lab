@@ -27,6 +27,7 @@ p{margin:0 0 10px}
 .qcard b{display:block;font-size:19px;line-height:1.25}
 .qcard span{font-size:14px;color:var(--muted)}
 .qcard.lock{opacity:.5;cursor:default}
+.same{background:#fff3cf;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:600}
 .ans{font-size:17px;line-height:1.35}
 .ans:hover,.qcard:hover{border-color:var(--ink)}
 .ask{background:var(--sun);border-radius:18px;padding:16px;margin:8px 0 6px}
@@ -48,6 +49,7 @@ p{margin:0 0 10px}
 .note a{color:inherit}
 .copybox{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px}
 </style>
+<script src="/botbar.js" defer></script>
 </head>
 <body>
 <main id="app"></main>
@@ -99,22 +101,28 @@ let S={v:'home',q:null,mine:null,friend:null,name:''};
 const fp=params.get('f');if(fp){const[qi,ai,...nm]=fp.split('.');const q=Q.find(x=>x.id===qi);if(q&&q.a[+ai]){S={v:'ask',q,mine:null,friend:+ai,name:decodeURIComponent(nm.join('.')||'')}}}
 const qp=params.get('q')||(TG&&TG.initDataUnsafe&&(TG.initDataUnsafe.start_param||'').replace(/^q_/,''));
 if(!fp&&qp){const q=Q.find(x=>x.id===qp);if(q)S={v:'ask',q,mine:null,friend:null}}
+function people(n){return n+' '+(n%10===1&&n%100!==11?'человек':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'человека':'человек')}
+function sameLine(n,verb,none){return n>0?'Так видишь не только ты: ещё '+people(n)+' '+verb+'.':none}
+function showSame(el,g,k,u,verb,none){if(!el)return;fetch(API+'/same?g='+g+'&k='+encodeURIComponent(k)+'&u='+encodeURIComponent(u)).then(r=>r.json()).then(j=>{const s=sameLine(j.n||0,verb,none);if(s){el.textContent=s;el.hidden=false}}).catch(()=>{})}
 function back(){if(S.v==='ask'&&!S.friend)S.v='home';else if(S.v==='mine')S.v='ask';else S.v='home';render()}
 if(TG){try{TG.ready();TG.expand()}catch(e){}TG.BackButton&&TG.BackButton.onClick(back)}
-function sigBox(a){return `<div class="sig"><b>Уже появляется: ${esc(a[1])}</b>${esc(a[2])} <a href="${a[3]}" target="_blank" rel="noopener">Подробнее в саду Декодера</a></div>`}
+function sigBox(a){return `<div class="sig"><b>Уже появляется${a[1]?': '+esc(a[1]):''}</b>${esc(a[2])}${a[3]?` <a href="${a[3]}" target="_blank" rel="noopener">Подробнее в саду Декодера</a>`:''}</div>`}
 function render(){
  if(TG&&TG.BackButton){S.v==='home'?TG.BackButton.hide():TG.BackButton.show()}
  const bk=S.v!=='home'&&!TG?'<button class="back" data-a="back">← Назад</button>':'';
  if(S.v==='home'){app.innerHTML=`<div class="top">Лаборатория «Архитектура человека»</div><h1>Вопрос из будущего</h1>
   <p>Один вопрос о жизни через десять лет и четыре ответа. Каждый ответ — то, что ещё не стало нормой, но уже появляется в мире.</p>
   <p class="muted">Выбери свой ответ и спроси друга: совпадёт ли ваше будущее?</p>
-  ${Q.map(q=>{const w=waitQ(q.id);return w?`<div class="qcard lock"><b>${esc(q.ask)}</b><span>Скоро · ${w}</span></div>`:`<button class="qcard" data-q="${q.id}"><b>${esc(q.ask)}</b><span>4 ответа · спросить друга</span></button>`}).join('')}
+  ${(()=>{const open=Q.filter(q=>!waitQ(q.id)),lock=Q.filter(q=>waitQ(q.id));
+   return open.map(q=>`<button class="qcard" data-q="${q.id}"><b>${esc(q.ask)}</b><span>4 ответа · спросить друга</span></button>`).join('')+
+   (lock.length?`<h2 style="margin-top:22px">Скоро</h2>`+lock.slice(0,4).map(q=>`<div class="qcard lock"><b>${esc(q.ask)}</b><span>${waitQ(q.id)}</span></div>`).join('')+(lock.length>4?`<p class="muted">И ещё ${lock.length-4} — новые вопросы приходят в бот по средам. Все они — с игр «Декодера будущего».</p>`:''):'')})()}
   <p class="note">Сигналы — из сада Декодера будущего. Авторская методология Ольги Ерёминой. <a href="/">Лаборатория «Архитектура человека»</a></p>`;}
  else if(S.v==='ask'){const q=S.q;app.innerHTML=bk+(S.friend!=null?`<div class="tag">${S.name?esc(S.name)+' ждёт':'Тебя ждут'} — друг уже ответил</div>`:'')+`<div class="ask"><h1>${esc(q.ask)}</h1></div>
   <p class="muted">Всё это ещё не норма, но уже появляется. Что из этого будет про тебя?</p>
   ${order(q).map(i=>`<button class="ans" data-ans="${i}">${esc(q.a[i][0])}</button>`).join('')}`;}
  else if(S.v==='mine'){const q=S.q,a=q.a[S.mine];app.innerHTML=bk+`<div class="ask"><h1>${esc(q.ask)}</h1></div>
   <div class="pick"><div class="who">Твой ответ</div><div class="t">${esc(a[0])}</div>${sigBox(a)}</div>
+  <p class="same" id="same" hidden></p>
   <h2>А что выберет твой близкий?</h2><p>Он увидит тот же вопрос, но не твой ответ. Узнаете, совпадает ли ваше будущее.</p>
   <input class="copybox" id="nm" placeholder="Как тебя подписать (необязательно)" value="${esc(S.name)}">
   <button class="btn" data-a="share">Спросить друга</button><div id="sharebox"></div>
@@ -143,18 +151,24 @@ function share(qid,ai){
 }
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.q){S={v:'ask',q:Q.find(x=>x.id===b.dataset.q),mine:null,friend:null,name:''};ev('q',S.q.id);render()}
- else if(b.dataset.ans!=null){S.mine=+b.dataset.ans;ev('pick',S.q.id);if(S.friend!=null){ev('compare',S.q.id);S.v='cmp'}else S.v='mine';render()}
+ else if(b.dataset.ans!=null){S.mine=+b.dataset.ans;ev('pick',S.q.id+'.'+S.mine);if(S.friend!=null){ev('compare',S.q.id);S.v='cmp'}else S.v='mine';render();if(S.v==='mine')showSame(document.getElementById('same'),'vopros',S.q.id+'.'+S.mine,uid(),'выбрали такой же ответ','Такой ответ ещё никто не выбирал — твой первый.')}
  else if(b.dataset.a==='back')back();
  else if(b.dataset.a==='home'){S={v:'home',q:null,mine:null,friend:null,name:''};render()}
  else if(b.dataset.a==='share')share(S.q.id,S.mine);
  else if(b.dataset.a==='shareback'){S.name='';share(S.q.id,S.mine)}
 });
 // в Telegram вопросы открываются по одному в день — по расписанию бота (первый открыт сразу)
-let PLANQ=null,DAY=null;
-function waitQ(id){if(!PLANQ||DAY==null||id===Q[0].id)return '';const p=PLANQ.find(x=>x.id===id);if(!p)return '';const n=p.day-DAY;if(n<=0)return '';return n===1?'откроется завтра':'откроется через '+n+' '+(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дня':'дней'))}
+let PLANQ=null,DAY=null,PEND=null;
+// вопросы с полотна игр открываются по одному в неделю, по средам, после основного курса бота (как и в боте)
+function xDay(j){const wd=x=>((new Date().getUTCDay()+(x-DAY))%7+7)%7;let b=PEND+1;while(wd(b)!==3)b++;return b+7*j}
+function waitDays(n){return n===1?'откроется завтра':'откроется через '+n+' '+(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дня':'дней'))}
+fetch('extra.json').then(r=>r.json()).then(x=>{x.forEach((q,j)=>{q.x=j;if(!Q.some(y=>y.id===q.id))Q.push(q)});if(S.v==='home')render();
+ const qp2=params.get('q');if(qp2&&S.v==='home'&&!fp){const q=Q.find(y=>y.id===qp2);if(q){S={v:'ask',q,mine:null,friend:null};render()}}
+ const fp2=params.get('f');if(fp2&&!S.q){const[qi,ai,...nm]=fp2.split('.');const q=Q.find(y=>y.id===qi);if(q&&q.a[+ai]){S={v:'ask',q,mine:null,friend:+ai,name:decodeURIComponent(nm.join('.')||'')};render()}}}).catch(()=>{});
+function waitQ(id){if(!PLANQ||DAY==null||id===Q[0].id)return '';const xq=Q.find(y=>y.id===id);if(xq&&xq.x!=null&&PEND!=null){const n=xDay(xq.x)-DAY;return n>0?waitDays(n):''}const p=PLANQ.find(x=>x.id===id);if(!p)return '';const n=p.day-DAY;if(n<=0)return '';return n===1?'откроется завтра':'откроется через '+n+' '+(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дня':'дней'))}
 ev('open');if(fp)ev('friend',S.q&&S.q.id);render();
 const LOCKID=(TG&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id)||(params.get('u')||'').replace(/\D/g,'');
-if(LOCKID){fetch(API+'/open?id='+LOCKID).then(r=>r.json()).then(j=>{DAY=j.d;PLANQ=(j.plan||[]).filter(p=>p.t==='v');if(S.v==='home')render()}).catch(()=>{})}
+if(LOCKID){fetch(API+'/open?id='+LOCKID).then(r=>r.json()).then(j=>{DAY=j.d;PLANQ=(j.plan||[]).filter(p=>p.t==='v');const f=(j.plan||[]).find(p=>p.t==='f');PEND=f?f.day:null;if(S.v==='home')render()}).catch(()=>{})}
 </script>
 </body>
 </html>

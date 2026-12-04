@@ -146,6 +146,12 @@ function loadPoll(expected, wanted) {
     if (!p.n) { box.innerHTML = '<p>Ответов пока нет. Твой — первый.</p>'; return; }
     const rows = LOGIC_ORDER.map((k, i) => `<div class="poll-row"><span style="color:${LOGICS[k].color}">${LOGICS[k].name}</span><span>ждут ${pct(p.exp[i] || 0, p.n)}</span><span>хотят ${pct(p.want[i] || 0, p.n)}</span></div>`).join('');
     box.innerHTML = rows + `<p class="caption">Ответы игроков · всего ${p.n}</p>`;
+    // «Так видишь не только ты»: сколько ещё людей хотят того же будущего в этой сценке
+    if (wanted != null && wanted < 4) fetch(API + '/same?g=melochi&k=' + active.id + '.' + wanted + '&u=' + encodeURIComponent(uid())).then(r => r.json()).then(j => {
+      const n = j.n || 0; if (!n) return;
+      const ppl = n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'человек' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'человека' : 'человек');
+      box.insertAdjacentHTML('afterbegin', `<p class="same">Так видишь не только ты: ещё ${ppl} хотят такого же будущего.</p>`);
+    }).catch(() => {});
   }).catch(() => { box.innerHTML = '<p>Не получилось загрузить ответы других. Попробуй позже.</p>'; });
 }
 

@@ -82,7 +82,8 @@ const APPROACH = '<b>На чём строится «Декодер будуще�
 const KEYBOARD = chat => { const u = url => url + '?u=' + chat; return { keyboard: [
   [{ text: 'Будущее в мелочах', web_app: { url: u(MELOCHI) } }, { text: 'Вопрос другу', web_app: { url: u(VOPROS) } }],
   [{ text: 'Новость из будущего', web_app: { url: u(SIGNAL_PAGE) } }, { text: 'Письмо себе', web_app: { url: u(PISMO) } }],
-  [{ text: 'Мой проект 2036', web_app: { url: u(GAME) } }, { text: 'Лаборатория' }],
+  [{ text: 'Мой проект 2036', web_app: { url: u(GAME) } }],
+  [{ text: 'Про метод' }, { text: 'Лаборатория' }],
 ], resize_keyboard: true, is_persistent: true }; };
 
 const HELP = '<b>Что здесь есть</b>\n' +
@@ -136,8 +137,18 @@ async function startMsg() {
   rows.push([{ text: '5. Мой проект 2036: тренажёр или свой', web_app: { url: GAME } }]);
   return { text: '<b>С чего начать</b> — по порядку, по пять минут:\n\n1. Сценка из обычной жизни: кто разберёт вечерние дела через десять лет?\n2. Вопрос, который хочется задать другу.\n3. Новость из будущего: это уже происходит в мире.\n4. Письмо себе из 2036 года.\n5. Мой проект 2036: потренироваться на готовых мечтах или собрать свой — от мечты назад до шага на этой неделе.\n\nЗавтра откроется следующее.', parse_mode: 'HTML', reply_markup: kb(rows) };
 }
-function questionMsg(i, title) {
-  const [id, ask] = VQ[i % VQ.length];
+// вопросы с полотна игр (vopros/extra.json): после основного курса — по одному каждую среду
+async function getExtra() {
+  const r = await fetch(VOPROS + 'extra.json', { cf: { cacheTtl: 3600 } });
+  return r.ok ? r.json() : [];
+}
+function extraIndex(d, wd) { // какой по счёту вопрос с полотна открывается у человека в его день d (wd — сегодняшний день недели)
+  const wdOf = x => ((wd + (x - d)) % 7 + 7) % 7;
+  let b = PLAN_END + 1; while (wdOf(b) !== 3) b++;
+  return d >= b && (d - b) % 7 === 0 ? (d - b) / 7 : -1;
+}
+function questionMsg(i, title, q) {
+  const [id, ask] = q ? [q.id, q.ask] : VQ[i % VQ.length];
   return { text: `<b>${title}</b>\n\n«${ask}»\n\nЧетыре ответа — всё это уже появляется в мире. Выбери свой и спроси близкого: совпадёт ли ваше будущее?`, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Ответить и спросить друга', web_app: { url: VOPROS + '?q=' + id } }]]) };
 }
 function sphereMsg(n) {
@@ -220,6 +231,7 @@ async function onMessage(env, m) {
   if (cmd === '/vopros') return tg(env, 'sendMessage', { chat_id: chat, text: 'Вопрос из будущего: один вопрос о жизни через десять лет и четыре ответа, которые уже появляются в мире. Выбери свой и спроси друга.', reply_markup: kb([[{ text: 'Выбрать вопрос', web_app: { url: VOPROS } }]]) });
   if (cmd === '/pismo') return tg(env, 'sendMessage', { chat_id: chat, text: 'Письмо себе из 2036 года. Бот пришлёт его в день, который ты выберешь. Письмо видишь только ты.', reply_markup: kb([[{ text: 'Написать письмо', web_app: { url: PISMO } }]]) });
   if (cmd === '/melochi') return tg(env, 'sendMessage', { chat_id: chat, text: 'Будущее в мелочах: вспомни свой последний выбор, загляни в 2036-й и угадай, что уже было десять лет назад.', reply_markup: kb([[{ text: 'Играть', web_app: { url: MELOCHI } }]]) });
+  if (cmd === '/method' || text === 'Про метод') return tg(env, 'sendMessage', { chat_id: chat, text: APPROACH, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Четыре логики и манифест подробно', web_app: { url: GAME + '?v=logics' } }], [{ text: 'Лаборатория «Архитектура человека»', url: LAB }]]) });
   if (cmd === '/help' || text === 'Что здесь есть') return tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: KEYBOARD(chat) });
   if (cmd === '/lab' || text === 'Лаборатория') return tg(env, 'sendMessage', { chat_id: chat, text: LAB_TEXT, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Оставить заявку', url: 'https://futuredecoder.ru/lab' }], [{ text: 'Подробнее на сайте', url: LAB }], [{ text: 'Написать Оле Ерёминой', url: 'https://t.me/Olya_v_trende' }]]) });
   if (cmd === '/id') return tg(env, 'sendMessage', { chat_id: chat, text: 'Твой id: ' + chat });
@@ -320,14 +332,24 @@ async function runJobs(env) {
       } else if (['question', 'signal', 'scene'].includes(job.kind)) {
         // недельный ритм — только тем, у кого уже всё открыто (остальным и так каждый день новое)
         if (dayIndex(meta.t, now) > PLAN_END) {
-          const msg = job.kind === 'question' ? questionMsg(job.i, 'Вопрос недели') : job.kind === 'scene' ? sceneMsg(job.i) : signalMsg(job.signal, 'Новость из будущего');
-          res = await tg(env, 'sendMessage', { chat_id: id, ...msg });
+          let msg = null;
+          if (job.kind === 'question') {
+            const j = extraIndex(dayIndex(meta.t, now), new Date(now).getUTCDay());
+            if (j >= 0) { if (!job.extra) job.extra = await getExtra(); const q = job.extra[j]; if (q) msg = questionMsg(0, 'Новый вопрос из будущего', q); }
+          } else msg = job.kind === 'scene' ? sceneMsg(job.i) : signalMsg(job.signal, 'Новость из будущего');
+          if (msg) res = await tg(env, 'sendMessage', { chat_id: id, ...msg });
         }
       } else if (job.kind === 'drip') {
         const d = dayIndex(meta.t, now);
         const p = d > 0 && PLAN.find(x => x.day === d);
         const msg = p && await planMsg(p);
-        if (msg) res = await tg(env, 'sendMessage', { chat_id: id, ...msg });
+        if (msg) {
+          if (job.cnt == null) job.cnt = {};
+          if (job.cnt[p.id] == null) job.cnt[p.id] = await answered(env, p);
+          const n = job.cnt[p.id];
+          if (n >= 3) msg.text += `\n\nЗдесь уже ответили ${people(n)} — потом увидишь, кто видит будущее так же, как ты.`;
+          res = await tg(env, 'sendMessage', { chat_id: id, ...msg });
+        }
       }
       if (res) {
         budget--;
@@ -449,6 +471,35 @@ async function inv(env, req, url) {
   return { items: r.results.map(x => { const a = JSON.parse(x.a || '{}'); return { norm: a.norm || '', take: a.take || '' }; }) };
 }
 
+// «Так видишь не ты один»: сколько других людей выбрали то же самое (себя не считаем)
+async function same(env, url) {
+  await initDb(env);
+  const g = url.searchParams.get('g'), k = clean(url.searchParams.get('k'), 40), u = clean(url.searchParams.get('u'), 40) || '-';
+  const one = async (q, ...a) => ((await env.DB.prepare(q).bind(...a).first()) || {}).n || 0;
+  if (g === 'vopros') return { n: await one("SELECT COUNT(DISTINCT u) n FROM ev WHERE g = 'vopros' AND e = 'pick' AND s = ? AND u != ?", k, u) };
+  if (g === 'p2036') return { n: await one("SELECT COUNT(DISTINCT u) n FROM ev WHERE g = 'p2036' AND e = 'dream' AND s = ? AND u != ?", k, u) };
+  if (g === 'own') return { n: await one("SELECT COUNT(DISTINCT u) n FROM ev WHERE g = 'p2036' AND e = 'ownfin' AND s = ? AND u != ?", k, u) };
+  if (g === 'signal') return { n: await one('SELECT COUNT(DISTINCT u) n FROM inv WHERE s = ? AND u != ? AND hidden = 0', k, u) };
+  if (g === 'pismo') return { n: Math.max(0, (await one('SELECT COUNT(*) n FROM letters')) - 1) };
+  if (g === 'melochi') {
+    const [s, w] = k.split('.'), r = await env.DB.prepare('SELECT p FROM votes WHERE s = ? AND u != ?').bind(s, u).all();
+    return { n: r.results.filter(x => String(JSON.parse(x.p)[2]) === w).length };
+  }
+  return { n: 0 };
+}
+// сколько людей уже ответили — для ежедневных сообщений бота
+async function answered(env, p) {
+  try {
+    await initDb(env);
+    const one = async (q, ...a) => ((await env.DB.prepare(q).bind(...a).first()) || {}).n || 0;
+    if (p.t === 'm') return one('SELECT COUNT(*) n FROM votes WHERE s = ?', p.id);
+    if (p.t === 'v') return one("SELECT COUNT(DISTINCT u) n FROM ev WHERE g = 'vopros' AND e = 'pick' AND s LIKE ?", p.id + '.%');
+    if (p.t === 's') return one("SELECT COUNT(DISTINCT u) n FROM ev WHERE g = 'p2036' AND e = 'dream' AND s LIKE ?", p.id + '-%');
+  } catch (e) {}
+  return 0;
+}
+const people = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'человек' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'человека' : 'человек');
+
 async function poll(env, s) {
   await initDb(env);
   const r = await env.DB.prepare('SELECT p FROM votes WHERE s = ?').bind(clean(s, 20)).all();
@@ -478,6 +529,7 @@ async function setup(env, origin) {
     { command: 'vopros', description: 'Вопрос из будущего: спроси друга' },
     { command: 'pismo', description: 'Письмо себе из 2036' },
     { command: 'signal', description: 'Новость из будущего: 7 вопросов за 5 минут' },
+    { command: 'method', description: 'Про метод: четыре логики и манифест' },
     { command: 'lab', description: 'Лаборатория «Архитектура человека»' },
     { command: 'help', description: 'Что здесь есть' },
     { command: 'stop', description: 'Отписаться' },
@@ -505,6 +557,10 @@ export default {
     }
     if (req.method === 'GET' && url.pathname === '/poll') {
       return new Response(JSON.stringify(await poll(env, url.searchParams.get('s'))), { headers: J });
+    }
+    if (req.method === 'GET' && url.pathname === '/same') {
+      try { return new Response(JSON.stringify(await same(env, url)), { headers: J }); }
+      catch (e) { console.log(e.stack); return new Response('{"n":0}', { headers: J }); }
     }
     if (url.pathname === '/inv') {
       try { return new Response(JSON.stringify(await inv(env, req, url)), { headers: J }); }
