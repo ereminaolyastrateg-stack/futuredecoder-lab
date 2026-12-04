@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Письмо себе из 2036</title>
-<meta name="description" content="Собери письмо себе из 2036 года из строчек: где живёшь, чем занят день, кто рядом. Выбери день — бот пришлёт его тебе. Письмо видишь только ты.">
+<meta name="description" content="Собери письмо себе из 2036 года из строчек: где живёшь, чем занят день, кто рядом. Сохрани PDF, положи в календарь или отправь себе в Telegram. Письмо видишь только ты.">
 <link rel="canonical" href="https://lab.futuredecoder.org/pismo/">
 <meta property="og:title" content="Письмо себе из 2036">
-<meta property="og:description" content="Собери письмо из строчек и примеров того, что уже появляется в мире. Бот пришлёт его в день, который ты выберешь.">
+<meta property="og:description" content="Собери письмо из строчек и примеров того, что уже появляется в мире — и открой его в день, который выберешь.">
 <meta property="og:image" content="https://lab.futuredecoder.org/2036/hero.webp">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "de40836b4b2743108a9ba81513f20f13"}'></script>
@@ -59,6 +59,8 @@ input[type=date]{font:inherit;border:2px solid var(--line);border-radius:12px;pa
 .btn:disabled{opacity:.45;cursor:default}
 .ok{background:#f1faf4;border:2px solid var(--green);border-radius:14px;padding:12px 14px;margin:10px 0}
 .lock{font-size:14px;color:var(--muted)}
+.tip{font-size:14px;color:var(--muted);margin:0 0 8px}
+.calrow{display:none;gap:10px;margin:-2px 0 8px}.calrow.on{display:flex}.calrow a,.calrow button{flex:1;font:inherit;background:#fff;cursor:pointer;text-align:center;border:2px solid var(--line);border-radius:12px;padding:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 .same{background:#fff3cf;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:600}
 .note{font-size:13px;color:var(--muted);margin-top:24px}.note a{color:inherit}
 </style>
@@ -147,7 +149,7 @@ function render(){
   </div>`}).join('');
  const due=dueDate();
  app.innerHTML=`<div class="top">Лаборатория «Архитектура человека»</div><h1>Письмо себе из 2036</h1>
- ${sent?`<div class="ok">Письмо в пути. ${L.sent.tg?'Бот пришлёт его':'Придёт'} <b>${esc(L.sent.d)}</b>.${L.sent.tg?'':' <a href="https://t.me/'+BOT+'?start=L_'+L.sent.k+'" target="_blank" rel="noopener"><b>Открыть бота</b></a> и нажать «Старт» — он сохранит письмо и пришлёт его в этот день.'}</div>`
+ ${sent?`<div class="ok">Письмо готово. Открыть его стоит <b>${esc(L.sent.d)}</b>. Мы его нигде не храним — сохрани себе одним из способов ниже.</div>`
  :`<p>Собери письмо из строчек: выбери тему, допиши своими словами или возьми пример. Примеры — то, что уже появляется в мире, а под ними — фразы людей с игр «Декодера будущего».</p>`}
  <div class="sheet">
   <svg class="stamp" viewBox="0 0 84 100" aria-hidden="true"><defs><mask id="perf"><rect width="84" height="100" fill="#fff"/>${PERF}</mask></defs><rect width="84" height="100" fill="#fff" mask="url(#perf)"/><rect x="8" y="8" width="68" height="48" fill="#f6c94a"/><rect x="8" y="56" width="68" height="36" fill="#2f8f5a"/><circle cx="42" cy="38" r="12" fill="#fff6d5"/><path d="M8 56 Q25 47 42 54 T76 52 V56 H8Z" fill="#2f8f5a"/><text x="42" y="19" text-anchor="middle" font-family="Fira Sans,Arial" font-weight="800" font-size="7" fill="#7a4a00" letter-spacing=".4">ПОЧТА БУДУЩЕГО</text><text x="42" y="83" text-anchor="middle" font-family="Fira Sans,Arial" font-weight="800" font-size="17" fill="#fff">2036</text></svg>
@@ -156,19 +158,25 @@ function render(){
   ${lines||(sent?'':'<p class="empty">Добавь строчки снизу — сколько хочешь.</p>')}
   <p class="sign">Обнимаю. Я из 2036</p>
  </div>
- ${sent?`<button class="btn" data-a="img">Сохранить картинкой</button>
+ ${sent?`<h2>Куда положить письмо</h2>
+  <button class="btn" data-a="pdf">Сохранить PDF</button>
+  <button class="btn alt" data-a="cal">Напоминание в календарь</button>
+  <div class="calrow"><a href="${calGoogle()}" target="_blank" rel="noopener">Google Календарь</a><button data-a="ics">Apple и другие (.ics)</button></div>
+  <button class="btn alt" data-a="tgself">Отправить себе в Telegram</button>
+  <p class="tip">В Telegram выбери «Избранное». Чтобы письмо пришло в нужный день, нажми и подержи кнопку отправки → «Отправить позже».</p>
+  <button class="btn alt" data-a="img">Сохранить картинкой</button>
+  <p class="same" id="same" hidden></p>
   <button class="btn alt" data-a="share">Позвать друга написать своё</button>
-  <button class="btn alt" data-a="new">Написать новое письмо</button>
-  <p class="lock">Отправленное письмо уже не поправить — зато можно написать новое.</p><p class="same" id="same" hidden></p>`
+  <button class="btn alt" data-a="new">Написать новое письмо</button>`
  :`<h2>Добавить строчку</h2>
   ${[...new Set(TOPICS.map(t=>t.g))].map(g=>{const ts=TOPICS.filter(t=>t.g===g&&!used.has(t.id));return ts.length?`<div class="grp">${g}</div><div class="add">${ts.map(t=>`<button data-add="${t.id}">+ ${esc(t.t)}</button>`).join('')}</div>`:''}).join('')}
   <div class="add"><button class="own" data-add="own">+ Своя строчка</button></div>
-  <h2>Когда прислать письмо?</h2>
+  <h2>Когда открыть письмо?</h2>
   <div class="when">${WHEN.map(([k,n])=>`<button class="${L.when===k?'on':''}" data-when="${k}">${n}</button>`).join('')}</div>
   ${L.when==='own'?`<input type="date" id="dt" min="${minDate()}" max="2036-12-31" value="${esc(L.date)}">`:''}
-  <p class="muted">${L.when==='own'&&!L.date?'Выбери день.':'Придёт '+fmt(due)+'.'} Письмо видишь только ты.</p>
-  <button class="btn" data-a="send" ${filled().length&&(L.when!=='own'||L.date)?'':'disabled'}>Отправить в будущее</button>
-  ${filled().length?'<button class="btn alt" data-a="img">Сохранить картинкой</button>':''}`}
+  <p class="muted">${L.when==='own'&&!L.date?'Выбери день.':'Напомним себе '+fmt(due)+'.'} Письмо видишь только ты: мы его не храним и не получаем.</p>
+  <button class="btn" data-a="send" ${filled().length&&(L.when!=='own'||L.date)?'':'disabled'}>Готово — запечатать письмо</button>
+`}
  <p class="note">Примеры — из сигналов сада Декодера будущего и игр. Авторская методология Ольги Ерёминой. <a href="/">Лаборатория «Архитектура человека»</a></p>`;
  app.querySelectorAll('textarea').forEach(grow);
 }
@@ -191,22 +199,46 @@ app.addEventListener('click',e=>{
  if(d.when){L.when=d.when;store();render();return}
  const a=d.a;
  if(a==='send')send();
+ else if(a==='pdf'){pdf();ev('pdf')}
+ else if(a==='ics'){ics();ev('cal')}
+ else if(a==='cal'){const r=app.querySelector('.calrow');if(r)r.classList.toggle('on')}
+ else if(a==='tgself'){const msg=letterText()+'\n\nОткрыть: '+L.sent.d;ev('tg');
+  if(TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://lab.futuredecoder.org/pismo/')+'&text='+encodeURIComponent(msg));return}
+  location.href='https://t.me/share/url?url='+encodeURIComponent('https://lab.futuredecoder.org/pismo/')+'&text='+encodeURIComponent(msg)}
  else if(a==='img')img();
  else if(a==='new'){L={lines:[],when:'1y',date:'',sent:null};store();render();window.scrollTo(0,0)}
- else if(a==='share'){const url=location.origin+location.pathname,msg='Пишу письмо себе из 2036 года. Попробуй тоже — бот пришлёт его тебе в выбранный день.';
+ else if(a==='share'){const url=location.origin+location.pathname,msg='Пишу письмо себе из 2036 года. Попробуй тоже — и положи его себе в календарь на нужный день.';
   if(TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(msg));return}
   if(navigator.share){navigator.share({title:'Письмо себе из 2036',text:msg,url}).catch(()=>{});return}
   navigator.clipboard&&navigator.clipboard.writeText(msg+' '+url);b.textContent='Ссылка скопирована'}
 });
+// Письмо никуда не отправляется: оно остаётся у человека — в PDF, в календаре, в «Избранном» Telegram или картинкой.
 function send(){
- const due=dueDate(),k=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
- fetch(API+'/letter',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({k,due:due.getTime(),t:letterText(),tg:TGID||undefined,u:uid()})});
+ const due=dueDate();
  ev('save');
- L.lines=filled();L.sent={k,d:fmt(due),tg:!!TGID};store();render();window.scrollTo(0,0);setTimeout(()=>showSame(document.getElementById('same'),'pismo','',uid(),'написали письмо себе в будущее',''),1500);
+ L.lines=filled();L.sent={d:fmt(due),t:due.getTime()};store();render();window.scrollTo(0,0);setTimeout(()=>showSame(document.getElementById('same'),'pismo','',uid(),'написали письмо себе в будущее',''),800);
 }
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+function calDue(){return new Date(L.sent?L.sent.t:dueDate().getTime())}
+function calGoogle(){const d=calDue(),e=new Date(d.getTime()+86400000);
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Письмо себе из 2036')+'&dates='+ymd(d)+'/'+ymd(e)+'&details='+encodeURIComponent(letterText().slice(0,1500))}
+function ics(){const d=calDue(),e=new Date(d.getTime()+86400000),esc2=s=>s.replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+ const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Future Decoder//pismo//RU','BEGIN:VEVENT','UID:'+Date.now()+'@lab.futuredecoder.org','DTSTAMP:'+ymd(new Date())+'T000000Z','DTSTART;VALUE=DATE:'+ymd(d),'DTEND;VALUE=DATE:'+ymd(e),'SUMMARY:Письмо себе из 2036','DESCRIPTION:'+esc2(letterText()),'BEGIN:VALARM','TRIGGER:PT9H','ACTION:DISPLAY','DESCRIPTION:Пора открыть письмо себе из 2036','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const a=document.createElement('a');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(body);a.download='pismo-iz-2036.ics';document.body.appendChild(a);a.click();a.remove()}
+async function pdf(){
+ const cv=await letterCanvas();
+ if(!window.jspdf){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}).catch(()=>{})}
+ if(!window.jspdf){showImg(cv,'pismo-iz-2036.png','Письмо себе из 2036');return}
+ const {jsPDF}=window.jspdf,w=210,h=w*cv.height/cv.width,doc=new jsPDF({unit:'mm',format:[w,h]});
+ doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,w,h);
+ const bl=doc.output('blob'),f=new File([bl],'pismo-iz-2036.pdf',{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='pismo-iz-2036.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 
 // картинка письма: лист в линейку, марка, штемпель, почерк
-async function img(){
+async function img(){showImg(await letterCanvas(),'pismo-iz-2036.png','Письмо себе из 2036. Напиши своё: https://lab.futuredecoder.org/pismo/');ev('img')}
+async function letterCanvas(){
  try{await document.fonts.load('700 40px Caveat');await document.fonts.load('500 40px Caveat')}catch(e){}
  const W=1080,P=80,LH=56,cv=document.createElement('canvas'),c=cv.getContext('2d');
  const rows=[];c.font='500 46px Caveat';
@@ -231,8 +263,7 @@ async function img(){
  for(const [t,f,col] of rows){if(t){c.font=f;c.fillStyle=col;c.fillText(t,P,y)}y+=LH}
  c.font='700 50px Caveat';c.fillStyle='#1d3a8a';c.textAlign='right';c.fillText('Обнимаю. Я из 2036',W-P,y+10);
  c.textAlign='left';c.font='500 26px "Fira Sans",Arial';c.fillStyle='#8a7a5a';c.fillText('lab.futuredecoder.org/pismo',P,H-40);
- showImg(cv,'pismo-iz-2036.png','Письмо себе из 2036. Напиши своё: https://lab.futuredecoder.org/pismo/');
- ev('img');
+ return cv;
 }
 function showImg(cv,name,text){
  const url=cv.toDataURL('image/png'),o=document.createElement('div');

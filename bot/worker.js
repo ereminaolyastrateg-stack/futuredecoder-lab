@@ -90,7 +90,7 @@ const HELP = '<b>Что здесь есть</b>\n' +
   '• Будущее в мелочах — сценка из обычной жизни: как это будет устроено через десять лет\n' +
   '• Вопрос другу — один вопрос о будущем, четыре ответа, сравни с близким\n' +
   '• Новость из будущего — что уже происходит в мире и как бы мы так жили\n' +
-  '• Письмо себе — бот пришлёт его в день, который ты выберешь\n' +
+  '• Письмо себе — сохрани его себе и открой в день, который выберешь\n' +
   '• Мой проект 2036 — тренажёр: путь к мечте назад, год за годом\n\n' +
   '<b>Что приходит</b>\n' +
   '• первые две недели — каждый день что-то одно новое, потом через день\n' +
@@ -214,22 +214,11 @@ async function onMessage(env, m) {
     if (!ph.ok) await tg(env, 'sendMessage', { chat_id: chat, text: WELCOME, parse_mode: 'HTML', reply_markup: KEYBOARD(chat) });
     await tg(env, 'sendMessage', { chat_id: chat, text: APPROACH, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Четыре логики и манифест подробно', web_app: { url: GAME + '?v=logics' } }]]) });
     await tg(env, 'sendMessage', { chat_id: chat, ...(await startMsg()) });
-    const pl = text.split(' ')[1] || '';
-    if (pl.startsWith('L_')) {
-      await initDb(env);
-      const k = pl.slice(2).replace(/[^a-z0-9]/g, '');
-      const l = await env.DB.prepare('SELECT due FROM letters WHERE k = ?').bind(k).first();
-      if (l) {
-        await env.DB.prepare('UPDATE letters SET tg = ? WHERE k = ? AND tg IS NULL').bind(String(chat), k).run();
-        const d = new Date(l.due).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '');
-        await tg(env, 'sendMessage', { chat_id: chat, text: `Письмо себе из 2036 сохранено. Пришлю его ${d}.` });
-      }
-    }
     return;
   }
   if (cmd === '/play') return tg(env, 'sendMessage', { chat_id: chat, ...(await startMsg()) });
   if (cmd === '/vopros') return tg(env, 'sendMessage', { chat_id: chat, text: 'Вопрос из будущего: один вопрос о жизни через десять лет и четыре ответа, которые уже появляются в мире. Выбери свой и спроси друга.', reply_markup: kb([[{ text: 'Выбрать вопрос', web_app: { url: VOPROS } }]]) });
-  if (cmd === '/pismo') return tg(env, 'sendMessage', { chat_id: chat, text: 'Письмо себе из 2036 года. Бот пришлёт его в день, который ты выберешь. Письмо видишь только ты.', reply_markup: kb([[{ text: 'Написать письмо', web_app: { url: PISMO } }]]) });
+  if (cmd === '/pismo') return tg(env, 'sendMessage', { chat_id: chat, text: 'Письмо себе из 2036 года. Его видишь только ты: мы его не храним. Сохрани PDF, положи в календарь на нужный день или отправь себе в Telegram.', reply_markup: kb([[{ text: 'Написать письмо', web_app: { url: PISMO } }]]) });
   if (cmd === '/melochi') return tg(env, 'sendMessage', { chat_id: chat, text: 'Будущее в мелочах: вспомни свой последний выбор, загляни в 2036-й и угадай, что уже было десять лет назад.', reply_markup: kb([[{ text: 'Играть', web_app: { url: MELOCHI } }]]) });
   if (cmd === '/method' || text === 'Про метод') return tg(env, 'sendMessage', { chat_id: chat, text: APPROACH, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Четыре логики и манифест подробно', web_app: { url: GAME + '?v=logics' } }], [{ text: 'Лаборатория «Архитектура человека»', url: LAB }]]) });
   if (cmd === '/help' || text === 'Что здесь есть') return tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: KEYBOARD(chat) });
@@ -377,7 +366,6 @@ async function daily(env) {
     if (all.length) await addJob(env, { kind: 'signal', signal: all[(20 + week) % all.length] });
   }
   if (wd === 6) await addJob(env, { kind: 'scene', i: week });                    // суббота — сценка «Мелочей»
-  await sendLetters(env);
   await sendLevers(env);
 }
 
@@ -391,14 +379,14 @@ async function initDb(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS votes (s TEXT, u TEXT, p TEXT, ts INTEGER, PRIMARY KEY (s, u))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS notes (ts INTEGER, s TEXT, u TEXT, t TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS arts (ts INTEGER, sig TEXT, prompt TEXT, u TEXT, t TEXT, hidden INTEGER)'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS letters (k TEXT PRIMARY KEY, tg TEXT, t TEXT, due INTEGER, ts INTEGER, sent INTEGER)'),
+    env.DB.prepare('DROP TABLE IF EXISTS letters'), // письма больше не храним: они остаются у человека (PDF, календарь, Telegram)
     env.DB.prepare('CREATE TABLE IF NOT EXISTS reacts (sig TEXT, u TEXT, r TEXT, ts INTEGER, PRIMARY KEY (sig, u))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS inv (id TEXT PRIMARY KEY, ts INTEGER, s TEXT, L TEXT, sp TEXT, j INTEGER, m TEXT, u TEXT, tg TEXT, a TEXT, hidden INTEGER, rem INTEGER)'),
   ]);
   dbReady = true;
 }
-const GAMES = { p2036: ['open', 'dream', 'finish', 'own', 'ownfin', 'share', 'friend', 'compare', 'edit'], melochi: ['open', 'start', 'finish'], polotno: ['open', 'q', 'duel', 'duelans', 'dil', 'signal'], vopros: ['open', 'q', 'pick', 'share', 'friend', 'compare'], pismo: ['open', 'write', 'save', 'img'], signal: ['open', 'start', 'hint', 'finish', 'share', 'copy', 'compare'] };
-const EV_RU = { open: 'открыли', dream: 'выбрали мечту', finish: 'дошли до результата', share: 'позвали близкого', friend: 'пришли по приглашению', compare: 'сравнили пути', edit: 'поправили слои', own: 'начали свой проект', ownfin: 'собрали свой проект', start: 'начали сценку', q: 'открыли вопрос', duel: 'вызвали друга на дуэль', duelans: 'ответили на дуэль', dil: 'играли в дилеммы', signal: 'открыли сигнал дня', pick: 'выбрали ответ', write: 'собрали письмо', save: 'отправили письмо себе в будущее', img: 'сохранили письмо картинкой', hint: 'подсмотрели подсказки с игр', copy: 'скопировали протокол' };
+const GAMES = { p2036: ['open', 'dream', 'finish', 'own', 'ownfin', 'share', 'friend', 'compare', 'edit'], melochi: ['open', 'start', 'finish'], polotno: ['open', 'q', 'duel', 'duelans', 'dil', 'signal'], vopros: ['open', 'q', 'pick', 'share', 'friend', 'compare'], pismo: ['open', 'write', 'save', 'img', 'pdf', 'cal', 'tg'], signal: ['open', 'start', 'hint', 'finish', 'share', 'copy', 'compare'] };
+const EV_RU = { open: 'открыли', dream: 'выбрали мечту', finish: 'дошли до результата', share: 'позвали близкого', friend: 'пришли по приглашению', compare: 'сравнили пути', edit: 'поправили слои', own: 'начали свой проект', ownfin: 'собрали свой проект', start: 'начали сценку', q: 'открыли вопрос', duel: 'вызвали друга на дуэль', duelans: 'ответили на дуэль', dil: 'играли в дилеммы', signal: 'открыли сигнал дня', pick: 'выбрали ответ', write: 'собрали письмо', save: 'отправили письмо себе в будущее', img: 'сохранили письмо картинкой', pdf: 'сохранили письмо в PDF', cal: 'положили письмо в календарь', tg: 'отправили письмо себе в Telegram', hint: 'подсмотрели подсказки с игр', copy: 'скопировали протокол' };
 const clean = (x, n) => String(x == null ? '' : x).slice(0, n);
 
 async function gameStats(env) {
@@ -429,14 +417,6 @@ async function onApi(env, path, body) {
     const p = Array.isArray(body.p) ? body.p.slice(0, 4).map(n => Math.max(0, Math.min(9, n | 0))) : null;
     if (!p) return;
     await env.DB.prepare('INSERT OR REPLACE INTO votes VALUES (?, ?, ?, ?)').bind(clean(body.s, 20), u, JSON.stringify(p), now).run();
-  } else if (path === '/letter') {
-    const k = clean(body.k, 40).replace(/[^a-z0-9]/g, ''), t = clean(body.t, 3000).trim(), m = body.m === 12 ? 12 : 6;
-    // день доставки: свой (от недели до конца 2036 года) или через m месяцев
-    const due = Math.min(Math.max(Number(body.due) || now + m * 30 * 86400000, now + 7 * 86400000), Date.UTC(2036, 11, 31, 12));
-    if (!k || !t) return;
-    let tgid = String(body.tg || '').replace(/\D/g, '');
-    if (tgid && !(await getUser(env, tgid))) tgid = '';
-    await env.DB.prepare('INSERT OR IGNORE INTO letters VALUES (?, ?, ?, ?, ?, 0)').bind(k, tgid || null, t, due, now).run();
   } else if (path === '/note') {
     const t = clean(body.t, 300).trim();
     if (t) await env.DB.prepare('INSERT INTO notes VALUES (?, ?, ?, ?)').bind(now, clean(body.s, 20), u, t).run();
@@ -480,7 +460,7 @@ async function same(env, url) {
   if (g === 'p2036') return { n: await one("SELECT COUNT(DISTINCT u) n FROM ev WHERE g = 'p2036' AND e = 'dream' AND s = ? AND u != ?", k, u) };
   if (g === 'own') return { n: await one("SELECT COUNT(DISTINCT u) n FROM ev WHERE g = 'p2036' AND e = 'ownfin' AND s = ? AND u != ?", k, u) };
   if (g === 'signal') return { n: await one('SELECT COUNT(DISTINCT u) n FROM inv WHERE s = ? AND u != ? AND hidden = 0', k, u) };
-  if (g === 'pismo') return { n: Math.max(0, (await one('SELECT COUNT(*) n FROM letters')) - 1) };
+  if (g === 'pismo') return { n: await one("SELECT COUNT(DISTINCT u) n FROM ev WHERE g = 'pismo' AND e = 'save' AND u != ?", u) };
   if (g === 'melochi') {
     const [s, w] = k.split('.'), r = await env.DB.prepare('SELECT p FROM votes WHERE s = ? AND u != ?').bind(s, u).all();
     return { n: r.results.filter(x => String(JSON.parse(x.p)[2]) === w).length };
@@ -508,15 +488,6 @@ async function poll(env, s) {
   return out;
 }
 
-async function sendLetters(env) {
-  await initDb(env);
-  const r = await env.DB.prepare('SELECT k, tg, t, ts FROM letters WHERE tg IS NOT NULL AND sent = 0 AND due <= ? LIMIT 30').bind(Date.now()).all();
-  for (const l of r.results) {
-    const d = new Date(l.ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '');
-    await tg(env, 'sendMessage', { chat_id: l.tg, text: `Письмо тебе из 2036 года. Оно написано здесь ${d}:\n\n${l.t}\n\nЧто из этого уже начало сбываться? А что хочется поменять?`, reply_markup: kb([[{ text: 'Написать новое письмо', web_app: { url: PISMO } }], [gameBtn('Собрать свой проект 2036')]]) });
-    await env.DB.prepare('UPDATE letters SET sent = 1 WHERE k = ?').bind(l.k).run();
-  }
-}
 
 // ---------- настройка ----------
 async function setup(env, origin) {
@@ -566,7 +537,7 @@ export default {
       try { return new Response(JSON.stringify(await inv(env, req, url)), { headers: J }); }
       catch (e) { console.log(e.stack); return new Response('{}', { headers: J }); }
     }
-    if (req.method === 'POST' && ['/ev', '/vote', '/note', '/letter'].includes(url.pathname)) {
+    if (req.method === 'POST' && ['/ev', '/vote', '/note'].includes(url.pathname)) {
       try { await onApi(env, url.pathname, JSON.parse((await req.text()).slice(0, 6000))); } catch (e) { console.log(e.stack); }
       return new Response('ok', { headers: J });
     }
