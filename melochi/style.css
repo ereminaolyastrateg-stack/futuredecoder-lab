@@ -99,3 +99,4 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .poll-row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;padding:6px 0;border-bottom:1px dashed #ddd;font-weight:600}
 .answer-list.future .answer{text-align:left;line-height:1.35}
 .triplet strong em{font-size:.85em}
+.same{background:#fff3cf;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:600}

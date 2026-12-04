@@ -57,6 +57,7 @@ input[type=date]{font:inherit;border:2px solid var(--line);border-radius:12px;pa
 .btn:disabled{opacity:.45;cursor:default}
 .ok{background:#f1faf4;border:2px solid var(--green);border-radius:14px;padding:12px 14px;margin:10px 0}
 .lock{font-size:14px;color:var(--muted)}
+.same{background:#fff3cf;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:600}
 .note{font-size:13px;color:var(--muted);margin-top:24px}.note a{color:inherit}
 </style>
 </head>
@@ -87,6 +88,9 @@ const TOPICS=[
 ];
 const PERF=(()=>{let s='';for(let x=0;x<=84;x+=7)s+=`<circle cx="${x}" cy="0" r="3" fill="#000"/><circle cx="${x}" cy="100" r="3" fill="#000"/>`;for(let y=0;y<=100;y+=7.14)s+=`<circle cx="0" cy="${y}" r="3" fill="#000"/><circle cx="84" cy="${y}" r="3" fill="#000"/>`;return s})();
 const WHEN=[['6m','Через полгода'],['1y','Через год'],['3y','Через три года'],['2036','В 2036 году'],['own','Своя дата']];
+function people(n){return n+' '+(n%10===1&&n%100!==11?'человек':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'человека':'человек')}
+function sameLine(n,verb,none){return n>0?'Так видишь не только ты: ещё '+people(n)+' '+verb+'.':none}
+function showSame(el,g,k,u,verb,none){if(!el)return;fetch(API+'/same?g='+g+'&k='+encodeURIComponent(k)+'&u='+encodeURIComponent(u)).then(r=>r.json()).then(j=>{const s=sameLine(j.n||0,verb,none);if(s){el.textContent=s;el.hidden=false}}).catch(()=>{})}
 function uid(){if(TGID)return 'tg'+TGID;try{let u=localStorage.getItem('fd-uid');if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('fd-uid',u)}return u}catch(e){return 'anon'}}
 function ev(e){try{fetch(API+'/ev',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({g:'pismo',e,u:uid()})})}catch(x){}}
 let L={lines:[],when:'1y',date:'',sent:null};
@@ -142,7 +146,7 @@ function render(){
  ${sent?`<button class="btn" data-a="img">Сохранить картинкой</button>
   <button class="btn alt" data-a="share">Позвать друга написать своё</button>
   <button class="btn alt" data-a="new">Написать новое письмо</button>
-  <p class="lock">Отправленное письмо уже не поправить — зато можно написать новое.</p>`
+  <p class="lock">Отправленное письмо уже не поправить — зато можно написать новое.</p><p class="same" id="same" hidden></p>`
  :`<h2>Добавить строчку</h2>
   <div class="add">${TOPICS.filter(t=>!used.has(t.id)).map(t=>`<button data-add="${t.id}">+ ${esc(t.t)}</button>`).join('')}<button class="own" data-add="own">+ Своя строчка</button></div>
   <h2>Когда прислать письмо?</h2>
@@ -184,7 +188,7 @@ function send(){
  const due=dueDate(),k=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
  fetch(API+'/letter',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({k,due:due.getTime(),t:letterText(),tg:TGID||undefined,u:uid()})});
  ev('save');
- L.lines=filled();L.sent={k,d:fmt(due),tg:!!TGID};store();render();window.scrollTo(0,0);
+ L.lines=filled();L.sent={k,d:fmt(due),tg:!!TGID};store();render();window.scrollTo(0,0);setTimeout(()=>showSame(document.getElementById('same'),'pismo','',uid(),'написали письмо себе в будущее',''),1500);
 }
 
 // картинка письма: лист в линейку, марка, штемпель, почерк
@@ -231,7 +235,7 @@ function showImg(cv,name,text){
   if(navigator.canShare&&navigator.canShare({files:[f]}))sh.onclick=()=>navigator.share({files:[f],text}).catch(()=>{});
   else sh.remove()},'image/png');
 }
-ev('open');render();
+ev('open');render();if(L.sent)showSame(document.getElementById('same'),'pismo','',uid(),'написали письмо себе в будущее','');
 </script>
 </body>
 </html>
