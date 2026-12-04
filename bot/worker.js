@@ -359,8 +359,8 @@ async function initDb(env) {
   ]);
   dbReady = true;
 }
-const GAMES = { p2036: ['open', 'dream', 'finish', 'share', 'friend', 'compare', 'edit'], melochi: ['open', 'start', 'finish'], polotno: ['open', 'q', 'duel', 'duelans', 'dil', 'signal'], vopros: ['open', 'q', 'pick', 'share', 'friend', 'compare'], pismo: ['open', 'write', 'save'], signal: ['open', 'start', 'hint', 'finish', 'share', 'copy', 'compare'] };
-const EV_RU = { open: 'открыли', dream: 'выбрали мечту', finish: 'дошли до результата', share: 'позвали близкого', friend: 'пришли по приглашению', compare: 'сравнили пути', edit: 'поправили слои', start: 'начали сценку', q: 'открыли вопрос', duel: 'вызвали друга на дуэль', duelans: 'ответили на дуэль', dil: 'играли в дилеммы', signal: 'открыли сигнал дня', pick: 'выбрали ответ', write: 'собрали письмо', save: 'отправили письмо себе в будущее', hint: 'подсмотрели подсказки с игр', copy: 'скопировали протокол' };
+const GAMES = { p2036: ['open', 'dream', 'finish', 'share', 'friend', 'compare', 'edit'], melochi: ['open', 'start', 'finish'], polotno: ['open', 'q', 'duel', 'duelans', 'dil', 'signal'], vopros: ['open', 'q', 'pick', 'share', 'friend', 'compare'], pismo: ['open', 'write', 'save', 'img'], signal: ['open', 'start', 'hint', 'finish', 'share', 'copy', 'compare'] };
+const EV_RU = { open: 'открыли', dream: 'выбрали мечту', finish: 'дошли до результата', share: 'позвали близкого', friend: 'пришли по приглашению', compare: 'сравнили пути', edit: 'поправили слои', start: 'начали сценку', q: 'открыли вопрос', duel: 'вызвали друга на дуэль', duelans: 'ответили на дуэль', dil: 'играли в дилеммы', signal: 'открыли сигнал дня', pick: 'выбрали ответ', write: 'собрали письмо', save: 'отправили письмо себе в будущее', img: 'сохранили письмо картинкой', hint: 'подсмотрели подсказки с игр', copy: 'скопировали протокол' };
 const clean = (x, n) => String(x == null ? '' : x).slice(0, n);
 
 async function gameStats(env) {
@@ -392,11 +392,13 @@ async function onApi(env, path, body) {
     if (!p) return;
     await env.DB.prepare('INSERT OR REPLACE INTO votes VALUES (?, ?, ?, ?)').bind(clean(body.s, 20), u, JSON.stringify(p), now).run();
   } else if (path === '/letter') {
-    const k = clean(body.k, 40).replace(/[^a-z0-9]/g, ''), t = clean(body.t, 2500).trim(), m = body.m === 12 ? 12 : 6;
+    const k = clean(body.k, 40).replace(/[^a-z0-9]/g, ''), t = clean(body.t, 3000).trim(), m = body.m === 12 ? 12 : 6;
+    // день доставки: свой (от недели до конца 2036 года) или через m месяцев
+    const due = Math.min(Math.max(Number(body.due) || now + m * 30 * 86400000, now + 7 * 86400000), Date.UTC(2036, 11, 31, 12));
     if (!k || !t) return;
     let tgid = String(body.tg || '').replace(/\D/g, '');
     if (tgid && !(await getUser(env, tgid))) tgid = '';
-    await env.DB.prepare('INSERT OR IGNORE INTO letters VALUES (?, ?, ?, ?, ?, 0)').bind(k, tgid || null, t, now + m * 30 * 86400000, now).run();
+    await env.DB.prepare('INSERT OR IGNORE INTO letters VALUES (?, ?, ?, ?, ?, 0)').bind(k, tgid || null, t, due, now).run();
   } else if (path === '/note') {
     const t = clean(body.t, 300).trim();
     if (t) await env.DB.prepare('INSERT INTO notes VALUES (?, ?, ?, ?)').bind(now, clean(body.s, 20), u, t).run();

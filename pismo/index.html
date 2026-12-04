@@ -4,105 +4,233 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Письмо себе из 2036</title>
-<meta name="description" content="Собери письмо себе из 2036 года по шаблону: где живёшь, чем занят день, на что живёшь, с кем рядом. Бот пришлёт его тебе через полгода.">
+<meta name="description" content="Собери письмо себе из 2036 года из строчек: где живёшь, чем занят день, кто рядом. Выбери день — бот пришлёт его тебе. Письмо видишь только ты.">
 <link rel="canonical" href="https://lab.futuredecoder.org/pismo/">
 <meta property="og:title" content="Письмо себе из 2036">
-<meta property="og:description" content="Шаблон и примеры того, что уже появляется в мире. Бот пришлёт письмо тебе через полгода.">
+<meta property="og:description" content="Собери письмо из строчек и примеров того, что уже появляется в мире. Бот пришлёт его в день, который ты выберешь.">
 <meta property="og:image" content="https://lab.futuredecoder.org/2036/hero.webp">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "de40836b4b2743108a9ba81513f20f13"}'></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#fdfefc;--ink:#161819;--muted:#4f5a63;--line:#dde3e5;--blue:#244bc8;--sun:#f2b81c;--green:#2f8f5a}
+@font-face{font-family:Caveat;font-weight:500;font-display:swap;src:url(fonts/caveat-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Caveat;font-weight:500;font-display:swap;src:url(fonts/caveat-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Caveat;font-weight:700;font-display:swap;src:url(fonts/caveat-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Caveat;font-weight:700;font-display:swap;src:url(fonts/caveat-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--paper:#fdfefc;--ink:#161819;--muted:#4f5a63;--line:#dde3e5;--blue:#244bc8;--sun:#f2b81c;--green:#2f8f5a;--sheet:#fffaf0;--rule:#e7dcc4;--hand:#1d3a8a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Fira Sans",system-ui,sans-serif}
 main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
 .top{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
 h1{font-size:30px;line-height:1.1;margin:6px 0 10px;font-weight:800}
+h2{font-size:20px;margin:18px 0 6px}
 p{margin:0 0 10px}
 .muted{color:var(--muted)}
-.blank{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
-.blank label{display:block;font-weight:800;font-size:18px;margin-bottom:6px}
-.blank textarea{width:100%;font:inherit;border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:52px;resize:vertical}
-.blank textarea:focus{outline:none;border-color:var(--blue)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{font:inherit;font-size:14px;background:#fff8e1;border:1px solid #f0d98a;border-radius:999px;padding:5px 11px;cursor:pointer;text-align:left}
-.chip:hover{background:#ffefb8}
+/* лист письма */
+.sheet{position:relative;background:var(--sheet);border-radius:4px;padding:26px 20px 24px;margin:16px 0;box-shadow:0 1px 0 #e9dfc9,0 10px 28px rgba(60,40,10,.12);
+ background-image:repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px);background-position:0 18px}
+.stamp{position:absolute;top:12px;right:12px;width:84px;transform:rotate(5deg);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))}
+.mark{position:absolute;top:80px;right:46px;width:82px;height:82px;border:2px solid rgba(36,75,200,.55);border-radius:50%;color:rgba(36,75,200,.7);font-size:10px;font-weight:800;line-height:1.2;text-align:center;display:flex;flex-direction:column;justify-content:center;transform:rotate(-14deg);pointer-events:none}
+.mark small{font-size:9px;font-weight:600}
+.hand{font-family:Caveat,cursive;color:var(--hand)}
+.greet{font-size:30px;line-height:34px;margin:0 120px 0 0;min-height:136px}
+.ln{position:relative;margin:0}
+.ln .lead{font-family:Caveat,cursive;font-weight:700;font-size:26px;line-height:34px;color:var(--hand)}
+.ln .lead input{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px dashed #9fb0d8;width:100%;padding:0}
+.ln textarea{display:block;width:100%;font-family:Caveat,cursive;font-size:26px;line-height:34px;color:var(--hand);background:transparent;border:0;resize:none;overflow:hidden;padding:0;min-height:34px}
+.ln textarea:focus,.ln input:focus{outline:none;background:rgba(242,184,28,.12)}
+.ln .x{position:absolute;right:-8px;top:2px;font:inherit;font-size:13px;border:0;background:none;color:#a08a60;cursor:pointer}
+.ln .ex{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;font-family:"Fira Sans",sans-serif}
+.ln .ex button{font:inherit;font-size:13px;line-height:1.3;text-align:left;background:#fff;border:1px solid #ecd9a8;border-radius:10px;padding:5px 9px;cursor:pointer;color:var(--ink)}
+.sign{font-family:Caveat,cursive;font-size:28px;line-height:34px;color:var(--hand);text-align:right;margin-top:8px}
+.empty{font-size:15px;color:#8a7a5a;line-height:34px}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.add button{font:inherit;font-size:15px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;color:inherit}
+.add button.own{border-style:dashed}
+.when{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.when button{font:inherit;font-size:15px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;color:inherit}
+.when button.on{border-color:var(--ink);background:#fffbea}
+input[type=date]{font:inherit;border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px}
 .btn{display:block;width:100%;font:inherit;font-weight:800;font-size:18px;border:0;border-radius:14px;padding:15px;margin:10px 0;background:var(--blue);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
 .btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
-.letter{background:#fffdf6;border:2px solid var(--ink);border-radius:6px;padding:22px 20px;margin:14px 0;box-shadow:6px 6px 0 var(--sun);font-size:18px;line-height:1.55;white-space:pre-wrap}
+.btn:disabled{opacity:.45;cursor:default}
 .ok{background:#f1faf4;border:2px solid var(--green);border-radius:14px;padding:12px 14px;margin:10px 0}
-.row{display:flex;gap:8px}.row .btn{flex:1}
+.lock{font-size:14px;color:var(--muted)}
 .note{font-size:13px;color:var(--muted);margin-top:24px}.note a{color:inherit}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script>
-// Шаблон письма себе из 2036. Примеры — то, что ещё не норма, но уже появляется в мире (сигналы сада Декодера).
-const BL=[
- {id:'home',q:'Я живу…',ex:['в доме, где по вечерам общий ужин и общая полка вещей','в маленьком городе, а работаю на весь мир','там, где у дома своя мастерская и грядки на крыше']},
- {id:'day',q:'Мой день начинается с того, что…',ex:['агент уже разобрал почту, оплатил счета и заказал продукты','я час работаю руками в мастерской','мы с соседями пьём кофе и решаем, кто что сегодня берёт на себя']},
- {id:'money',q:'Я зарабатываю тем, что…',ex:['делаю свой продукт для своих клиентов','даю то, чего нет у машины: живое внимание и разговор','работаю там, где людей не хватает: забочусь о других']},
- {id:'learn',q:'Учусь я…',ex:['вокруг своего проекта: беру ровно то, что нужно для дела','в кружке, где ведущий не эксперт, а такой же ученик','у ИИ-наставника, который не льстит и честно ставит оценки']},
- {id:'people',q:'Рядом со мной…',ex:['люди, с которыми мы делим ужин, инструменты и планы','несколько близких, которым можно доверить всё','команда, с которой мы ни разу не виделись вживую']},
- {id:'joy',q:'Больше всего радует, что…',ex:['у меня есть время, и оно моё','то, что я делаю, кому-то по-настоящему нужно','решения о моей жизни принимаю я']},
- {id:'step',q:'А началось всё с шага, который я делаю на этой неделе:',ex:['пишу соседям в общий чат','нахожу кружок по своей теме','считаю, сколько отдаю посредникам за то, что можно сделать своими силами']}
-];
+// Письмо себе из 2036 — конструктор. Строчки добавляет сам человек: из списка тем или свою.
+// Примеры — то, что ещё не норма, но уже появляется в мире (сигналы сада Декодера и игры).
 const API='https://futuredecoder-bot.futuredecoder.workers.dev';
 const BOT='futuredecoderlab_bot';
 const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
 const TGID=TG&&TG.initDataUnsafe.user?TG.initDataUnsafe.user.id:null;
 const app=document.getElementById('app');
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const TOPICS=[
+ {id:'home',t:'Где живу',q:'Я живу',ex:['в доме, где по вечерам общий ужин и общая полка вещей','в маленьком городе, а работаю на весь мир','там, где у дома своя мастерская и грядки на крыше']},
+ {id:'day',t:'Мой день',q:'Мой день начинается с того, что',ex:['агент уже разобрал почту, оплатил счета и заказал продукты','я час работаю руками в мастерской','мы с соседями пьём кофе и решаем, кто что сегодня берёт на себя']},
+ {id:'work',t:'Работа',q:'Я зарабатываю тем, что',ex:['делаю свой продукт для своих клиентов','даю то, чего нет у машины: живое внимание и разговор','работаю там, где людей не хватает: забочусь о других']},
+ {id:'money',t:'Деньги',q:'С деньгами у меня так:',ex:['я точно знаю, сколько мне достаточно, и не гонюсь за большим','часть дохода приносит то, что работает без меня','общие траты мы с соседями оплачиваем вскладчину']},
+ {id:'learn',t:'Учёба',q:'Учусь я',ex:['вокруг своего проекта: беру ровно то, что нужно для дела','в кружке, где ведущий не эксперт, а такой же ученик','у ИИ-наставника, который не льстит и честно ставит оценки']},
+ {id:'health',t:'Здоровье',q:'О здоровье я забочусь так:',ex:['кольцо замечает усталость раньше, чем я её чувствую','раз в неделю мы с друзьями вместе двигаемся и готовим','решения о лечении принимаю я, а ИИ объясняет варианты']},
+ {id:'food',t:'Еда',q:'Ужинаю я',ex:['всем двором: каждый приносит что-то своё','тем, что выросло на ферме в соседнем подвале','без готовки: продукты сами приезжают под мой план']},
+ {id:'family',t:'Близкие',q:'С близкими мы',ex:['по воскресеньям вместе что-то чиним или строим','учимся одному и тому же — и дети учат меня','живём рядом с бабушкой и дедушкой: так проще всем']},
+ {id:'people',t:'Люди рядом',q:'Рядом со мной',ex:['люди, с которыми мы делим ужин, инструменты и планы','несколько близких, которым можно доверить всё','команда, с которой мы ни разу не виделись вживую']},
+ {id:'world',t:'Мир вокруг',q:'Вокруг изменилось вот что:',ex:['посредников стало меньше: многое делаю напрямую','без интернета неделю прожить уже никого не пугает','правила в доме и районе решаем сами, голосованием']},
+ {id:'joy',t:'Что радует',q:'Больше всего радует, что',ex:['у меня есть время, и оно моё','то, что я делаю, кому-то по-настоящему нужно','решения о моей жизни принимаю я']},
+ {id:'step',t:'Первый шаг',q:'А началось всё с шага, который я делаю на этой неделе:',ex:['пишу соседям в общий чат','нахожу кружок по своей теме','считаю, сколько отдаю посредникам за то, что можно сделать своими силами']}
+];
+const PERF=(()=>{let s='';for(let x=0;x<=84;x+=7)s+=`<circle cx="${x}" cy="0" r="3" fill="#000"/><circle cx="${x}" cy="100" r="3" fill="#000"/>`;for(let y=0;y<=100;y+=7.14)s+=`<circle cx="0" cy="${y}" r="3" fill="#000"/><circle cx="84" cy="${y}" r="3" fill="#000"/>`;return s})();
+const WHEN=[['6m','Через полгода'],['1y','Через год'],['3y','Через три года'],['2036','В 2036 году'],['own','Своя дата']];
 function uid(){if(TGID)return 'tg'+TGID;try{let u=localStorage.getItem('fd-uid');if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('fd-uid',u)}return u}catch(e){return 'anon'}}
 function ev(e){try{fetch(API+'/ev',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({g:'pismo',e,u:uid()})})}catch(x){}}
-let A={};try{A=JSON.parse(localStorage.getItem('fd-pismo')||'{}')}catch(e){}
-let view='form',saved=null;
-if(TG){try{TG.ready();TG.expand()}catch(e){}TG.BackButton&&TG.BackButton.onClick(()=>{view='form';render()})}
+let L={lines:[],when:'1y',date:'',sent:null};
+try{const s=JSON.parse(localStorage.getItem('fd-pismo2')||'null');if(s&&Array.isArray(s.lines))L=s}catch(e){}
+let openEx=null;
+function store(){try{localStorage.setItem('fd-pismo2',JSON.stringify(L))}catch(e){}}
+if(TG){try{TG.ready();TG.expand()}catch(e){}}
+
+function dueDate(){
+ const d=new Date();
+ if(L.when==='6m')d.setMonth(d.getMonth()+6);
+ else if(L.when==='1y')d.setFullYear(d.getFullYear()+1);
+ else if(L.when==='3y')d.setFullYear(d.getFullYear()+3);
+ else if(L.when==='2036')d.setFullYear(2036);
+ else if(L.when==='own'&&L.date)return new Date(L.date+'T09:00:00');
+ return d;
+}
+const fmt=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}).replace(' г.','');
+const minDate=()=>{const d=new Date();d.setDate(d.getDate()+30);return d.toISOString().slice(0,10)};
+const topic=id=>TOPICS.find(t=>t.id===id);
+const leadOf=l=>l.own?(l.lead||''):topic(l.id).q;
+function filled(){return L.lines.filter(l=>(l.text||'').trim()||(l.own&&(l.lead||'').trim()))}
 function letterText(){
- const L=['Привет! Пишу тебе из 2036 года.',''];
- for(const b of BL){const v=(A[b.id]||'').trim();if(v)L.push(b.q.replace(/…$/,'').replace(/:$/,':')+' '+v.replace(/[.!]?$/,'.'))}
- L.push('','Не жди, что всё случится само. Начни с малого.','','Я из 2036');
- return L.join('\n');
+ const out=['Привет! Пишу тебе из 2036 года.',''];
+ for(const l of filled()){const a=leadOf(l).trim(),b=(l.text||'').trim();out.push((a+(b?' '+b:'')).replace(/[.!…]?$/,'.'))}
+ out.push('','Обнимаю. Я из 2036');
+ return out.join('\n');
 }
-function save(){try{localStorage.setItem('fd-pismo',JSON.stringify(A))}catch(e){}}
+
 function render(){
- if(TG&&TG.BackButton){view==='form'?TG.BackButton.hide():TG.BackButton.show()}
- if(view==='form'){app.innerHTML=`<div class="top">Лаборатория «Архитектура человека»</div><h1>Письмо себе из 2036</h1>
-  <p>Заполни шаблон — своими словами или нажми на пример. Все примеры — то, что ещё не норма, но уже появляется в мире.</p>
-  <p class="muted">Бот пришлёт тебе это письмо через полгода или год — и будет видно, что из него уже сбылось. Письмо видишь только ты.</p>
-  ${BL.map(b=>`<div class="blank"><label for="f-${b.id}">${esc(b.q)}</label><textarea id="f-${b.id}" data-id="${b.id}" maxlength="200" rows="2">${esc(A[b.id]||'')}</textarea>
-   <div class="chips">${b.ex.map(x=>`<button class="chip" data-for="${b.id}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`).join('')}
-  <button class="btn" data-a="done">Собрать письмо</button>
-  <p class="note">Примеры собраны из сигналов сада Декодера будущего. Авторская методология Ольги Ерёминой. <a href="/">Лаборатория</a></p>`;}
- else{const t=letterText();app.innerHTML=`<h1>Твоё письмо</h1><div class="letter">${esc(t)}</div>
-  ${saved?`<div class="ok">${saved}</div>`:`<p><b>Когда прислать его тебе?</b></p><div class="row"><button class="btn" data-a="send" data-m="6">Через полгода</button><button class="btn" data-a="send" data-m="12">Через год</button></div>`}
-  <div class="row"><button class="btn alt" data-a="copy">Скопировать</button><button class="btn alt" data-a="edit">Поправить</button></div>
+ const sent=!!L.sent,used=new Set(L.lines.filter(l=>!l.own).map(l=>l.id));
+ const lines=L.lines.map((l,i)=>{
+  const t=l.own?null:topic(l.id);
+  if(sent)return (l.text||'').trim()||(l.own&&l.lead)?`<p class="ln"><span class="lead">${esc(leadOf(l))}</span> <span class="hand" style="font-size:26px;line-height:34px">${esc(l.text||'')}</span></p>`:'';
+  return `<div class="ln">
+   ${l.own?`<div class="lead"><input data-lead="${i}" value="${esc(l.lead||'')}" placeholder="Начни своими словами…" maxlength="80"></div>`:`<div class="lead">${esc(t.q)}</div>`}
+   <textarea data-i="${i}" rows="1" maxlength="220" placeholder="${l.own?'':'…'}">${esc(l.text||'')}</textarea>
+   <button class="x" data-del="${i}" aria-label="Убрать строчку">убрать</button>
+   ${t&&openEx===i?`<div class="ex">${t.ex.map(x=>`<button data-put="${i}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
+   ${t&&openEx!==i?`<div class="ex"><button data-ex="${i}" style="border-style:dashed">примеры</button></div>`:''}
+  </div>`}).join('');
+ const due=dueDate();
+ app.innerHTML=`<div class="top">Лаборатория «Архитектура человека»</div><h1>Письмо себе из 2036</h1>
+ ${sent?`<div class="ok">Письмо в пути. ${L.sent.tg?'Бот пришлёт его':'Придёт'} <b>${esc(L.sent.d)}</b>.${L.sent.tg?'':' <a href="https://t.me/'+BOT+'?start=L_'+L.sent.k+'" target="_blank" rel="noopener"><b>Открыть бота</b></a> и нажать «Старт» — он сохранит письмо и пришлёт его в этот день.'}</div>`
+ :`<p>Собери письмо из строчек: выбери тему, допиши своими словами или возьми пример. Все примеры — то, что уже появляется в мире.</p>`}
+ <div class="sheet">
+  <svg class="stamp" viewBox="0 0 84 100" aria-hidden="true"><defs><mask id="perf"><rect width="84" height="100" fill="#fff"/>${PERF}</mask></defs><rect width="84" height="100" fill="#fff" mask="url(#perf)"/><rect x="8" y="8" width="68" height="48" fill="#f6c94a"/><rect x="8" y="56" width="68" height="36" fill="#2f8f5a"/><circle cx="42" cy="38" r="12" fill="#fff6d5"/><path d="M8 56 Q25 47 42 54 T76 52 V56 H8Z" fill="#2f8f5a"/><text x="42" y="19" text-anchor="middle" font-family="Fira Sans,Arial" font-weight="800" font-size="7" fill="#7a4a00" letter-spacing=".4">ПОЧТА БУДУЩЕГО</text><text x="42" y="83" text-anchor="middle" font-family="Fira Sans,Arial" font-weight="800" font-size="17" fill="#fff">2036</text></svg>
+  ${sent?`<div class="mark">ДЕКОДЕР<br>БУДУЩЕГО<small>${esc(L.sent.d)}</small></div>`:''}
+  <p class="greet hand">Привет! Пишу тебе из 2036 года.</p>
+  ${lines||(sent?'':'<p class="empty">Добавь строчки снизу — сколько хочешь.</p>')}
+  <p class="sign">Обнимаю. Я из 2036</p>
+ </div>
+ ${sent?`<button class="btn" data-a="img">Сохранить картинкой</button>
   <button class="btn alt" data-a="share">Позвать друга написать своё</button>
-  <p class="note">Хочешь собрать проект будущего целиком, по всем сферам жизни? <a href="/">Лаборатория «Архитектура человека»</a></p>`;}
- window.scrollTo(0,0);
+  <button class="btn alt" data-a="new">Написать новое письмо</button>
+  <p class="lock">Отправленное письмо уже не поправить — зато можно написать новое.</p>`
+ :`<h2>Добавить строчку</h2>
+  <div class="add">${TOPICS.filter(t=>!used.has(t.id)).map(t=>`<button data-add="${t.id}">+ ${esc(t.t)}</button>`).join('')}<button class="own" data-add="own">+ Своя строчка</button></div>
+  <h2>Когда прислать письмо?</h2>
+  <div class="when">${WHEN.map(([k,n])=>`<button class="${L.when===k?'on':''}" data-when="${k}">${n}</button>`).join('')}</div>
+  ${L.when==='own'?`<input type="date" id="dt" min="${minDate()}" max="2036-12-31" value="${esc(L.date)}">`:''}
+  <p class="muted">${L.when==='own'&&!L.date?'Выбери день.':'Придёт '+fmt(due)+'.'} Письмо видишь только ты.</p>
+  <button class="btn" data-a="send" ${filled().length&&(L.when!=='own'||L.date)?'':'disabled'}>Отправить в будущее</button>
+  ${filled().length?'<button class="btn alt" data-a="img">Сохранить картинкой</button>':''}`}
+ <p class="note">Примеры — из сигналов сада Декодера будущего и игр. Авторская методология Ольги Ерёминой. <a href="/">Лаборатория «Архитектура человека»</a></p>`;
+ app.querySelectorAll('textarea').forEach(grow);
 }
-function when(m){const d=new Date();d.setMonth(d.getMonth()+ +m);return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}).replace(' г.','')}
-app.addEventListener('input',e=>{const id=e.target.dataset.id;if(id){A[id]=e.target.value;save()}});
-app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.for){const ta=document.getElementById('f-'+b.dataset.for);ta.value=b.dataset.v;A[b.dataset.for]=b.dataset.v;save();return}
- const a=b.dataset.a;
- if(a==='done'){if(!BL.some(x=>(A[x.id]||'').trim())){alert('Заполни хотя бы одну строчку');return}view='letter';saved=null;ev('write');render()}
- else if(a==='edit'){view='form';render()}
- else if(a==='copy'){navigator.clipboard&&navigator.clipboard.writeText(letterText());b.textContent='Скопировано'}
- else if(a==='share'){const url=location.origin+location.pathname;
-  const msg='Письмо себе из 2036 года: шаблон и примеры, а бот пришлёт его тебе через полгода. Попробуй.';
+function grow(t){t.style.height='34px';t.style.height=Math.max(34,Math.ceil(t.scrollHeight/34)*34)+'px'}
+
+app.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.i!=null){L.lines[+t.dataset.i].text=t.value;grow(t);store();refreshSend()}
+ else if(t.dataset.lead!=null){L.lines[+t.dataset.lead].lead=t.value;store();refreshSend()}
+ else if(t.id==='dt'){L.date=t.value;store();render()}
+});
+function refreshSend(){const b=app.querySelector('[data-a=send]');if(b)b.disabled=!(filled().length&&(L.when!=='own'||L.date))}
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.add){L.lines.push(d.add==='own'?{own:true,lead:'',text:''}:{id:d.add,text:''});openEx=d.add==='own'?null:L.lines.length-1;store();render();
+  const el=app.querySelectorAll(d.add==='own'?'[data-lead]':'textarea');const last=el[el.length-1];last&&last.focus();ev('write');return}
+ if(d.del!=null){L.lines.splice(+d.del,1);openEx=null;store();render();return}
+ if(d.ex!=null){openEx=+d.ex;render();return}
+ if(d.put!=null){const l=L.lines[+d.put];l.text=d.v;openEx=null;store();render();return}
+ if(d.when){L.when=d.when;store();render();return}
+ const a=d.a;
+ if(a==='send')send();
+ else if(a==='img')img();
+ else if(a==='new'){L={lines:[],when:'1y',date:'',sent:null};store();render();window.scrollTo(0,0)}
+ else if(a==='share'){const url=location.origin+location.pathname,msg='Пишу письмо себе из 2036 года. Попробуй тоже — бот пришлёт его тебе в выбранный день.';
   if(TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(msg));return}
   if(navigator.share){navigator.share({title:'Письмо себе из 2036',text:msg,url}).catch(()=>{});return}
-  navigator.clipboard&&navigator.clipboard.writeText(url);b.textContent='Ссылка скопирована'}
- else if(a==='send'){const m=b.dataset.m,k=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
-  fetch(API+'/letter',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({k,m:+m,t:letterText(),tg:TGID||undefined,u:uid()})});
-  ev('save');
-  if(TGID){saved='Готово. Бот пришлёт это письмо '+when(m)+'.';render()}
-  else{saved='Осталось открыть бота и нажать «Старт» — он сохранит письмо и пришлёт его '+when(m)+'. <a href="https://t.me/'+BOT+'?start=L_'+k+'" target="_blank" rel="noopener"><b>Открыть бота</b></a>';render()}}
+  navigator.clipboard&&navigator.clipboard.writeText(msg+' '+url);b.textContent='Ссылка скопирована'}
 });
+function send(){
+ const due=dueDate(),k=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+ fetch(API+'/letter',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({k,due:due.getTime(),t:letterText(),tg:TGID||undefined,u:uid()})});
+ ev('save');
+ L.lines=filled();L.sent={k,d:fmt(due),tg:!!TGID};store();render();window.scrollTo(0,0);
+}
+
+// картинка письма: лист в линейку, марка, штемпель, почерк
+async function img(){
+ try{await document.fonts.load('700 40px Caveat');await document.fonts.load('500 40px Caveat')}catch(e){}
+ const W=1080,P=80,LH=56,cv=document.createElement('canvas'),c=cv.getContext('2d');
+ const rows=[];c.font='500 46px Caveat';
+ const wrap=(txt,font,color)=>{c.font=font;const words=txt.split(' ');let line='';for(const w of words){const t=line?line+' '+w:w;if(c.measureText(t).width>W-2*P-(rows.length<4?300:0)&&line){rows.push([line,font,color]);line=w}else line=t}if(line)rows.push([line,font,color])};
+ wrap('Привет! Пишу тебе из 2036 года.','700 52px Caveat','#1d3a8a');rows.push(['','',''] );
+ for(const l of filled()){wrap((leadOf(l).trim()+' '+(l.text||'').trim()).replace(/[.!…]?$/,'.'),'500 46px Caveat','#1d3a8a')}
+ rows.push(['','','']);
+ const H=Math.max(1350,P*2+120+rows.length*LH+140);cv.width=W;cv.height=H;
+ c.fillStyle='#fffaf0';c.fillRect(0,0,W,H);
+ c.strokeStyle='#e7dcc4';c.lineWidth=2;for(let y=P+120;y<H-70;y+=LH){c.beginPath();c.moveTo(40,y+14);c.lineTo(W-40,y+14);c.stroke()}
+ // марка
+ const sx=W-210,sy=50,sw=140,sh=170;c.save();c.translate(sx+sw/2,sy+sh/2);c.rotate(.07);c.translate(-sw/2,-sh/2);
+ c.fillStyle='#fff';c.fillRect(0,0,sw,sh);c.fillStyle='#fffaf0';for(let x=0;x<=sw;x+=14){[0,sh].forEach(y=>{c.beginPath();c.arc(x,y,6,0,7);c.fill()})}for(let y=0;y<=sh;y+=14){[0,sw].forEach(x=>{c.beginPath();c.arc(x,y,6,0,7);c.fill()})}
+ c.fillStyle='#f6c94a';c.fillRect(12,12,sw-24,(sh-24)*.55);c.fillStyle='#2f8f5a';c.fillRect(12,12+(sh-24)*.55,sw-24,(sh-24)*.45);
+ c.fillStyle='#fff6d5';c.beginPath();c.arc(sw/2,62,24,0,7);c.fill();
+ c.fillStyle='#7a4a00';c.font='800 13px "Fira Sans",Arial';c.textAlign='center';c.fillText('ПОЧТА БУДУЩЕГО',sw/2,32);
+ c.fillStyle='#fff';c.font='800 34px "Fira Sans",Arial';c.fillText('2036',sw/2,sh-24);c.restore();
+ // штемпель
+ if(L.sent){c.save();c.translate(W-200,250);c.rotate(-.25);c.strokeStyle='rgba(36,75,200,.6)';c.lineWidth=4;c.beginPath();c.arc(0,0,80,0,7);c.stroke();
+  c.fillStyle='rgba(36,75,200,.75)';c.textAlign='center';c.font='800 18px "Fira Sans",Arial';c.fillText('ДЕКОДЕР',0,-14);c.fillText('БУДУЩЕГО',0,8);c.font='600 15px "Fira Sans",Arial';c.fillText(L.sent.d,0,34);c.restore()}
+ c.textAlign='left';let y=P+120;
+ for(const [t,f,col] of rows){if(t){c.font=f;c.fillStyle=col;c.fillText(t,P,y)}y+=LH}
+ c.font='700 50px Caveat';c.fillStyle='#1d3a8a';c.textAlign='right';c.fillText('Обнимаю. Я из 2036',W-P,y+10);
+ c.textAlign='left';c.font='500 26px "Fira Sans",Arial';c.fillStyle='#8a7a5a';c.fillText('lab.futuredecoder.org/pismo',P,H-40);
+ showImg(cv,'pismo-iz-2036.png','Письмо себе из 2036. Напиши своё: https://lab.futuredecoder.org/pismo/');
+ ev('img');
+}
+function showImg(cv,name,text){
+ const url=cv.toDataURL('image/png'),o=document.createElement('div');
+ o.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(20,20,20,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px';
+ o.innerHTML=`<img src="${url}" alt="Письмо из 2036" style="max-height:68vh;max-width:100%;border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,.4)">
+ <p style="color:#fff;margin:0;font-size:15px;text-align:center">Нажми на картинку и удерживай, чтобы сохранить</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a href="${url}" download="${name}" style="background:#fff;color:#161819;border-radius:12px;padding:10px 16px;font-weight:700;text-decoration:none">Скачать</a>
+ <button data-sh style="background:#f2b81c;color:#161819;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700">Поделиться</button>
+ <button data-x style="background:none;color:#fff;border:2px solid #fff;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700">Закрыть</button></div>`;
+ document.body.appendChild(o);
+ o.querySelector('[data-x]').onclick=()=>o.remove();
+ const sh=o.querySelector('[data-sh]');
+ cv.toBlob(bl=>{const f=new File([bl],name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))sh.onclick=()=>navigator.share({files:[f],text}).catch(()=>{});
+  else sh.remove()},'image/png');
+}
 ev('open');render();
 </script>
 </body>
