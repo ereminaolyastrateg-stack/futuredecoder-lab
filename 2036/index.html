@@ -179,7 +179,7 @@ const SPID={eda:'Еда и быт',rab:'Работа',fin:'Деньги',dom:'Д
 (function(){const tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.initData){try{tg.ready();tg.expand()}catch(e){}}
  let q=new URLSearchParams(location.search).get('sp');if(!q&&tg&&tg.initDataUnsafe)q=(tg.initDataUnsafe.start_param||'').replace(/^sp_/,'');
  if(q&&SPID[q]&&!ST.friend){ST.sp=SPID[q];ST.st=q==='jok'?'jwarn':'dreams'}
- const uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id;
+ const uid=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)||(new URLSearchParams(location.search).get('u')||'').replace(/\D/g,'');
  if(uid){ST.day=0;fetch(BOTAPI+'?id='+uid).then(r=>r.json()).then(j=>{ST.day=typeof j.d==='number'?j.d:0;ST.plan=j.plan||null;if(ST.st==='spheres')render()}).catch(()=>{ST.day=null;if(ST.st==='spheres')render()})}})();
 ev('open');if(ST.friend)ev('friend',ST.friend.d);
 const app=document.getElementById('app');
