@@ -121,6 +121,13 @@ textarea,input[type=text]{font:inherit;width:100%;border:2px solid var(--line);b
 .score{display:flex;align-items:center;gap:14px}.score .n{min-width:110px}
 .mvbtn{font:inherit;font-size:13.5px;color:var(--blue);background:none;border:0;padding:6px 0 0;cursor:pointer;text-decoration:underline}
 .rv.share{border:3px solid var(--DZ);background:#f1faf4}.rv.share h3{margin:4px 0 6px;font-size:21px}.btn.big{font-size:18px;padding:16px}
+.btn.mode{text-align:left;padding:16px 18px}.btn.mode b{display:block;font-size:20px;margin-bottom:4px}.btn.mode span{display:block;font-weight:400;font-size:15px;line-height:1.4;opacity:.92}
+.btn:disabled{opacity:.45;cursor:default}
+.otext{width:100%;font:inherit;font-size:18px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;resize:vertical;background:#fff;color:inherit}.otext:focus{outline:none;border-color:var(--ink)}
+.oex{display:grid;gap:8px;margin:8px 0}.ochip{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:10px 12px;cursor:pointer;color:inherit}.ochip b{display:block;margin:4px 0 2px;font-size:16px;line-height:1.3}.ochip span{font-size:14px;color:var(--muted)}
+.peek{font:inherit;font-size:15px;font-weight:600;background:none;border:0;color:var(--blue);padding:6px 0;cursor:pointer}
+.otl{border-left:4px solid var(--line);margin:12px 0 16px 10px;padding-left:16px}.oy{position:relative;margin:0 0 14px}.oy::before{content:'';position:absolute;left:-26px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--blue)}.oy b{font-size:20px}.oy p{margin:2px 0 0}.oy.now::before{background:var(--sun,#f2b81c)}
+.oanc{background:#244bc8;color:#fff;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.18);margin-top:8px}.oy1{padding:14px 16px;font-size:17px;line-height:1.35}.oy1 b{display:block;font-size:24px;margin-bottom:4px}.oq{background:rgba(0,0,0,.22);padding:12px 16px;font-size:16px;line-height:1.3;font-weight:600}
 </style>
 </head>
 <body>
@@ -160,11 +167,14 @@ const S0=()=>({st:'intro',sp:null,d:null,i:0,pick:{},shown:false,ord:[0,1,2],my:
 const LT=['Кто это сделал','Как поделили','А если кто-то жадничает или едет на халяву','Чтобы не было скучно','Сколько достаточно','Что осталось от старого'];
 const myL=i=>ST.my[i]!==undefined&&ST.my[i].trim()?ST.my[i]:Dr().L[i];
 const ST=Object.assign(S0(),{friend:readFriend()});
+ST.own={sp:'',dream:'',steps:{},i:0,seed:[0,0,0]};try{const o=JSON.parse(localStorage.getItem('fd-own2036')||'null');if(o&&o.sp)ST.own=Object.assign(ST.own,o)}catch(e){}
+function ownSave(){try{localStorage.setItem('fd-own2036',JSON.stringify(ST.own))}catch(e){}}
+function ownSet(k,v){if(k==='dream')ST.own.dream=v;else ST.own.steps[k.slice(1)]=v;ownSave()}
 const DRIP=['Еда и быт','Дом и место жизни','Работа','Деньги','Учёба и развитие','Здоровье','Семья и близкие','Смысл и вклад','Джокеры'];
 const BOTAPI='https://futuredecoder-bot.futuredecoder.workers.dev/open';
 function evUid(){const t=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;if(t)return 'tg'+t.id;try{let u=localStorage.getItem('fd-uid');if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('fd-uid',u)}return u}catch(e){return 'anon'}}
 function ev(e,s){try{fetch(BOTAPI.replace('/open','/ev'),{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({g:'p2036',e,s:s||'',u:evUid()})})}catch(x){}}
-function wait(s){if(ST.day==null)return '';const id=Object.keys(SPID).find(k=>SPID[k]===s);const p=ST.plan&&ST.plan.find(x=>x.id===id);const i=DRIP.indexOf(s);if(i<0)return '';const n=(p?p.day:i*3)-ST.day;if(n<=0)return '';return n===1?'откроется завтра':'откроется через '+n+' '+(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'дня':'дней')}
+function wait(s){if(ST.day==null||s===DRIP[0])return '';const id=Object.keys(SPID).find(k=>SPID[k]===s);const p=ST.plan&&ST.plan.find(x=>x.id===id);const i=DRIP.indexOf(s);if(i<0)return '';const n=(p?p.day:i*3)-ST.day;if(n<=0)return '';return n===1?'откроется завтра':'откроется через '+n+' '+(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'дня':'дней')}
 const SPID={eda:'Еда и быт',rab:'Работа',fin:'Деньги',dom:'Дом и место жизни',obr:'Учёба и развитие',zdr:'Здоровье',sem:'Семья и близкие',sml:'Смысл и вклад',jok:'Джокеры'};
 (function(){const tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.initData){try{tg.ready();tg.expand()}catch(e){}}
  let q=new URLSearchParams(location.search).get('sp');if(!q&&tg&&tg.initDataUnsafe)q=(tg.initDataUnsafe.start_param||'').replace(/^sp_/,'');
@@ -175,16 +185,27 @@ ev('open');if(ST.friend)ev('friend',ST.friend.d);
 const app=document.getElementById('app');
 const go=st=>{ST.st=st;render();window.scrollTo(0,0)};
 const Dr=()=>dById[ST.d];
-const BACK={logics:()=>ACT.lback(),spheres:()=>go('intro'),jwarn:()=>go('spheres'),dreams:()=>go('spheres'),dream:()=>go('dreams'),
+const BACK={own_sp:()=>go('intro'),own_d:()=>go('own_sp'),own_s:()=>{if(ST.own.i>0){ST.own.i--;go('own_s')}else go('own_d')},own_fin:()=>{ST.own.i=2;go('own_s')},logics:()=>ACT.lback(),spheres:()=>go('intro'),jwarn:()=>go('spheres'),dreams:()=>go('spheres'),dream:()=>go('dreams'),
  step:()=>{ST.shown=false;if(ST.i>0){ST.i--;ST.shown=!!ST.pick[YEARS[ST.i]];go('step')}else go('dream')},
  tl:()=>{ST.i=2;ST.shown=true;go('step')},cmp:()=>go('tl')};
 const TGW=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
 if(TGW&&TGW.BackButton)TGW.BackButton.onClick(()=>{const f=BACK[ST.st];if(f)f()});
 function render(){const bk=BACK[ST.st];app.innerHTML=(bk&&!TGW?'<button class="topback" data-act="nav">← Назад</button>':'')+V[ST.st]();
  if(TGW&&TGW.BackButton){bk?TGW.BackButton.show():TGW.BackButton.hide()}app.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>ACT[b.dataset.act](b.dataset.v)));
- app.querySelectorAll('[data-in]').forEach(el=>el.addEventListener('input',()=>{ST[el.dataset.in]=el.value}))}
+ app.querySelectorAll('[data-in]').forEach(el=>el.addEventListener('input',()=>{ST[el.dataset.in]=el.value}));app.querySelectorAll('[data-oin]').forEach(el=>el.addEventListener('input',()=>{ownSet(el.dataset.oin,el.value);const b=app.querySelector('[data-act=onext]');if(b)b.disabled=!el.value.trim()}))}
 
 const HEXC={'ЦС':'#244bc8','ЦЗ':'#c46a10','ДС':'#7a4fd8','ДЗ':'#2f8f5a','любой':'#a87a00'};
+function ownStory(){const o=ST.own,W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const wrap=(t,mw)=>{const ws=String(t).split(/\s+/),out=[];let cur='';for(const x of ws){const s=cur?cur+' '+x:x;if(c.measureText(s).width>mw&&cur){out.push(cur);cur=x}else cur=s}if(cur)out.push(cur);return out};
+ c.fillStyle='#fdfefc';c.fillRect(0,0,W,H);c.fillStyle='#244bc8';c.font='800 34px "Fira Sans",Arial,sans-serif';c.fillText('МОЙ ПРОЕКТ 2036',70,120);
+ c.fillStyle='#4f5a63';c.font='500 34px "Fira Sans",Arial,sans-serif';c.fillText(o.sp,70,170);
+ const rows=[[2036,o.dream,'#244bc8'],...OY.map((y,i)=>[y,o.steps[y]||'',['#7a4fd8','#2f8f5a','#c46a10'][i]])];let y=260;
+ c.strokeStyle='#dde3e5';c.lineWidth=6;c.beginPath();c.moveTo(110,y+20);c.lineTo(110,H-330);c.stroke();
+ for(const [yr,t,col] of rows){c.fillStyle=col;c.beginPath();c.arc(110,y+20,22,0,7);c.fill();c.font='800 44px "Fira Sans",Arial,sans-serif';c.fillText(String(yr),160,y+36);
+  c.fillStyle='#161819';c.font=(yr===2036?'700 46px':'400 38px')+' "Fira Sans",Arial,sans-serif';const ls=wrap(t,W-230).slice(0,6);ls.forEach((l,i)=>c.fillText(l,160,y+100+i*(yr===2036?58:50)));y+=140+ls.length*(yr===2036?58:50)}
+ c.fillStyle='#161819';c.font='800 52px "Fira Sans",Arial,sans-serif';c.fillText('А какой путь у тебя?',70,H-170);
+ c.fillStyle='#6b665c';c.font='500 38px "Fira Sans",Arial,sans-serif';c.fillText('lab.futuredecoder.org/2036',70,H-100);
+ showImg(cv,'moy-proekt-2036.png','Мой проект 2036. А какой путь у тебя? https://lab.futuredecoder.org/2036/');ev('share','story')}
 function storyImg(){const d=Dr(),PT=path(myIds(),ST.ord),W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
  const wrap=(t,mw)=>{const ws=String(t).split(/\s+/),out=[];let cur='';for(const x of ws){const s=cur?cur+' '+x:x;if(c.measureText(s).width>mw&&cur){out.push(cur);cur=x}else cur=s}if(cur)out.push(cur);return out};
  const img=new Image();img.onload=draw;img.onerror=draw;img.src=d.img;
@@ -218,6 +239,17 @@ function showImg(cv,name,text){
 const path=(ids,ord=[0,1,2])=>ord.map((i,slot)=>[YEARS[slot],sById[ids[i]]]);
 const myIds=()=>YEARS.map(y=>ST.pick[y]);
 const ACT={
+ own:()=>{ev('own');go(ST.own.sp?'own_d':'own_sp')},
+ osp:v=>{if(ST.own.sp!==v)ST.own={sp:v,dream:'',steps:{},i:0,seed:[0,0,0]};ownSave();go('own_d')},
+ oput:v=>{const i=v.indexOf('|'),k=v.slice(0,i),x=v.slice(i+1);ownSet(k,x);render()},
+ omore:()=>{ST.own.seed[ST.own.i]=(ST.own.seed[ST.own.i]||0)+1;render()},
+ onext:()=>{if(ST.st==='own_d'){ST.own.i=0;go('own_s')}else if(ST.own.i<2){ST.own.i++;go('own_s')}else{ev('ownfin',ST.own.sp);go('own_fin')}},
+ oedit:()=>go('own_d'),
+ ostory:()=>ownStory(),
+ oshare:()=>{const url='https://lab.futuredecoder.org/2036/',text='Собираю свой проект 2036: от мечты назад, год за годом, до шага на этой неделе. Собери свой — потом сравним.';ev('share','own');
+  if(TGW){TGW.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text));return}
+  if(navigator.share){navigator.share({text,url}).catch(()=>{});return}
+  navigator.clipboard&&navigator.clipboard.writeText(text+' '+url)},
  start:()=>go('spheres'),
  nav:()=>{const f=BACK[ST.st];if(f)f()},
  same:()=>{ST.d=ST.friend.d;ST.sp=dById[ST.d].sp;go('dream')},
@@ -247,7 +279,37 @@ const ACT={
  logics:()=>{ST.from=ST.st;go('logics')},
  lback:()=>go(ST.from||'intro')
 };
+const OWN_SPH=SPH.filter(([s])=>s!=='Джокеры');
+function ownEx(y,seed){ // по примеру на каждую логику: шаги из этой сферы на этот год
+ const ids=D.filter(d=>d.sp===ST.own.sp).map(d=>d.id),pool=S.filter(s=>s.y===y&&s.for.some(f=>ids.includes(f)));
+ return ORDER.map((k,i)=>{const c=pool.filter(s=>s.w===k);return c.length?c[(seed+i)%c.length]:null}).filter(Boolean)}
+const OY=[...YEARS];
 const V={
+own_sp:()=>`<div class="hud"><span>Свой проект</span><span>тема</span></div>
+<h2>Про что твой проект?</h2><p>Выбери тему — подсказки дальше будут про неё.</p>
+<div class="spheres">${OWN_SPH.map(([s,d])=>{const im=D.find(x=>x.sp===s).img;return `<button class="sp" data-act="osp" data-v="${s}"><img src="${im}" alt=""><b>${s}</b><span>${d}</span></button>`}).join('')}</div>`,
+own_d:()=>`<div class="hud"><span>Свой проект · <b>${esc(ST.own.sp)}</b></span><span>2036</span></div>
+<h2>Какой ты видишь свою жизнь в 2036 году?</h2><p>Одной-двумя фразами: что ты там делаешь, с кем, где. Можно начать с примера и поправить под себя.</p>
+<textarea class="otext" data-oin="dream" rows="3" placeholder="В 2036 году я…">${esc(ST.own.dream||'')}</textarea>
+<div class="lbl" style="margin-top:12px">Мечты, которые собирали на играх</div>
+<div class="oex">${D.filter(d=>d.sp===ST.own.sp).map(d=>`<button class="ochip" style="--c:${WORLD[d.w][1]}" data-act="oput" data-v="dream|${esc(d.t+'. '+d.d)}">${w(d.w)}<b>${esc(d.t)}</b><span>${esc(d.d)}</span></button>`).join('')}</div>
+<button class="btn" data-act="onext" ${(ST.own.dream||'').trim()?'':'disabled'}>Дальше: шаг назад</button>`,
+own_s:()=>{const k=ST.own.i,y=OY[k],prev=k===0?{y:2036,t:ST.own.dream}:{y:OY[k-1],t:ST.own.steps[OY[k-1]]},ex=ownEx(y,ST.own.seed[k]||0);
+ return `<div class="hud"><span>Свой проект · <b>${esc(ST.own.sp)}</b></span><span>шаг ${k+1} из 3</span></div>
+<div class="oanc"><div class="oy1"><b>${prev.y}</b>${esc(prev.t||'')}</div><div class="oq">↓ Что должно произойти раньше, в ${y} году, чтобы это случилось?</div></div>
+<textarea class="otext" data-oin="s${y}" rows="3" placeholder="В ${y} году…">${esc(ST.own.steps[y]||'')}</textarea>
+<div class="lbl" style="margin-top:12px">Так это делают люди уже сейчас — в четырёх логиках</div>
+<div class="oex">${ex.map(s=>`<button class="ochip" style="--c:${WORLD[s.w][1]}" data-act="oput" data-v="s${y}|${esc(s.t)}">${w(s.w)}<b>${esc(s.t)}</b>${G[s.s]?`<span>Уже есть в мире: ${esc(G[s.s].n)}</span>`:''}</button>`).join('')}</div>
+<button class="peek" data-act="omore">Ещё примеры</button>
+<button class="btn" data-act="onext" ${(ST.own.steps[y]||'').trim()?'':'disabled'}>${k<2?'Дальше: ещё шаг назад':'Собрать проект'}</button>`},
+own_fin:()=>{const o=ST.own;return `<div class="hud"><span>Свой проект</span><span>${esc(o.sp)}</span></div>
+<h2>Мой проект 2036</h2>
+<div class="otl"><div class="oy"><b>2036</b><p>${esc(o.dream)}</p></div>${OY.map(y=>`<div class="oy"><b>${y}</b><p>${esc(o.steps[y]||'')}</p></div>`).join('')}<div class="oy now"><b>Сейчас</b><p>Первый шаг — тот, что на ${OY[2]} год. Начни с его маленькой версии уже на этой неделе.</p></div></div>
+<button class="btn" data-act="ostory">Картинка для сторис</button>
+<button class="btn alt" data-act="oshare">Позвать близкого собрать свой</button>
+<button class="btn alt" data-act="oedit">Поправить</button>
+<button class="btn alt" data-act="start">Потренироваться на готовых мечтах</button>
+<p class="note">Собрать проект по всем сферам жизни, с людьми и сигналами, можно в <a href="https://lab.futuredecoder.org/" target="_blank">лаборатории «Архитектура человека»</a>.</p>`},
 logics:()=>`<div class="hud"><span>Четыре логики</span></div>
 <h2>Четыре логики, по которым можно устроить жизнь</h2>
 <p>Любую сферу жизни — еду, работу, деньги, дом — можно устроить по-разному. Логику определяют два базовых вопроса:</p>
@@ -269,12 +331,14 @@ intro:()=>`<div class="hud"><span>Машина времени · <b>задний
 ${ST.friend?`<div class="anchor"><div class="k">Тебя позвали сравнить</div>${ST.friend.n?esc(ST.friend.n)+' собирает':'Твой близкий человек собирает'} проект «${dById[ST.friend.d].t}» в 2036 году. Пройди его по-своему, а потом посмотрите, где ваши картинки совпадают, а где нет.</div>
 <button class="btn" data-act="same">Пройти тот же проект</button><button class="btn alt" data-act="start">Выбрать свой</button>`:`
 <h1>Загляни в 2036 год. Что ты там строишь?</h1>
-<p>Выбери сферу жизни и мечту в одной из четырёх логик. Потом пройдём к ней назад, год за годом, до шага, который можно сделать уже сейчас. Каждый шаг где-то в мире уже делают.</p>
-<button class="btn" data-act="start">Заглянуть</button><button class="btn alt" data-act="logics">Четыре логики и манифест</button>`}
+<p>Идём от мечты назад, год за годом, до шага, который можно сделать уже сейчас. Подсказки — из игр «Декодера будущего» и сигналов: каждый шаг где-то в мире уже делают.</p>
+<button class="btn mode" data-act="start"><b>Тренажёр</b><span>Готовые мечты в четырёх логиках. Потренируйся видеть, что к любой мечте ведут разные пути, — и отправь близкому: он выберет свой, потом сравните.</span></button>
+<button class="btn mode alt" data-act="own"><b>Свой проект</b><span>Твоя мечта своими словами. На каждом шаге — примеры по твоей теме, бери похожее и правь под себя.</span></button>
+<button class="btn alt" data-act="logics">Четыре логики и манифест</button>`}
 <p class="note">Игра, а не научный тест. Сигналы — настоящие, с источниками.</p>`,
 spheres:()=>`<div class="hud"><span>2036</span><span>выбери сферу</span></div>
 <h2>Про что твой проект?</h2>
-${ST.day!=null?`<p>Новая сфера открывается раз в три дня. Бот напомнит.</p>`:''}
+${ST.day!=null?`<p>Новые сферы открываются по очереди — бот напомнит.</p>`:''}
 <div class="spheres">${(ST.day!=null?[...SPH].sort((a,b)=>DRIP.indexOf(a[0])-DRIP.indexOf(b[0])):SPH).map(([s,d])=>{const im=D.find(x=>x.sp===s).img,w=wait(s);return w?`<div class="sp lock"><img src="${im}" alt=""><b>${s}</b><span class="soon">Скоро · ${w}</span></div>`:`<button class="sp" data-act="sp" data-v="${s}"><img src="${im}" alt=""><b>${s}</b><span>${d}</span></button>`}).join('')}
 ${wait('Джокеры')?`<div class="sp jk lock"><b>Трудные сценарии</b><span class="soon">Скоро · ${wait('Джокеры')}</span></div>`:`<button class="sp jk" data-act="sp" data-v="Джокеры"><b>Трудные сценарии</b><span>Война рядом, обвал денег, ИИ забрал профессию, болезнь. Как пройти через беду и выйти с опорой.</span></button>`}</div>`,
 jwarn:()=>`<div class="hud"><span>Трудные сценарии</span></div>
