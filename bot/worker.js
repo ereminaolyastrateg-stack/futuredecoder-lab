@@ -66,6 +66,17 @@ const WELCOME = 'Привет! Это Оля Ерёмина. Этот бот —
   'Будущее — наша общая ответственность, и начинается оно с картинок, которые мы держим в голове. Поэтому здесь всё можно отправить близкому: сначала ответь, потом он ответит, не видя твоих ответов, — и вы сравните.\n\n' +
   'Каждый день открываем что-то одно новое, а открытое обновляется после новых игр.';
 
+// Подход «Декодера будущего»: четыре логики и манифест — человек знакомится с ними на старте
+const PHOTO = 'https://lab.futuredecoder.org/img/olya.jpg';
+const APPROACH = '<b>На чём строится «Декодер будущего»</b>\n\n' +
+  'Любую часть жизни — еду, работу, деньги, дом — можно устроить по-разному. Мы видим четыре логики:\n\n' +
+  '• <b>Автоматизация</b> — из цепочки исчезает ещё один посредник: процесс делает система, время остаётся тебе.\n' +
+  '• <b>Автономия</b> — результат получаешь своими силами, тем, чем распоряжаешься ты.\n' +
+  '• <b>Принадлежность</b> — появляется новая общая норма: опираешься на то, что стало обычным для людей вокруг.\n' +
+  '• <b>Соучастие</b> — возникает новый совместный процесс: ты и другой — сосед, мастер или ИИ — вносите каждый своё.\n\n' +
+  'Ни одна не правильная: каждая что-то даёт и за что-то берёт плату. Будущее не приходит само — его смешивают. От тебя зависит, в каких пропорциях.\n\n' +
+  '<i>Я не угадываю будущее. Я его проектирую: сначала образ, от которого тепло, потом путь назад — к шагу, который можно сделать сегодня.</i>';
+
 const KEYBOARD = { keyboard: [
   [{ text: 'Будущее в мелочах', web_app: { url: MELOCHI } }, { text: 'Вопрос другу', web_app: { url: VOPROS } }],
   [{ text: 'Новость из будущего', web_app: { url: SIGNAL_PAGE } }, { text: 'Письмо себе', web_app: { url: PISMO } }],
@@ -186,7 +197,9 @@ async function onMessage(env, m) {
     const u = await getUser(env, chat);
     const t = u && !u.off ? u.t : Date.now();
     await putUser(env, chat, { t, off: false }, { name: m.from.first_name || '', src: text.split(' ')[1] || '' });
-    await tg(env, 'sendMessage', { chat_id: chat, text: WELCOME, parse_mode: 'HTML', reply_markup: KEYBOARD });
+    const ph = await tg(env, 'sendPhoto', { chat_id: chat, photo: PHOTO, caption: WELCOME, parse_mode: 'HTML', reply_markup: KEYBOARD });
+    if (!ph.ok) await tg(env, 'sendMessage', { chat_id: chat, text: WELCOME, parse_mode: 'HTML', reply_markup: KEYBOARD });
+    await tg(env, 'sendMessage', { chat_id: chat, text: APPROACH, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Четыре логики и манифест подробно', web_app: { url: GAME + '?v=logics' } }]]) });
     await tg(env, 'sendMessage', { chat_id: chat, ...(await startMsg()) });
     const pl = text.split(' ')[1] || '';
     if (pl.startsWith('L_')) {
