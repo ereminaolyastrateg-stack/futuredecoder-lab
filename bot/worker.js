@@ -72,6 +72,9 @@ const KEYBOARD = { keyboard: [
   [{ text: 'Мой проект 2036', web_app: { url: GAME } }, { text: 'Лаборатория' }],
 ], resize_keyboard: true, is_persistent: true };
 
+// Разовое сообщение «что нового» — заодно меняет всем нижнюю клавиатуру на новую
+const NEWS_TEXT = 'Мы обновили бота. Теперь каждый день открывается что-то одно новое, а внизу появилась кнопка «Новость из будущего»: что уже происходит в мире и как бы мы так жили. Попробуй — пять минут.';
+
 const HELP = '<b>Что здесь есть</b>\n' +
   '• Будущее в мелочах — сценка из обычной жизни: как это будет устроено через десять лет\n' +
   '• Вопрос другу — один вопрос о будущем, четыре ответа, сравни с близким\n' +
@@ -299,7 +302,9 @@ async function runJobs(env) {
       if (meta.off) continue;
       const id = k.name.slice(2);
       let res = null;
-      if (job.kind === 'copy') {
+      if (job.kind === 'news') {
+        res = await tg(env, 'sendMessage', { chat_id: id, text: NEWS_TEXT, reply_markup: KEYBOARD });
+      } else if (job.kind === 'copy') {
         res = await tg(env, 'copyMessage', { chat_id: id, from_chat_id: job.from, message_id: job.mid });
       } else if (['question', 'signal', 'scene'].includes(job.kind)) {
         // недельный ритм — только тем, у кого уже всё открыто (остальным и так каждый день новое)
@@ -473,6 +478,14 @@ async function setup(env, origin) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (req.method === 'GET' && url.pathname === '/announce') {
+      // разослать всем «что нового» с новой клавиатурой (один раз; повторный вызов не ставит вторую рассылку)
+      if (url.searchParams.get('key') !== env.WEBHOOK_SECRET) return new Response('no', { status: 403 });
+      if (await env.BOT.get('news:1')) return new Response('уже разослано');
+      await env.BOT.put('news:1', String(Date.now()));
+      await addJob(env, { kind: 'news', admin: env.ADMIN_ID ? String(env.ADMIN_ID).split(',')[0].trim() : null });
+      return new Response('рассылка поставлена в очередь');
+    }
     if (req.method === 'GET' && url.pathname === '/setup') {
       if (url.searchParams.get('key') !== env.WEBHOOK_SECRET) return new Response('no', { status: 403 });
       return new Response(JSON.stringify(await setup(env, url.origin), null, 2), { headers: { 'content-type': 'application/json; charset=utf-8' } });
