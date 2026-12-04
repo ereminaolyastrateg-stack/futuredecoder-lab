@@ -72,7 +72,7 @@ function render(){
  if(TG&&TG.BackButton){view==='form'?TG.BackButton.hide():TG.BackButton.show()}
  if(view==='form'){app.innerHTML=`<div class="top">Лаборатория «Архитектура человека»</div><h1>Письмо себе из 2036</h1>
   <p>Заполни шаблон — своими словами или нажми на пример. Все примеры — то, что ещё не норма, но уже появляется в мире.</p>
-  <p class="muted">Бот пришлёт тебе это письмо через полгода — и будет видно, что из него уже сбылось.</p>
+  <p class="muted">Бот пришлёт тебе это письмо через полгода или год — и будет видно, что из него уже сбылось. Письмо видишь только ты.</p>
   ${BL.map(b=>`<div class="blank"><label for="f-${b.id}">${esc(b.q)}</label><textarea id="f-${b.id}" data-id="${b.id}" maxlength="200" rows="2">${esc(A[b.id]||'')}</textarea>
    <div class="chips">${b.ex.map(x=>`<button class="chip" data-for="${b.id}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`).join('')}
   <button class="btn" data-a="done">Собрать письмо</button>

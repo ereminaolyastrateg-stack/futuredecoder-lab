@@ -26,6 +26,7 @@ p{margin:0 0 10px}
 .qcard,.ans{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;cursor:pointer}
 .qcard b{display:block;font-size:19px;line-height:1.25}
 .qcard span{font-size:14px;color:var(--muted)}
+.qcard.lock{opacity:.5;cursor:default}
 .ans{font-size:17px;line-height:1.35}
 .ans:hover,.qcard:hover{border-color:var(--ink)}
 .ask{background:var(--sun);border-radius:18px;padding:16px;margin:8px 0 6px}
@@ -107,7 +108,7 @@ function render(){
  if(S.v==='home'){app.innerHTML=`<div class="top">Лаборатория «Архитектура человека»</div><h1>Вопрос из будущего</h1>
   <p>Один вопрос о жизни через десять лет и четыре ответа. Каждый ответ — то, что ещё не стало нормой, но уже появляется в мире.</p>
   <p class="muted">Выбери свой ответ и спроси друга: совпадёт ли ваше будущее?</p>
-  ${Q.map(q=>`<button class="qcard" data-q="${q.id}"><b>${esc(q.ask)}</b><span>4 ответа · спросить друга</span></button>`).join('')}
+  ${Q.map(q=>{const w=waitQ(q.id);return w?`<div class="qcard lock"><b>${esc(q.ask)}</b><span>Скоро · ${w}</span></div>`:`<button class="qcard" data-q="${q.id}"><b>${esc(q.ask)}</b><span>4 ответа · спросить друга</span></button>`}).join('')}
   <p class="note">Сигналы — из сада Декодера будущего. Авторская методология Ольги Ерёминой. <a href="/">Лаборатория «Архитектура человека»</a></p>`;}
  else if(S.v==='ask'){const q=S.q;app.innerHTML=bk+(S.friend!=null?`<div class="tag">${S.name?esc(S.name)+' ждёт':'Тебя ждут'} — друг уже ответил</div>`:'')+`<div class="ask"><h1>${esc(q.ask)}</h1></div>
   <p class="muted">Всё это ещё не норма, но уже появляется. Что из этого будет про тебя?</p>
@@ -148,7 +149,11 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  else if(b.dataset.a==='share')share(S.q.id,S.mine);
  else if(b.dataset.a==='shareback'){S.name='';share(S.q.id,S.mine)}
 });
+// в Telegram вопросы открываются по одному в день — по расписанию бота (первый открыт сразу)
+let PLANQ=null,DAY=null;
+function waitQ(id){if(!PLANQ||DAY==null||id===Q[0].id)return '';const p=PLANQ.find(x=>x.id===id);if(!p)return '';const n=p.day-DAY;if(n<=0)return '';return n===1?'откроется завтра':'откроется через '+n+' '+(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дня':'дней'))}
 ev('open');if(fp)ev('friend',S.q&&S.q.id);render();
+if(TG&&TG.initDataUnsafe.user){fetch(API+'/open?id='+TG.initDataUnsafe.user.id).then(r=>r.json()).then(j=>{DAY=j.d;PLANQ=(j.plan||[]).filter(p=>p.t==='v');if(S.v==='home')render()}).catch(()=>{})}
 </script>
 </body>
 </html>
