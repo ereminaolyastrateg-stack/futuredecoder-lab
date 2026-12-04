@@ -77,11 +77,13 @@ const APPROACH = '<b>На чём строится «Декодер будуще�
   'Ни одна не правильная: каждая что-то даёт и за что-то берёт плату. Будущее не приходит само — его смешивают. От тебя зависит, в каких пропорциях.\n\n' +
   '<i>Я не угадываю будущее. Я его проектирую: сначала образ, от которого тепло, потом путь назад — к шагу, который можно сделать сегодня.</i>';
 
-const KEYBOARD = { keyboard: [
-  [{ text: 'Будущее в мелочах', web_app: { url: MELOCHI } }, { text: 'Вопрос другу', web_app: { url: VOPROS } }],
-  [{ text: 'Новость из будущего', web_app: { url: SIGNAL_PAGE } }, { text: 'Письмо себе', web_app: { url: PISMO } }],
-  [{ text: 'Мой проект 2036', web_app: { url: GAME } }, { text: 'Лаборатория' }],
-], resize_keyboard: true, is_persistent: true };
+// Нижняя клавиатура. Кнопки клавиатуры не всегда передают странице, кто её открыл, поэтому id чата идёт в ссылке (?u=) —
+// по нему игры узнают день от /start и показывают «Скоро · откроется через N дней».
+const KEYBOARD = chat => { const u = url => url + '?u=' + chat; return { keyboard: [
+  [{ text: 'Будущее в мелочах', web_app: { url: u(MELOCHI) } }, { text: 'Вопрос другу', web_app: { url: u(VOPROS) } }],
+  [{ text: 'Новость из будущего', web_app: { url: u(SIGNAL_PAGE) } }, { text: 'Письмо себе', web_app: { url: u(PISMO) } }],
+  [{ text: 'Мой проект 2036', web_app: { url: u(GAME) } }, { text: 'Лаборатория' }],
+], resize_keyboard: true, is_persistent: true }; };
 
 const HELP = '<b>Что здесь есть</b>\n' +
   '• Будущее в мелочах — сценка из обычной жизни: как это будет устроено через десять лет\n' +
@@ -197,8 +199,8 @@ async function onMessage(env, m) {
     const u = await getUser(env, chat);
     const t = u && !u.off ? u.t : Date.now();
     await putUser(env, chat, { t, off: false }, { name: m.from.first_name || '', src: text.split(' ')[1] || '' });
-    const ph = await tg(env, 'sendPhoto', { chat_id: chat, photo: PHOTO, caption: WELCOME, parse_mode: 'HTML', reply_markup: KEYBOARD });
-    if (!ph.ok) await tg(env, 'sendMessage', { chat_id: chat, text: WELCOME, parse_mode: 'HTML', reply_markup: KEYBOARD });
+    const ph = await tg(env, 'sendPhoto', { chat_id: chat, photo: PHOTO, caption: WELCOME, parse_mode: 'HTML', reply_markup: KEYBOARD(chat) });
+    if (!ph.ok) await tg(env, 'sendMessage', { chat_id: chat, text: WELCOME, parse_mode: 'HTML', reply_markup: KEYBOARD(chat) });
     await tg(env, 'sendMessage', { chat_id: chat, text: APPROACH, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Четыре логики и манифест подробно', web_app: { url: GAME + '?v=logics' } }]]) });
     await tg(env, 'sendMessage', { chat_id: chat, ...(await startMsg()) });
     const pl = text.split(' ')[1] || '';
@@ -218,7 +220,7 @@ async function onMessage(env, m) {
   if (cmd === '/vopros') return tg(env, 'sendMessage', { chat_id: chat, text: 'Вопрос из будущего: один вопрос о жизни через десять лет и четыре ответа, которые уже появляются в мире. Выбери свой и спроси друга.', reply_markup: kb([[{ text: 'Выбрать вопрос', web_app: { url: VOPROS } }]]) });
   if (cmd === '/pismo') return tg(env, 'sendMessage', { chat_id: chat, text: 'Письмо себе из 2036 года. Бот пришлёт его в день, который ты выберешь. Письмо видишь только ты.', reply_markup: kb([[{ text: 'Написать письмо', web_app: { url: PISMO } }]]) });
   if (cmd === '/melochi') return tg(env, 'sendMessage', { chat_id: chat, text: 'Будущее в мелочах: вспомни свой последний выбор, загляни в 2036-й и угадай, что уже было десять лет назад.', reply_markup: kb([[{ text: 'Играть', web_app: { url: MELOCHI } }]]) });
-  if (cmd === '/help' || text === 'Что здесь есть') return tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: KEYBOARD });
+  if (cmd === '/help' || text === 'Что здесь есть') return tg(env, 'sendMessage', { chat_id: chat, text: HELP, parse_mode: 'HTML', reply_markup: KEYBOARD(chat) });
   if (cmd === '/lab' || text === 'Лаборатория') return tg(env, 'sendMessage', { chat_id: chat, text: LAB_TEXT, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Оставить заявку', url: 'https://futuredecoder.ru/lab' }], [{ text: 'Подробнее на сайте', url: LAB }], [{ text: 'Написать Оле Ерёминой', url: 'https://t.me/Olya_v_trende' }]]) });
   if (cmd === '/id') return tg(env, 'sendMessage', { chat_id: chat, text: 'Твой id: ' + chat });
   if (cmd === '/signal') {
@@ -275,7 +277,7 @@ async function onMessage(env, m) {
     }
   }
 
-  return tg(env, 'sendMessage', { chat_id: chat, text: 'Все игры — на кнопках внизу, под полем ввода. Что здесь есть и что приходит — /help.', reply_markup: KEYBOARD });
+  return tg(env, 'sendMessage', { chat_id: chat, text: 'Все игры — на кнопках внизу, под полем ввода. Что здесь есть и что приходит — /help.', reply_markup: KEYBOARD(chat) });
 }
 
 async function onCallback(env, cq) {

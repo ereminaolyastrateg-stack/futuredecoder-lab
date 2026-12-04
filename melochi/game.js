@@ -4,6 +4,8 @@ const chapters = ['Сейчас','2036 · Как будет','2036 · Как х�
 const API = 'https://futuredecoder-bot.futuredecoder.workers.dev';
 const TG = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
 const TGID = TG && TG.initDataUnsafe && TG.initDataUnsafe.user ? TG.initDataUnsafe.user.id : null;
+// id для расписания: из Telegram, а если кнопка его не передала — из ссылки бота (?u=)
+const LOCKID = TGID || (new URLSearchParams(location.search).get('u') || '').replace(/\D/g, '') || null;
 let game = readProgress();
 let active = null;
 let step = 0;
@@ -245,7 +247,7 @@ app.addEventListener('submit', event => {
   const q = new URLSearchParams(location.search).get('s') || (TG && TG.initDataUnsafe && (TG.initDataUnsafe.start_param||'').replace(/^m_/,''));
   ev('open');
   const go = () => { if (q && scenes.some(s => s.id === q)) start(q); else home(); };
-  if (TGID) {
-    fetch(API + '/open?id=' + TGID).then(r => r.json()).then(j => { day = j.d; plan = (j.plan||[]).filter(p => p.t === 'm'); }).catch(() => {}).finally(go);
+  if (LOCKID) {
+    fetch(API + '/open?id=' + LOCKID).then(r => r.json()).then(j => { day = j.d; plan = (j.plan||[]).filter(p => p.t === 'm'); }).catch(() => {}).finally(go);
   } else go();
 })();

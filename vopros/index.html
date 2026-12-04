@@ -153,7 +153,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 let PLANQ=null,DAY=null;
 function waitQ(id){if(!PLANQ||DAY==null||id===Q[0].id)return '';const p=PLANQ.find(x=>x.id===id);if(!p)return '';const n=p.day-DAY;if(n<=0)return '';return n===1?'откроется завтра':'откроется через '+n+' '+(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дня':'дней'))}
 ev('open');if(fp)ev('friend',S.q&&S.q.id);render();
-if(TG&&TG.initDataUnsafe.user){fetch(API+'/open?id='+TG.initDataUnsafe.user.id).then(r=>r.json()).then(j=>{DAY=j.d;PLANQ=(j.plan||[]).filter(p=>p.t==='v');if(S.v==='home')render()}).catch(()=>{})}
+const LOCKID=(TG&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id)||(params.get('u')||'').replace(/\D/g,'');
+if(LOCKID){fetch(API+'/open?id='+LOCKID).then(r=>r.json()).then(j=>{DAY=j.d;PLANQ=(j.plan||[]).filter(p=>p.t==='v');if(S.v==='home')render()}).catch(()=>{})}
 </script>
 </body>
 </html>
