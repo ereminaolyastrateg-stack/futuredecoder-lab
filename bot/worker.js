@@ -9,7 +9,8 @@ const SIGNAL_PAGE = 'https://lab.futuredecoder.org/signal/';
 const MELOCHI = 'https://lab.futuredecoder.org/melochi/';
 const VOPROS = 'https://lab.futuredecoder.org/vopros/';
 const PISMO = 'https://lab.futuredecoder.org/pismo/';
-const VQ = [['learn', 'Чему и как я буду учиться, чтобы не отстать?'], ['kids', 'Как будет учиться мой ребёнок?'], ['work', 'Что будет с моей работой, когда ИИ заберёт часть задач?'], ['ai', 'Как я буду жить рядом с ИИ?'], ['trust', 'Кому я буду доверять, когда всё может сделать ИИ?'], ['value', 'Что будет по-настоящему ценным, когда всё можно сгенерировать?']];
+const ZERKALO = 'https://lab.futuredecoder.org/zerkalo/';
+const VQ = [['learn', 'Чему и как я буду учиться, чтобы не отстать?'], ['kids', 'Как будет учиться мой ребёнок?'], ['work', 'Что будет с моей работой, когда ИИ заберёт часть задач?'], ['ai', 'Как я буду жить рядом с ИИ?'], ['trust', 'Кому я буду доверять, когда всё может сделать ИИ?'], ['master', 'Кому я поверю, когда выбираю мастера или врача?'], ['value', 'Что будет по-настоящему ценным, когда всё можно сгенерировать?']];
 const PROJECT_DAY = 10;   // «Мой проект 2036» открывается на десятый день
 const PER_RUN = 40;       // сколько сообщений за один запуск (лимит бесплатного Cloudflare — 50 запросов)
 
@@ -82,7 +83,7 @@ const APPROACH = '<b>На чём строится «Декодер будуще�
 const KEYBOARD = chat => { const u = url => url + '?u=' + chat; return { keyboard: [
   [{ text: 'Будущее в мелочах', web_app: { url: u(MELOCHI) } }, { text: 'Вопрос другу', web_app: { url: u(VOPROS) } }],
   [{ text: 'Новость из будущего', web_app: { url: u(SIGNAL_PAGE) } }, { text: 'Письмо себе', web_app: { url: u(PISMO) } }],
-  [{ text: 'Мой проект 2036', web_app: { url: u(GAME) } }],
+  [{ text: 'Мой проект 2036', web_app: { url: u(GAME) } }, { text: 'Зазеркалье', web_app: { url: u(ZERKALO) } }],
   [{ text: 'Про метод' }, { text: 'Лаборатория' }],
 ], resize_keyboard: true, is_persistent: true }; };
 
@@ -91,6 +92,7 @@ const HELP = '<b>Что здесь есть</b>\n' +
   '• Вопрос другу — один вопрос о будущем, четыре ответа, сравни с близким\n' +
   '• Новость из будущего — что уже происходит в мире и как бы мы так жили\n' +
   '• Письмо себе — бот пришлёт его в день, который ты выберешь\n' +
+  '• Зазеркалье — переверни привычную мысль вроде «время — деньги» и сравни с другом\n' +
   '• Мой проект 2036 — тренажёр: путь к мечте назад, год за годом\n\n' +
   '<b>Что приходит</b>\n' +
   '• первые две недели — каждый день что-то одно новое, потом через день\n' +
@@ -229,6 +231,7 @@ async function onMessage(env, m) {
   }
   if (cmd === '/play') return tg(env, 'sendMessage', { chat_id: chat, ...(await startMsg()) });
   if (cmd === '/vopros') return tg(env, 'sendMessage', { chat_id: chat, text: 'Вопрос из будущего: один вопрос о жизни через десять лет и четыре ответа, которые уже появляются в мире. Выбери свой и спроси друга.', reply_markup: kb([[{ text: 'Выбрать вопрос', web_app: { url: VOPROS } }]]) });
+  if (cmd === '/zerkalo') return tg(env, 'sendMessage', { chat_id: chat, text: 'Зазеркалье: тренажёр, где ты переворачиваешь привычные мысли вроде «время — деньги» или «диплом — значит знает». Вспомни, когда это было правдой, переверни и спроси друга.', reply_markup: kb([[{ text: 'Перевернуть мысль', web_app: { url: ZERKALO } }]]) });
   if (cmd === '/pismo') return tg(env, 'sendMessage', { chat_id: chat, text: 'Письмо себе из 2036 года. Бот пришлёт его в день, который ты выберешь. Письмо видишь только ты.', reply_markup: kb([[{ text: 'Написать письмо', web_app: { url: PISMO } }]]) });
   if (cmd === '/melochi') return tg(env, 'sendMessage', { chat_id: chat, text: 'Будущее в мелочах: вспомни свой последний выбор, загляни в 2036-й и угадай, что уже было десять лет назад.', reply_markup: kb([[{ text: 'Играть', web_app: { url: MELOCHI } }]]) });
   if (cmd === '/method' || text === 'Про метод') return tg(env, 'sendMessage', { chat_id: chat, text: APPROACH, parse_mode: 'HTML', reply_markup: kb([[{ text: 'Четыре логики и манифест подробно', web_app: { url: GAME + '?v=logics' } }], [{ text: 'Лаборатория «Архитектура человека»', url: LAB }]]) });
@@ -397,8 +400,8 @@ async function initDb(env) {
   ]);
   dbReady = true;
 }
-const GAMES = { p2036: ['open', 'dream', 'finish', 'own', 'ownfin', 'share', 'friend', 'compare', 'edit'], melochi: ['open', 'start', 'finish'], polotno: ['open', 'q', 'duel', 'duelans', 'dil', 'signal'], vopros: ['open', 'q', 'pick', 'share', 'friend', 'compare'], pismo: ['open', 'write', 'save', 'img'], signal: ['open', 'start', 'hint', 'finish', 'share', 'copy', 'compare'] };
-const EV_RU = { open: 'открыли', dream: 'выбрали мечту', finish: 'дошли до результата', share: 'позвали близкого', friend: 'пришли по приглашению', compare: 'сравнили пути', edit: 'поправили слои', own: 'начали свой проект', ownfin: 'собрали свой проект', start: 'начали сценку', q: 'открыли вопрос', duel: 'вызвали друга на дуэль', duelans: 'ответили на дуэль', dil: 'играли в дилеммы', signal: 'открыли сигнал дня', pick: 'выбрали ответ', write: 'собрали письмо', save: 'отправили письмо себе в будущее', img: 'сохранили письмо картинкой', hint: 'подсмотрели подсказки с игр', copy: 'скопировали протокол' };
+const GAMES = { p2036: ['open', 'dream', 'finish', 'own', 'ownfin', 'share', 'friend', 'compare', 'edit'], melochi: ['open', 'start', 'finish'], polotno: ['open', 'q', 'duel', 'duelans', 'dil', 'signal'], vopros: ['open', 'q', 'pick', 'share', 'friend', 'compare'], pismo: ['open', 'write', 'save', 'img'], zerkalo: ['open', 'm', 'flip', 'pick', 'share'], signal: ['open', 'start', 'hint', 'finish', 'share', 'copy', 'compare'] };
+const EV_RU = { m: 'открыли мысль', flip: 'перевернули мысль', open: 'открыли', dream: 'выбрали мечту', finish: 'дошли до результата', share: 'позвали близкого', friend: 'пришли по приглашению', compare: 'сравнили пути', edit: 'поправили слои', own: 'начали свой проект', ownfin: 'собрали свой проект', start: 'начали сценку', q: 'открыли вопрос', duel: 'вызвали друга на дуэль', duelans: 'ответили на дуэль', dil: 'играли в дилеммы', signal: 'открыли сигнал дня', pick: 'выбрали ответ', write: 'собрали письмо', save: 'отправили письмо себе в будущее', img: 'сохранили письмо картинкой', hint: 'подсмотрели подсказки с игр', copy: 'скопировали протокол' };
 const clean = (x, n) => String(x == null ? '' : x).slice(0, n);
 
 async function gameStats(env) {
@@ -414,7 +417,7 @@ async function gameStats(env) {
     const rows = GAMES[g].filter(e => by[g] && by[g][e]).map(e => `${EV_RU[e]}: ${by[g][e].uu} чел. (за 7 дней событий: ${by[g][e].w})`);
     return `\n\n${title}\n` + (rows.length ? rows.join('\n') : 'пока никого');
   };
-  return block('p2036', 'Мой проект 2036') + block('melochi', 'Будущее в мелочах') + block('vopros', 'Вопрос другу') + block('pismo', 'Письмо себе') + block('signal', 'Новость из будущего (сигнал)') + `\nпротоколов: ${iv.c} (смотреть — /arts)\nрычаг через неделю: двигают ${iv.y || 0} · пока нет ${iv.n || 0}` + `\n\nответов в общий опрос «мелочей»: ${v.c}\nнаблюдений: ${nt.c} (смотреть — /notes)`;
+  return block('p2036', 'Мой проект 2036') + block('melochi', 'Будущее в мелочах') + block('vopros', 'Вопрос другу') + block('pismo', 'Письмо себе') + block('zerkalo', 'Зазеркалье') + block('signal', 'Новость из будущего (сигнал)') + `\nпротоколов: ${iv.c} (смотреть — /arts)\nрычаг через неделю: двигают ${iv.y || 0} · пока нет ${iv.n || 0}` + `\n\nответов в общий опрос «мелочей»: ${v.c}\nнаблюдений: ${nt.c} (смотреть — /notes)`;
 }
 
 async function onApi(env, path, body) {
@@ -528,6 +531,7 @@ async function setup(env, origin) {
     { command: 'melochi', description: 'Будущее в мелочах' },
     { command: 'vopros', description: 'Вопрос из будущего: спроси друга' },
     { command: 'pismo', description: 'Письмо себе из 2036' },
+    { command: 'zerkalo', description: 'Зазеркалье: переверни привычную мысль' },
     { command: 'signal', description: 'Новость из будущего: 7 вопросов за 5 минут' },
     { command: 'method', description: 'Про метод: четыре логики и манифест' },
     { command: 'lab', description: 'Лаборатория «Архитектура человека»' },
