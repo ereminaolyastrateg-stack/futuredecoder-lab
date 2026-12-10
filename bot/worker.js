@@ -118,10 +118,11 @@ const gameBtn = (text, sp) => ({ text, web_app: { url: GAME + (sp ? '?sp=' + sp 
 const kb = rows => ({ inline_keyboard: rows });
 
 // ---------- отзывы о боте ----------
-const FB_TEXT = 'Привет! Это Оля, автор бота.\n\nСобираю отзывы: как тебе бот? Нажми кнопку, а потом, если хочется, напиши пару слов одним сообщением: что зацепило, что было непонятно, чего не хватает. Каждый ответ читаю сама.';
+const FB_TEXT = 'Привет! Это Оля, автор бота.\n\nСобираю отзывы: как тебе бот? Нажми кнопку, а потом, если хочется, напиши пару слов одним сообщением: что зацепило, что было непонятно, чего не хватает. Ответы анонимные: я вижу только текст, без имени. Каждый читаю сама.';
 const FB_RATE = { '3': 'Нравится', '2': 'Так себе', '1': 'Не зашло', '0': 'Хочу просто написать' };
 const fbMsg = () => ({ text: FB_TEXT, reply_markup: kb([[{ text: 'Нравится', callback_data: 'fb:3' }, { text: 'Так себе', callback_data: 'fb:2' }, { text: 'Не зашло', callback_data: 'fb:1' }], [{ text: 'Хочу просто написать', callback_data: 'fb:0' }]]) });
-const who = u => [u.first_name, u.last_name].filter(Boolean).join(' ') + (u.username ? ' @' + u.username : '');
+// В базе отзывов нет ни имени, ни id чата: только необратимый хэш, чтобы повторный ответ дописывался к своему.
+const fbKey = async chat => { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fb-salt-2026:' + chat)); return [...new Uint8Array(h)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join(''); };
 async function notifyAdmins(env, text) {
   for (const a of String(env.ADMIN_ID || '').split(',').map(s => s.trim()).filter(Boolean)) await tg(env, 'sendMessage', { chat_id: a, text });
 }
@@ -301,8 +302,8 @@ async function onMessage(env, m) {
       await initDb(env);
       const c = await env.DB.prepare('SELECT r, COUNT(*) k FROM fb GROUP BY r').all();
       const cnt = c.results.map(x => `${FB_RATE[x.r] || x.r}: ${x.k}`).join(' · ') || 'пока нет';
-      const r = await env.DB.prepare("SELECT ts, r, t, n FROM fb WHERE t IS NOT NULL AND t != '' ORDER BY ts DESC LIMIT 20").all();
-      const lines = r.results.map(x => `${new Date(x.ts).toISOString().slice(0, 10)} · ${FB_RATE[x.r] || '—'} · ${x.n || ''}\n${x.t}`);
+      const r = await env.DB.prepare("SELECT ts, r, t FROM fb WHERE t IS NOT NULL AND t != '' ORDER BY ts DESC LIMIT 20").all();
+      const lines = r.results.map(x => `${new Date(x.ts).toISOString().slice(0, 10)} · ${FB_RATE[x.r] || '—'}\n${x.t}`);
       return tg(env, 'sendMessage', { chat_id: chat, text: `Отзывы о боте\n${cnt}\n\n` + (lines.join('\n\n') || 'Текстовых отзывов пока нет.') });
     }
     if ((cmd === '/test' || cmd === '/broadcast') && !m.reply_to_message) {
@@ -318,9 +319,9 @@ async function onMessage(env, m) {
   if (text && !text.startsWith('/') && await env.BOT.get('fbw:' + chat)) {
     await initDb(env);
     const body = text.slice(0, 3000);
-    await env.DB.prepare("INSERT INTO fb (u, ts, r, t, n) VALUES (?, ?, '0', ?, ?) ON CONFLICT(u) DO UPDATE SET t = CASE WHEN fb.t IS NULL OR fb.t = '' THEN excluded.t ELSE fb.t || '\n' || excluded.t END, ts = excluded.ts").bind(String(chat), Date.now(), body, who(m.from || {})).run();
+    await env.DB.prepare("INSERT INTO fb (u, ts, r, t) VALUES (?, ?, '0', ?) ON CONFLICT(u) DO UPDATE SET t = CASE WHEN fb.t IS NULL OR fb.t = '' THEN excluded.t ELSE fb.t || '\n' || excluded.t END, ts = excluded.ts").bind(await fbKey(chat), Date.now(), body).run();
     await env.BOT.delete('fbw:' + chat);
-    await notifyAdmins(env, `Отзыв о боте от ${who(m.from || {})}:\n\n${body}`);
+    await notifyAdmins(env, `Новый отзыв о боте (анонимно):\n\n${body}`);
     return tg(env, 'sendMessage', { chat_id: chat, text: 'Спасибо, дошло! Это правда помогает сделать бота лучше.', reply_markup: KEYBOARD(chat) });
   }
 
@@ -342,10 +343,10 @@ async function onCallback(env, cq) {
   if (d.startsWith('fb:') && chat) {
     const v = d.slice(3);
     await initDb(env);
-    await env.DB.prepare('INSERT INTO fb (u, ts, r, n) VALUES (?, ?, ?, ?) ON CONFLICT(u) DO UPDATE SET r = excluded.r, ts = excluded.ts').bind(String(chat), Date.now(), FB_RATE[v] ? v : '0', who(cq.from || {})).run();
+    await env.DB.prepare('INSERT INTO fb (u, ts, r) VALUES (?, ?, ?) ON CONFLICT(u) DO UPDATE SET r = excluded.r, ts = excluded.ts').bind(await fbKey(chat), Date.now(), FB_RATE[v] ? v : '0').run();
     await env.BOT.put('fbw:' + chat, '1', { expirationTtl: 3 * 86400 });
     await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Спасибо!' });
-    if (v !== '0') await notifyAdmins(env, `Оценка бота: ${FB_RATE[v]} — ${who(cq.from || {})}`);
+    if (v !== '0') await notifyAdmins(env, `Оценка бота (анонимно): ${FB_RATE[v]}`);
     return tg(env, 'sendMessage', { chat_id: chat, text: v === '0' ? 'Пиши одним сообщением, я читаю.' : 'Спасибо! А если хочется, напиши одним сообщением пару слов: что зацепило, что было непонятно, чего не хватает.' });
   }
   await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
@@ -439,7 +440,7 @@ async function initDb(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS arts (ts INTEGER, sig TEXT, prompt TEXT, u TEXT, t TEXT, hidden INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS letters (k TEXT PRIMARY KEY, tg TEXT, t TEXT, due INTEGER, ts INTEGER, sent INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS reacts (sig TEXT, u TEXT, r TEXT, ts INTEGER, PRIMARY KEY (sig, u))'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS fb (u TEXT PRIMARY KEY, ts INTEGER, r TEXT, t TEXT, n TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS fb (u TEXT PRIMARY KEY, ts INTEGER, r TEXT, t TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS inv (id TEXT PRIMARY KEY, ts INTEGER, s TEXT, L TEXT, sp TEXT, j INTEGER, m TEXT, u TEXT, tg TEXT, a TEXT, hidden INTEGER, rem INTEGER)'),
   ]);
   dbReady = true;
