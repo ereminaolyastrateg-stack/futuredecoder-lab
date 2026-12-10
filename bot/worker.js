@@ -354,6 +354,36 @@ async function onCallback(env, cq) {
   await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
 }
 
+// ---------- картинка из мини-приложения ----------
+// Проверяем подпись Telegram (initData), чтобы картинку можно было отправить только самому себе.
+async function tgUser(env, initData) {
+  const p = new URLSearchParams(initData || ''), hash = p.get('hash');
+  if (!hash) return null;
+  p.delete('hash');
+  const check = [...p.entries()].sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => k + '=' + v).join('\n');
+  const enc = new TextEncoder();
+  const hmac = async (key, data) => new Uint8Array(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), enc.encode(data)));
+  const secret = await hmac(enc.encode('WebAppData'), env.BOT_TOKEN);
+  const sig = [...await hmac(secret, check)].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (sig !== hash) return null;
+  if (Date.now() / 1000 - Number(p.get('auth_date') || 0) > 86400) return null;
+  try { return JSON.parse(p.get('user')).id; } catch (e) { return null; }
+}
+async function sendPic(env, raw) {
+  const b = JSON.parse(raw.slice(0, 4500000));
+  const id = await tgUser(env, b.init);
+  if (!id) return { ok: false, why: 'auth' };
+  const m = /^data:image\/(png|jpeg);base64,(.+)$/.exec(b.img || '');
+  if (!m) return { ok: false, why: 'img' };
+  const bytes = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+  const fd = new FormData();
+  fd.append('chat_id', String(id));
+  fd.append('caption', clean(b.cap || '', 900));
+  fd.append('photo', new Blob([bytes], { type: 'image/' + m[1] }), 'pic.' + (m[1] === 'png' ? 'png' : 'jpg'));
+  const r = await (await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendPhoto`, { method: 'POST', body: fd })).json();
+  return { ok: !!r.ok };
+}
+
 // ---------- очередь рассылок ----------
 async function addJob(env, job) {
   const q = JSON.parse((await env.BOT.get('jobs')) || '[]');
@@ -616,6 +646,11 @@ export default {
     if (url.pathname === '/inv') {
       try { return new Response(JSON.stringify(await inv(env, req, url)), { headers: J }); }
       catch (e) { console.log(e.stack); return new Response('{}', { headers: J }); }
+    }
+    if (req.method === 'POST' && url.pathname === '/pic') {
+      // картинка из мини-приложения → в личку человеку (в Telegram на телефоне «Скачать» не работает). Не храним.
+      try { return new Response(JSON.stringify(await sendPic(env, await req.text())), { headers: J }); }
+      catch (e) { console.log(e.stack); return new Response('{"ok":false}', { headers: J }); }
     }
     if (req.method === 'POST' && ['/ev', '/vote', '/note', '/letter'].includes(url.pathname)) {
       try { await onApi(env, url.pathname, JSON.parse((await req.text()).slice(0, 6000))); } catch (e) { console.log(e.stack); }

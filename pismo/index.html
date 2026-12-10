@@ -193,7 +193,7 @@ app.addEventListener('click',e=>{
  if(a==='send')send();
  else if(a==='img')img();
  else if(a==='new'){L={lines:[],when:'1y',date:'',sent:null};store();render();window.scrollTo(0,0)}
- else if(a==='share'){const url=location.origin+location.pathname,msg='Пишу письмо себе из 2036 года. Попробуй тоже — бот пришлёт его тебе в выбранный день.';
+ else if(a==='share'){const url='https://t.me/'+BOT+'?start=from_pismo',msg='Пишу письмо себе из 2036 года. Попробуй тоже: бот пришлёт его тебе в выбранный день.';
   if(TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(msg));return}
   if(navigator.share){navigator.share({title:'Письмо себе из 2036',text:msg,url}).catch(()=>{});return}
   navigator.clipboard&&navigator.clipboard.writeText(msg+' '+url);b.textContent='Ссылка скопирована'}
@@ -230,11 +230,17 @@ async function img(){
  c.textAlign='left';let y=P+120;
  for(const [t,f,col] of rows){if(t){c.font=f;c.fillStyle=col;c.fillText(t,P,y)}y+=LH}
  c.font='700 50px Caveat';c.fillStyle='#1d3a8a';c.textAlign='right';c.fillText('Обнимаю. Я из 2036',W-P,y+10);
- c.textAlign='left';c.font='500 26px "Fira Sans",Arial';c.fillStyle='#8a7a5a';c.fillText('lab.futuredecoder.org/pismo',P,H-40);
- showImg(cv,'pismo-iz-2036.png','Письмо себе из 2036. Напиши своё: https://lab.futuredecoder.org/pismo/');
+ c.textAlign='left';c.font='500 26px "Fira Sans",Arial';c.fillStyle='#8a7a5a';c.fillText('Напиши своё: t.me/'+BOT,P,H-40);
+ showImg(cv,'pismo-iz-2036.png','Письмо себе из 2036. Напиши своё: https://t.me/'+BOT+'?start=from_pismo');
  ev('img');
 }
 function showImg(cv,name,text){
+ if(TG){const st=document.createElement('div');st.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:99;background:#161819;color:#fff;border-radius:14px;padding:14px 16px;font-weight:600;text-align:center';st.textContent='Отправляю картинку тебе в чат с ботом…';document.body.appendChild(st);
+  fetch(API+'/pic',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({init:TG.initData,img:cv.toDataURL('image/jpeg',.9),cap:text})}).then(r=>r.json()).then(j=>{
+   if(j.ok){st.textContent='Готово: картинка в чате с ботом. Её можно сохранить или переслать.';setTimeout(()=>st.remove(),4000)}
+   else{st.remove();showImgPlain(cv,name,text)}}).catch(()=>{st.remove();showImgPlain(cv,name,text)});return}
+ showImgPlain(cv,name,text)}
+function showImgPlain(cv,name,text){
  const url=cv.toDataURL('image/png'),o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(20,20,20,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px';
  o.innerHTML=`<img src="${url}" alt="Письмо из 2036" style="max-height:68vh;max-width:100%;border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,.4)">
