@@ -321,7 +321,9 @@ async function onMessage(env, m) {
     const body = text.slice(0, 3000);
     await env.DB.prepare("INSERT INTO fb (u, ts, r, t) VALUES (?, ?, '0', ?) ON CONFLICT(u) DO UPDATE SET t = CASE WHEN fb.t IS NULL OR fb.t = '' THEN excluded.t ELSE fb.t || '\n' || excluded.t END, ts = excluded.ts").bind(await fbKey(chat), Date.now(), body).run();
     await env.BOT.delete('fbw:' + chat);
-    await notifyAdmins(env, `Новый отзыв о боте (анонимно):\n\n${body}`);
+    const rr = await env.DB.prepare('SELECT r FROM fb WHERE u = ?').bind(await fbKey(chat)).first();
+    const rate = rr && rr.r && rr.r !== '0' ? FB_RATE[rr.r] : 'без оценки';
+    await notifyAdmins(env, `Новый отзыв о боте (анонимно). Оценка: ${rate}\n\n${body}`);
     return tg(env, 'sendMessage', { chat_id: chat, text: 'Спасибо, дошло! Это правда помогает сделать бота лучше.', reply_markup: KEYBOARD(chat) });
   }
 
