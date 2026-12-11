@@ -13,6 +13,8 @@
   var GAME = (location.pathname.split('/')[1] || 'lab').replace(/[^a-z0-9]/gi, '').slice(0, 10) || 'lab';
   var KEY = 'fd-own-' + GAME;
   var API = 'https://futuredecoder-bot.futuredecoder.workers.dev/note';
+  var EN = window.FD_EN || new URLSearchParams(location.search).get('lang') === 'en';
+  var T = function (ru, en) { return EN ? en : ru; };
   var map = {};
   try { map = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
   var save = function () { try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (e) {} };
@@ -43,25 +45,27 @@
     return norm(c.textContent);
   }
 
+  var made = [];  // [список, кнопка] — чтобы убирать кнопку, когда варианты со страницы исчезли
   function addControls(list) {
-    if (list.dataset.own) return;
+    if (made.some(function (m) { return m[0] === list && document.contains(m[1]); })) return;
     var all = Array.prototype.slice.call(list.querySelectorAll(SEL));
-    var btns = all.filter(function (b) { return !(SKIP && b.matches(SKIP)) && !/не знаю|не помню|по-другому/i.test(optText(b)); });
+    var btns = all.filter(function (b) { return !(SKIP && b.matches(SKIP)) && !/не знаю|не помню|по-другому|don.t know|don.t remember|something else/i.test(optText(b)); });
     if (!btns.length) return;
-    list.dataset.own = '1';
     var open = document.createElement('button');
     open.type = 'button'; open.className = 'own-open';
-    open.textContent = '✎ Поправить вариант или написать своё';
-    list.parentNode.insertBefore(open, list.nextSibling);
+    open.textContent = T('✎ Поправить вариант или написать своё', '✎ Edit an option or write your own');
+    var anchor = btns[btns.length - 1];
+    anchor.parentNode.insertBefore(open, anchor.nextSibling);
+    made.push([list, open]);
     open.addEventListener('click', function () {
       open.hidden = true;
       var base = null;
       var box = document.createElement('div');
       box.className = 'own-box';
-      box.innerHTML = '<p>Возьми вариант за основу и поправь его, или напиши своими словами.</p>' +
-        '<div class="own-base"></div><textarea maxlength="300" placeholder="Как у тебя"></textarea>' +
-        '<p class="own-hint" hidden>Отметь, на какой вариант это больше всего похоже: так сработают подсказки и результат.</p>' +
-        '<div class="own-row"><button type="button" class="own-ok">Готово</button><button type="button" class="alt own-no">Отмена</button></div>';
+      box.innerHTML = '<p>' + T('Возьми вариант за основу и поправь его, или напиши своими словами.', 'Take an option as a base and edit it, or write in your own words.') + '</p>' +
+        '<div class="own-base"></div><textarea maxlength="300" placeholder="' + T('Как у тебя', 'How it is for you') + '"></textarea>' +
+        '<p class="own-hint" hidden>' + T('Отметь, на какой вариант это больше всего похоже: так сработают подсказки и результат.', 'Mark which option this is closest to, so the hints and the result work.') + '</p>' +
+        '<div class="own-row"><button type="button" class="own-ok">' + T('Готово', 'Done') + '</button><button type="button" class="alt own-no">' + T('Отмена', 'Cancel') + '</button></div>';
       var chips = box.querySelector('.own-base'), ta = box.querySelector('textarea'), hint = box.querySelector('.own-hint');
       btns.forEach(function (b) {
         var c = document.createElement('button');
@@ -89,7 +93,7 @@
           map[orig] = mine; save();
           try {
             fetch(API, { method: 'POST', mode: 'no-cors', headers: { 'content-type': 'text/plain' },
-              body: JSON.stringify({ s: 'own-' + GAME, u: 'own', t: mine + ' ← вместо: ' + orig }) });
+              body: JSON.stringify({ s: 'own-' + GAME, u: 'own', t: (EN ? '[en] ' : '') + mine + ' ← вместо: ' + orig }) });
           } catch (e) {}
         }
         base.click();
@@ -114,6 +118,11 @@
   }
 
   function scan() {
+    made = made.filter(function (m) {
+      var alive = document.contains(m[1]) && document.contains(m[0]) && m[0].querySelector(SEL);
+      if (!alive) { var nx = m[1].nextSibling; if (nx && nx.classList && nx.classList.contains('own-box')) nx.remove(); m[1].remove(); }
+      return alive;
+    });
     var seen = [];
     document.querySelectorAll(SEL).forEach(function (b) {
       var l = b.parentElement;
