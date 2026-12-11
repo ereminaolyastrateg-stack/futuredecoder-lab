@@ -48,5 +48,15 @@ while any(by.values()):
     for k in list(by):
         if by[k]:
             out.append(by[k].pop(0))
+# английские поля (ask_en, a_en, sp_en) переводятся вручную: сохраняем их из текущего файла по id
+import os
+_dst = '/home/claude/futuredecoder-lab/vopros/extra.json'
+if os.path.exists(_dst):
+    _old = {q['id']: q for q in json.load(open(_dst))}
+    for q in out:
+        for k in ('ask_en', 'a_en', 'sp_en'):
+            if k in _old.get(q['id'], {}): q[k] = _old[q['id']][k]
+    _miss = [q['id'] for q in out if 'ask_en' not in q]
+    if _miss: print('Нет перевода на английский:', ', '.join(_miss))
 json.dump(out, open('/home/claude/futuredecoder-lab/vopros/extra.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(out))
