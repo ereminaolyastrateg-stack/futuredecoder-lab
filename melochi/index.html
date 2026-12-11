@@ -12,8 +12,10 @@
   <meta property="og:image" content="https://lab.futuredecoder.org/melochi/hero.webp">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="style.css?v=5">
+  <script src="/lang.js"></script>
   <script defer src="scenes.js?v=7"></script>
-  <script defer src="game.js?v=7"></script>
+  <script defer src="scenes.en.js?v=1"></script>
+  <script defer src="game.js?v=8"></script>
   <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "de40836b4b2743108a9ba81513f20f13"}'></script>
 <script src="/botbar.js" defer></script>
 <script src="/own.js?v=1" data-sel=".answer" data-keep=".logics-card,.signal-card,.history-card" defer></script>
@@ -23,9 +25,10 @@
     <button class="logo" type="button" data-action="home" aria-label="Future Decoder, все сценки">
       <span class="logo-icon" aria-hidden="true">✦</span><span>Future<br>Decoder</span>
     </button>
-    <p class="edition"><span>Сценки из жизни</span></p>
+    <p class="edition"><span data-en="Scenes from life">Сценки из жизни</span></p>
   </header>
   <main class="wrap" id="app"></main>
-  <footer class="wrap footer"><span>Лаборатория «Архитектура человека» · <a href="/">lab.futuredecoder.org</a></span><span>Маленькие выборы · 2016–2036</span></footer>
+  <footer class="wrap footer"><span data-en="Future Decoder lab · <a href=&quot;/en/&quot;>lab.futuredecoder.org</a>">Лаборатория «Архитектура человека» · <a href="/">lab.futuredecoder.org</a></span><span data-en="Small choices · 2016–2036">Маленькие выборы · 2016–2036</span></footer>
+<script>if(FD_EN){document.title="Future in small things · Future Decoder";document.querySelectorAll("[data-en]").forEach(function(e){e.innerHTML=e.getAttribute("data-en")})}</script>
 </body>
 </html>
