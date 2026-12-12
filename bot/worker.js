@@ -302,6 +302,7 @@ async function onMessage(env, m) {
       const lines = r.results.map(x => `${new Date(x.ts).toISOString().slice(0, 10)} · ${x.s}\n${x.t}`);
       return tg(env, 'sendMessage', { chat_id: chat, text: lines.length ? 'Последние наблюдения игроков:\n\n' + lines.join('\n\n') : 'Наблюдений пока нет.' });
     }
+    if (cmd === '/dubli') return tg(env, 'sendMessage', { chat_id: chat, text: await removeDups(env) });
     if (cmd === '/otzyv_test') return tg(env, 'sendMessage', { chat_id: chat, ...fbMsg() });
     if (cmd === '/otzyv_all') {
       await addJob(env, { kind: 'fb', admin: chat });
@@ -442,6 +443,9 @@ async function runJobs(env) {
           } else msg = job.kind === 'scene' ? sceneMsg(job.i) : signalMsg(job.signal, 'Новость из будущего');
           if (msg) res = await tg(env, 'sendMessage', { chat_id: id, ...msg });
         }
+      } else if (job.kind === 'sorry') {
+        const d = dayIndex(meta.t, job.day);
+        if (d > 0 && PLAN.find(x => x.day === d)) res = await tg(env, 'sendMessage', { chat_id: id, text: SORRY });
       } else if (job.kind === 'fb') {
         res = await tg(env, 'sendMessage', { chat_id: id, ...fbMsg() });
       } else if (job.kind === 'drip') {
@@ -458,7 +462,7 @@ async function runJobs(env) {
       }
       if (res) {
         budget--;
-        if (res.ok) job.sent++;
+        if (res.ok) { job.sent++; if (res.result) (job.log = job.log || []).push([id, res.result.message_id]); }
         else if (res.error_code === 403) await putUser(env, id, { ...meta, off: true }); // заблокировал бота
       }
       } catch (e) { console.log('job', job.kind, e.stack); }
@@ -466,6 +470,7 @@ async function runJobs(env) {
     job.cursor = l.list_complete ? null : l.cursor;
     if (l.list_complete) {
       q.shift();
+      if (job.log && job.log.length) await env.BOT.put('sent:' + job.at, JSON.stringify({ kind: job.kind, log: job.log }), { expirationTtl: 172800 });
       if (job.admin) await tg(env, 'sendMessage', { chat_id: job.admin, text: `Рассылка закончена. Доставлено: ${job.sent}` });
       break;
     }
@@ -475,6 +480,36 @@ async function runJobs(env) {
   } finally {
     await env.BOT.put('jobs', JSON.stringify(q));
   }
+}
+
+// дубли рассылок: в каждой рассылке у человека остаётся первое сообщение, остальные удаляются
+async function removeDups(env) {
+  const logs = [];
+  const q = JSON.parse((await env.BOT.get('jobs')) || '[]');
+  q.forEach(j => j.log && logs.push({ key: null, job: j }));
+  const l = await env.BOT.list({ prefix: 'sent:' });
+  for (const k of l.keys) { const v = await env.BOT.get(k.name); if (v) logs.push({ key: k.name, job: JSON.parse(v) }); }
+  let removed = 0, left = 0, budget = 35; // лимит запросов за один запуск
+  for (const x of logs) {
+    const seen = new Set(), keep = [];
+    for (const [id, mid] of x.job.log) {
+      if (!seen.has(id)) { seen.add(id); keep.push([id, mid]); continue; }
+      if (budget > 0) { budget--; await tg(env, 'deleteMessage', { chat_id: id, message_id: mid }); removed++; }
+      else { keep.push([id, mid]); left++; }
+    }
+    x.job.log = keep;
+    if (x.key) await env.BOT.put(x.key, JSON.stringify(x.job), { expirationTtl: 172800 });
+  }
+  if (logs.some(x => !x.key)) await env.BOT.put('jobs', JSON.stringify(q));
+  return removed || left ? `Удалено повторов: ${removed}.` + (left ? ` Осталось ещё ${left}: отправь /dubli ещё раз.` : '') : 'Повторов не нашлось.';
+}
+
+// разовое извинение за утренние повторы 12 декабря: только тем, кому в этот день пришла рассылка
+const SORRY = 'Утром бота заело, и он прислал одно и то же несколько раз. Извини, уже починили.';
+async function sorryOnce(env) {
+  if (await env.BOT.get('sorry-2026-12-12')) return;
+  await env.BOT.put('sorry-2026-12-12', '1');
+  await addJob(env, { kind: 'sorry', day: Date.UTC(2026, 11, 12, 12) });
 }
 
 async function daily(env) {
@@ -703,6 +738,6 @@ export default {
   },
   async scheduled(event, env, ctx) {
     if (event.cron === '0 8 * * *') await daily(env);
-    else await runJobs(env);
+    else { if (Date.now() < Date.UTC(2026, 11, 13)) await sorryOnce(env); await runJobs(env); }
   },
 };
