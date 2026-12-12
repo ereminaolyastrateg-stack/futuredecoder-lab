@@ -566,6 +566,7 @@ async function runJobs(env) {
   while (budget > 0) {
     const l = await env.BOT.list({ prefix: 'u:', cursor: job.cursor || undefined, limit: Math.min(budget, PAGE) });
     for (const k of l.keys) {
+      try { // ошибка на одном человеке не должна обрывать рассылку и запускать её заново
       const meta = k.metadata || {};
       if (meta.off) continue;
       const id = k.name.slice(2);
@@ -602,6 +603,7 @@ async function runJobs(env) {
         if (res.ok) job.sent++;
         else if (res.error_code === 403) await putUser(env, id, { ...meta, off: true }); // заблокировал бота
       }
+      } catch (e) { console.log('job', job.kind, e.stack); }
     }
     job.cursor = l.list_complete ? null : l.cursor;
     if (l.list_complete) {
