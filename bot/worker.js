@@ -13,7 +13,8 @@ const ZERKALO = 'https://lab.futuredecoder.org/zerkalo/';
 const MIRY = 'https://lab.futuredecoder.org/miry/';
 const VQ = [['learn', 'Чему и как я буду учиться, чтобы не отстать?'], ['kids', 'Как будет учиться мой ребёнок?'], ['work', 'Что будет с моей работой, когда ИИ заберёт часть задач?'], ['ai', 'Как я буду жить рядом с ИИ?'], ['trust', 'Кому я буду доверять, когда всё может сделать ИИ?'], ['master', 'Кому я поверю, когда выбираю мастера или врача?'], ['value', 'Что будет по-настоящему ценным, когда всё можно сгенерировать?']];
 const PROJECT_DAY = 10;   // «Мой проект 2036» открывается на десятый день
-const PER_RUN = 40;       // сколько сообщений за один запуск (лимит бесплатного Cloudflare — 50 запросов)
+const PER_RUN = 30;       // сколько сообщений за один запуск (лимит бесплатного Cloudflare — 50 запросов, нужен запас)
+const PAGE = 10;          // прогресс рассылки сохраняем после каждых 10 человек
 
 // Сферы «Моего проекта 2036». Первая открывается на PROJECT_DAY день, дальше по очереди с остальными играми.
 const SPHERES = [
@@ -183,9 +184,13 @@ async function planMsg(p) {
   return { text: FINAL, reply_markup: kb([[gameBtn('Трудные сценарии', 'jok')], [{ text: 'Лаборатория', url: LAB }]]) };
 }
 
+let SIG_CACHE = null, SIG_AT = 0; // один запрос на запуск: каждый fetch идёт в лимит 50 запросов бесплатного Cloudflare
 async function getSignals() {
+  if (SIG_CACHE && Date.now() - SIG_AT < 600000) return SIG_CACHE;
   const r = await fetch(SIGNALS, { cf: { cacheTtl: 3600 } });
-  return r.ok ? r.json() : [];
+  if (!r.ok) return [];
+  SIG_CACHE = await r.json(); SIG_AT = Date.now();
+  return SIG_CACHE;
 }
 // Сигнал как расследование (протокол из игры «Мирайгочи»): улика → нормой станет → сфера → плюс и цена →
 // что забираю → карта-поворот → рычаг на 30 дней. Сам протокол — на странице SIGNAL_PAGE.
@@ -416,8 +421,9 @@ async function runJobs(env) {
   const job = q[0];
   const now = Date.now();
   let budget = PER_RUN;
+  try {
   while (budget > 0) {
-    const l = await env.BOT.list({ prefix: 'u:', cursor: job.cursor || undefined, limit: budget });
+    const l = await env.BOT.list({ prefix: 'u:', cursor: job.cursor || undefined, limit: Math.min(budget, PAGE) });
     for (const k of l.keys) {
       const meta = k.metadata || {};
       if (meta.off) continue;
@@ -462,8 +468,11 @@ async function runJobs(env) {
       break;
     }
     if (!l.keys.length) break;
+    await env.BOT.put('jobs', JSON.stringify(q)); // если запуск оборвётся, следующий начнёт отсюда, а не с начала
   }
-  await env.BOT.put('jobs', JSON.stringify(q));
+  } finally {
+    await env.BOT.put('jobs', JSON.stringify(q));
+  }
 }
 
 async function daily(env) {
