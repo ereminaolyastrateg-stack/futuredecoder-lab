@@ -62,6 +62,7 @@ input[type=date]{font:inherit;border:2px solid var(--line);border-radius:12px;pa
 .same{background:#fff3cf;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:600}
 .note{font-size:13px;color:var(--muted);margin-top:24px}.note a{color:inherit}
 </style>
+<script src="/lang.js"></script>
 <script src="/botbar.js" defer></script>
 </head>
 <body>
@@ -99,10 +100,13 @@ const TOPICS=[
  {g:'Мир',id:'stay',t:'Что осталось от старого',q:'А из старого осталось',ex:['бабушкины пельмени по воскресеньям, руками','живые встречи с друзьями','бумажные книги на полке'],qs:['Опыт не пропьёшь','Ценности вечные; технологии и общение с людьми — новое']},
  {g:'Шаг',id:'step',t:'Первый шаг',q:'А началось всё с шага, который я делаю на этой неделе:',ex:['пишу соседям в общий чат','нахожу кружок по своей теме','считаю, сколько отдаю посредникам за то, что можно сделать своими силами'],qs:['Выбираем только мы — реагировать или создавать']}
 ];
+const tt=window.t;
+const TOPICS_EN={"home": ["Life", "Where I live", "I live", ["in a building with a shared dinner in the evenings and a shared shelf of things", "in a small town, while working for the whole world", "where the house has its own workshop and vegetable beds on the roof"], ["We can revive things starting from ourselves, in our own home", "Where you were born, there you are useful"]], "day": ["Life", "My day", "My day starts with", ["my agent having already sorted the mail, paid the bills and ordered groceries", "an hour of working with my hands in the workshop", "coffee with the neighbours, deciding who takes on what today"], ["A person wakes up new every morning"]], "food": ["Life", "Food", "I have dinner", ["with the whole courtyard: everyone brings something of their own", "with what grew on the farm in the neighbouring basement", "without cooking: groceries arrive by themselves to fit my plan"], ["Buckwheat loves hands, it doesn't grow with combines"]], "things": ["Life", "Things", "With things, it's like this:", ["I repair instead of throwing away: there's a workshop in every block", "I borrow a lot from neighbours instead of buying", "every thing has a story, and I know it"], ["The story of my life, told through objects"]], "work": ["Work", "Work", "I earn my living by", ["making my own product for my own clients", "giving what a machine doesn't have: live attention and conversation", "working where people are short: caring for others"], ["The result matters more than process statistics", "Narrow specialisation is outdated"]], "money": ["Work", "Money", "With money, it's like this:", ["I know exactly how much is enough for me and don't chase more", "part of my income comes from things that work without me", "the neighbours and I share common costs"], ["Better a hundred friends than a hundred roubles", "Security is your own capability and independence"]], "learn": ["Work", "Learning", "I learn", ["around my own project: I take exactly what the work needs", "in a circle where the leader is not an expert but a fellow learner", "from an AI mentor that doesn't flatter and grades honestly"], ["You're like a cabbage, covered in skills from every side", "AI is just the ballpoint pen of the 21st century", "If something doesn't exist, you have to create it"]], "give": ["Work", "What I do for the world", "For this world, here's what I do:", ["I teach others what I can do, and a community gathers around", "I repair and bring back into use what others would throw away", "I help people nearby agree and solve shared problems"], ["When you teach, a community appears", "Only we choose: to react or to create"]], "family": ["People", "Close ones", "With my close ones we", ["repair or build something together on Sundays", "learn the same things, and the children teach me", "live next to the grandparents: it's easier for everyone"], ["Don't follow the herd, even if you're alone"]], "kids": ["People", "Children", "The children around me", ["learn in workshops and labs, not only at a desk", "teach me what I don't know", "grow up next to their elders: three generations live in the house"], ["What system will you settle a child into", "The teacher leaves this chain, and people simply teach each other"]], "people": ["People", "People nearby", "Next to me are", ["people I share dinners, tools and plans with", "a few close people I can trust with anything", "a team I've never met in person"], ["Real interaction has become expensive"]], "club": ["People", "Community", "My community is", ["neighbours with whom we decide ourselves what to do with the shared basement", "a club where we build something with our hands together", "people from all over the world interested in the same things as me"], ["Reality is a matter of agreement", "Taxes are a collective story too"]], "health": ["Me", "Health", "I take care of my health like this:", ["my ring notices tiredness before I feel it", "once a week my friends and I move and cook together", "I make the treatment decisions, and AI explains the options"], ["The body is an artefact of happiness", "You decide: sit and suffer at home or go and help a neighbour"]], "info": ["Me", "Attention and information", "I handle information like this:", ["my agent collects the news, and I read it once a day", "I choose a few authors I trust and don't scroll the feed", "before asking AI, I formulate my own answer"], ["Attention is the resource, and we give it away", "Either I'm in my phone or in my head"]], "happy": ["Me", "Where my happiness is", "My happiness is that", ["I know how much is enough for me, and I have enough", "I do what I do best, and people need it", "I have quiet and time to think"], ["Happiness loves quiet", "Happiness is not being unhappy", "A state in the process"]], "joy": ["Me", "What brings joy", "What makes me happiest is that", ["I have time, and it's mine", "what I do is truly needed by someone", "I make the decisions about my life"], ["The most precious impressions are kept in the heart, not on video"]], "free": ["Me", "Free time", "I spend my free time", ["offline: hikes, the workshop, board games with friends", "on work that was once a hobby", "without a screen at least one day a week"], ["Sometimes it's good to travel with just a backpack", "To get into the guts of things, to go backstage"]], "world": ["World", "The world around", "Around me, this has changed:", ["there are fewer intermediaries: I do a lot directly", "living a week without internet no longer scares anyone", "we decide the rules in our building and neighbourhood ourselves, by vote"], ["Build any system assuming people will find a way around it", "When it's the norm, you don't whine, you look for opportunities"]], "ai": ["World", "AI nearby", "AI in my life", ["takes the routine, and the decisions stay with me", "is my honest mentor: it doesn't flatter and it grades", "helps me do what only pros could do before"], ["AI is for digesting", "The responsibility is on the algorithm"]], "gone": ["World", "What disappeared", "What disappeared from life is", ["standing in queues and filling in forms", "going to the office every day", "buying new things when the old ones can be repaired"], ["The fire alarm is installed, and then it works by itself"]], "stay": ["World", "What remained from the old", "And from the old, what remains is", ["grandma's dumplings on Sundays, made by hand", "meeting friends in person", "paper books on the shelf"], ["Experience can't be drunk away", "Values are eternal; technology and communication with people are new"]], "step": ["Step", "First step", "And it all started with a step I'm taking this week:", ["I write to the neighbours in the shared chat", "I find a circle on my topic", "I count how much I give to intermediaries for what I can do myself"], ["Only we choose: to react or to create"]]};
+if(FD_EN)TOPICS.forEach(x=>{const e=TOPICS_EN[x.id];if(e){x.g=e[0];x.t=e[1];x.q=e[2];x.ex=e[3];x.qs=e[4]}});
 const PERF=(()=>{let s='';for(let x=0;x<=84;x+=7)s+=`<circle cx="${x}" cy="0" r="3" fill="#000"/><circle cx="${x}" cy="100" r="3" fill="#000"/>`;for(let y=0;y<=100;y+=7.14)s+=`<circle cx="0" cy="${y}" r="3" fill="#000"/><circle cx="84" cy="${y}" r="3" fill="#000"/>`;return s})();
-const WHEN=[['6m','Через полгода'],['1y','Через год'],['3y','Через три года'],['2036','В 2036 году'],['own','Своя дата']];
-function people(n){return n+' '+(n%10===1&&n%100!==11?'человек':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'человека':'человек')}
-function sameLine(n,verb,none){return n>0?'Так видишь не только ты: ещё '+people(n)+' '+verb+'.':none}
+const WHEN=FD_EN?[['6m','In six months'],['1y','In a year'],['3y','In three years'],['2036','In 2036'],['own','My own date']]:[['6m','Через полгода'],['1y','Через год'],['3y','Через три года'],['2036','В 2036 году'],['own','Своя дата']];
+function people(n){if(FD_EN)return n+(n===1?' person':' people');return n+' '+(n%10===1&&n%100!==11?'человек':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'человека':'человек')}
+function sameLine(n,verb,none){return n>0?t('Так видишь не только ты: ещё '+people(n)+' '+verb+'.','You\'re not the only one: '+people(n)+' more '+verb+'.'):none}
 function showSame(el,g,k,u,verb,none){if(!el)return;fetch(API+'/same?g='+g+'&k='+encodeURIComponent(k)+'&u='+encodeURIComponent(u)).then(r=>r.json()).then(j=>{const s=sameLine(j.n||0,verb,none);if(s){el.textContent=s;el.hidden=false}}).catch(()=>{})}
 function uid(){if(TGID)return 'tg'+TGID;try{let u=localStorage.getItem('fd-uid');if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('fd-uid',u)}return u}catch(e){return 'anon'}}
 function ev(e){try{fetch(API+'/ev',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({g:'pismo',e,u:uid()})})}catch(x){}}
@@ -121,15 +125,15 @@ function dueDate(){
  else if(L.when==='own'&&L.date)return new Date(L.date+'T09:00:00');
  return d;
 }
-const fmt=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}).replace(' г.','');
+const fmt=d=>d.toLocaleDateString(FD_EN?'en-GB':'ru-RU',{day:'numeric',month:'long',year:'numeric'}).replace(' г.','');
 const minDate=()=>{const d=new Date();d.setDate(d.getDate()+30);return d.toISOString().slice(0,10)};
 const topic=id=>TOPICS.find(t=>t.id===id);
 const leadOf=l=>l.own?(l.lead||''):topic(l.id).q;
 function filled(){return L.lines.filter(l=>(l.text||'').trim()||(l.own&&(l.lead||'').trim()))}
 function letterText(){
- const out=['Привет! Пишу тебе из 2036 года.',''];
+ const out=[t('Привет! Пишу тебе из 2036 года.','Hi! I\'m writing to you from 2036.'),''];
  for(const l of filled()){const a=leadOf(l).trim(),b=(l.text||'').trim();out.push((a+(b?' '+b:'')).replace(/[.!…]?$/,'.'))}
- out.push('','Обнимаю. Я из 2036');
+ out.push('',t('Обнимаю. Я из 2036','Hugs. Me from 2036'));
  return out.join('\n');
 }
 
@@ -139,37 +143,37 @@ function render(){
   const t=l.own?null:topic(l.id);
   if(sent)return (l.text||'').trim()||(l.own&&l.lead)?`<p class="ln"><span class="lead">${esc(leadOf(l))}</span> <span class="hand" style="font-size:26px;line-height:34px">${esc(l.text||'')}</span></p>`:'';
   return `<div class="ln">
-   ${l.own?`<div class="lead"><input data-lead="${i}" value="${esc(l.lead||'')}" placeholder="Начни своими словами…" maxlength="80"></div>`:`<div class="lead">${esc(t.q)}</div>`}
+   ${l.own?`<div class="lead"><input data-lead="${i}" value="${esc(l.lead||'')}" placeholder="${tt('Начни своими словами…','Start in your own words…')}" maxlength="80"></div>`:`<div class="lead">${esc(t.q)}</div>`}
    <textarea data-i="${i}" rows="1" maxlength="220" placeholder="${l.own?'':'…'}">${esc(l.text||'')}</textarea>
-   <button class="x" data-del="${i}" aria-label="Убрать строчку">убрать</button>
-   ${t&&openEx===i?`<div class="ex">${t.ex.map(x=>`<button data-put="${i}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>${t.qs&&t.qs.length?`<div class="qs">${t.qs.map(x=>`<span>С игр: «${esc(x)}»</span>`).join('')}</div>`:''}`:''}
-   ${t&&openEx!==i?`<div class="ex"><button data-ex="${i}" style="border-style:dashed">примеры</button></div>`:''}
+   <button class="x" data-del="${i}" aria-label="${tt('Убрать строчку','Remove line')}">${tt('убрать','remove')}</button>
+   ${t&&openEx===i?`<div class="ex">${t.ex.map(x=>`<button data-put="${i}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>${t.qs&&t.qs.length?`<div class="qs">${t.qs.map(x=>`<span>${tt('С игр','From the games')}: «${esc(x)}»</span>`).join('')}</div>`:''}`:''}
+   ${t&&openEx!==i?`<div class="ex"><button data-ex="${i}" style="border-style:dashed">${tt('примеры','examples')}</button></div>`:''}
   </div>`}).join('');
  const due=dueDate();
- app.innerHTML=`<div class="top">Лаборатория «Архитектура человека»</div><h1>Письмо себе из 2036</h1>
- ${sent?`<div class="ok">Письмо в пути. ${L.sent.tg?'Бот пришлёт его':'Придёт'} <b>${esc(L.sent.d)}</b>.${L.sent.tg?'':' <a href="https://t.me/'+BOT+'?start=L_'+L.sent.k+'" target="_blank" rel="noopener"><b>Открыть бота</b></a> и нажать «Старт» — он сохранит письмо и пришлёт его в этот день.'}</div>`
- :`<p>Собери письмо из строчек: выбери тему, допиши своими словами или возьми пример. Примеры — то, что уже появляется в мире, а под ними — фразы людей с игр «Декодера будущего».</p>`}
+ app.innerHTML=`<div class="top">${t('Лаборатория «Архитектура человека»','Future Decoder lab')}</div><h1>${t('Письмо себе из 2036','A letter to myself from 2036')}</h1>
+ ${sent?`<div class="ok">${t('Письмо в пути.','The letter is on its way.')} ${L.sent.tg?t('Бот пришлёт его','The bot will send it on'):t('Придёт','It will arrive on')} <b>${esc(L.sent.d)}</b>.${L.sent.tg?'':' <a href="https://t.me/'+BOT+'?start=L_'+L.sent.k+'" target="_blank" rel="noopener"><b>'+t('Открыть бота','Open the bot')+'</b></a> '+t('и нажать «Старт» — он сохранит письмо и пришлёт его в этот день.','and press «Start»: it will save the letter and send it on that day.')}</div>`
+ :`<p>${t('Собери письмо из строчек: выбери тему, допиши своими словами или возьми пример. Примеры — то, что уже появляется в мире, а под ними — фразы людей с игр «Декодера будущего».','Build the letter from lines: pick a topic, finish it in your own words or take an example. The examples are things already appearing in the world, and under them are phrases people said at the Future Decoder games.')}</p>`}
  <div class="sheet">
-  <svg class="stamp" viewBox="0 0 84 100" aria-hidden="true"><defs><mask id="perf"><rect width="84" height="100" fill="#fff"/>${PERF}</mask></defs><rect width="84" height="100" fill="#fff" mask="url(#perf)"/><rect x="8" y="8" width="68" height="48" fill="#f6c94a"/><rect x="8" y="56" width="68" height="36" fill="#2f8f5a"/><circle cx="42" cy="38" r="12" fill="#fff6d5"/><path d="M8 56 Q25 47 42 54 T76 52 V56 H8Z" fill="#2f8f5a"/><text x="42" y="19" text-anchor="middle" font-family="Fira Sans,Arial" font-weight="800" font-size="7" fill="#7a4a00" letter-spacing=".4">ПОЧТА БУДУЩЕГО</text><text x="42" y="83" text-anchor="middle" font-family="Fira Sans,Arial" font-weight="800" font-size="17" fill="#fff">2036</text></svg>
-  ${sent?`<div class="mark">ДЕКОДЕР<br>БУДУЩЕГО<small>${esc(L.sent.d)}</small></div>`:''}
-  <p class="greet hand">Привет! Пишу тебе из 2036 года.</p>
-  ${lines||(sent?'':'<p class="empty">Добавь строчки снизу — сколько хочешь.</p>')}
-  <p class="sign">Обнимаю. Я из 2036</p>
+  <svg class="stamp" viewBox="0 0 84 100" aria-hidden="true"><defs><mask id="perf"><rect width="84" height="100" fill="#fff"/>${PERF}</mask></defs><rect width="84" height="100" fill="#fff" mask="url(#perf)"/><rect x="8" y="8" width="68" height="48" fill="#f6c94a"/><rect x="8" y="56" width="68" height="36" fill="#2f8f5a"/><circle cx="42" cy="38" r="12" fill="#fff6d5"/><path d="M8 56 Q25 47 42 54 T76 52 V56 H8Z" fill="#2f8f5a"/><text x="42" y="19" text-anchor="middle" font-family="Fira Sans,Arial" font-weight="800" font-size="7" fill="#7a4a00" letter-spacing=".4">${t('ПОЧТА БУДУЩЕГО','FUTURE POST')}</text><text x="42" y="83" text-anchor="middle" font-family="Fira Sans,Arial" font-weight="800" font-size="17" fill="#fff">2036</text></svg>
+  ${sent?`<div class="mark">${t('ДЕКОДЕР<br>БУДУЩЕГО','FUTURE<br>DECODER')}<small>${esc(L.sent.d)}</small></div>`:''}
+  <p class="greet hand">${t('Привет! Пишу тебе из 2036 года.','Hi! I\'m writing to you from 2036.')}</p>
+  ${lines||(sent?'':'<p class="empty">'+t('Добавь строчки снизу — сколько хочешь.','Add lines below, as many as you like.')+'</p>')}
+  <p class="sign">${t('Обнимаю. Я из 2036','Hugs. Me from 2036')}</p>
  </div>
- ${sent?`<button class="btn" data-a="img">Сохранить картинкой</button>
-  <button class="btn alt" data-a="share">Позвать друга написать своё</button>
-  <button class="btn alt" data-a="new">Написать новое письмо</button>
-  <p class="lock">Отправленное письмо уже не поправить — зато можно написать новое.</p><p class="same" id="same" hidden></p>`
- :`<h2>Добавить строчку</h2>
+ ${sent?`<button class="btn" data-a="img">${t('Сохранить картинкой','Save as a picture')}</button>
+  <button class="btn alt" data-a="share">${t('Позвать друга написать своё','Invite a friend to write theirs')}</button>
+  <button class="btn alt" data-a="new">${t('Написать новое письмо','Write a new letter')}</button>
+  <p class="lock">${t('Отправленное письмо уже не поправить — зато можно написать новое.','A sent letter can\'t be edited, but you can write a new one.')}</p><p class="same" id="same" hidden></p>`
+ :`<h2>${t('Добавить строчку','Add a line')}</h2>
   ${[...new Set(TOPICS.map(t=>t.g))].map(g=>{const ts=TOPICS.filter(t=>t.g===g&&!used.has(t.id));return ts.length?`<div class="grp">${g}</div><div class="add">${ts.map(t=>`<button data-add="${t.id}">+ ${esc(t.t)}</button>`).join('')}</div>`:''}).join('')}
-  <div class="add"><button class="own" data-add="own">+ Своя строчка</button></div>
-  <h2>Когда прислать письмо?</h2>
+  <div class="add"><button class="own" data-add="own">+ ${t('Своя строчка','My own line')}</button></div>
+  <h2>${t('Когда прислать письмо?','When should the letter arrive?')}</h2>
   <div class="when">${WHEN.map(([k,n])=>`<button class="${L.when===k?'on':''}" data-when="${k}">${n}</button>`).join('')}</div>
   ${L.when==='own'?`<input type="date" id="dt" min="${minDate()}" max="2036-12-31" value="${esc(L.date)}">`:''}
-  <p class="muted">${L.when==='own'&&!L.date?'Выбери день.':'Придёт '+fmt(due)+'.'} Письмо видишь только ты.</p>
-  <button class="btn" data-a="send" ${filled().length&&(L.when!=='own'||L.date)?'':'disabled'}>Отправить в будущее</button>
-  ${filled().length?'<button class="btn alt" data-a="img">Сохранить картинкой</button>':''}`}
- <p class="note">Примеры — из сигналов сада Декодера будущего и игр. Авторская методология Ольги Ерёминой. <a href="/">Лаборатория «Архитектура человека»</a></p>`;
+  <p class="muted">${L.when==='own'&&!L.date?t('Выбери день.','Choose a day.'):t('Придёт ','Arrives on ')+fmt(due)+'.'} ${t('Письмо видишь только ты.','Only you see the letter.')}</p>
+  <button class="btn" data-a="send" ${filled().length&&(L.when!=='own'||L.date)?'':'disabled'}>${t('Отправить в будущее','Send to the future')}</button>
+  ${filled().length?'<button class="btn alt" data-a="img">'+t('Сохранить картинкой','Save as a picture')+'</button>':''}`}
+ <p class="note">${t('Примеры — из сигналов сада Декодера будущего и игр. Авторская методология Ольги Ерёминой.','Examples come from Future Decoder garden signals and games. An original methodology by Olga Eremina.')} <a href="${t('/','/en/')}">${t('Лаборатория «Архитектура человека»','The online lab')}</a></p>`;
  app.querySelectorAll('textarea').forEach(grow);
 }
 function grow(t){t.style.height='34px';t.style.height=Math.max(34,Math.ceil(t.scrollHeight/34)*34)+'px'}
@@ -193,10 +197,10 @@ app.addEventListener('click',e=>{
  if(a==='send')send();
  else if(a==='img')img();
  else if(a==='new'){L={lines:[],when:'1y',date:'',sent:null};store();render();window.scrollTo(0,0)}
- else if(a==='share'){const url='https://t.me/'+BOT+'?start=from_pismo',msg='Пишу письмо себе из 2036 года. Попробуй тоже: бот пришлёт его тебе в выбранный день.';
+ else if(a==='share'){const url='https://t.me/'+BOT+'?start=from_pismo',msg=t('Пишу письмо себе из 2036 года. Попробуй тоже: бот пришлёт его тебе в выбранный день.','I\'m writing a letter to myself from 2036. Try it too: the bot will send it to you on the day you choose.');
   if(TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(msg));return}
-  if(navigator.share){navigator.share({title:'Письмо себе из 2036',text:msg,url}).catch(()=>{});return}
-  navigator.clipboard&&navigator.clipboard.writeText(msg+' '+url);b.textContent='Ссылка скопирована'}
+  if(navigator.share){navigator.share({title:t('Письмо себе из 2036','A letter to myself from 2036'),text:msg,url}).catch(()=>{});return}
+  navigator.clipboard&&navigator.clipboard.writeText(msg+' '+url);b.textContent=t('Ссылка скопирована','Link copied')}
 });
 function send(){
  const due=dueDate(),k=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
@@ -211,7 +215,7 @@ async function img(){
  const W=1080,P=80,LH=56,cv=document.createElement('canvas'),c=cv.getContext('2d');
  const rows=[];c.font='500 46px Caveat';
  const wrap=(txt,font,color)=>{c.font=font;const words=txt.split(' ');let line='';for(const w of words){const t=line?line+' '+w:w;if(c.measureText(t).width>W-2*P-(rows.length<4?300:0)&&line){rows.push([line,font,color]);line=w}else line=t}if(line)rows.push([line,font,color])};
- wrap('Привет! Пишу тебе из 2036 года.','700 52px Caveat','#1d3a8a');rows.push(['','',''] );
+ wrap(t('Привет! Пишу тебе из 2036 года.','Hi! I\'m writing to you from 2036.'),'700 52px Caveat','#1d3a8a');rows.push(['','',''] );
  for(const l of filled()){wrap((leadOf(l).trim()+' '+(l.text||'').trim()).replace(/[.!…]?$/,'.'),'500 46px Caveat','#1d3a8a')}
  rows.push(['','','']);
  const H=Math.max(1350,P*2+120+rows.length*LH+140);cv.width=W;cv.height=H;
@@ -222,32 +226,32 @@ async function img(){
  c.fillStyle='#fff';c.fillRect(0,0,sw,sh);c.fillStyle='#fffaf0';for(let x=0;x<=sw;x+=14){[0,sh].forEach(y=>{c.beginPath();c.arc(x,y,6,0,7);c.fill()})}for(let y=0;y<=sh;y+=14){[0,sw].forEach(x=>{c.beginPath();c.arc(x,y,6,0,7);c.fill()})}
  c.fillStyle='#f6c94a';c.fillRect(12,12,sw-24,(sh-24)*.55);c.fillStyle='#2f8f5a';c.fillRect(12,12+(sh-24)*.55,sw-24,(sh-24)*.45);
  c.fillStyle='#fff6d5';c.beginPath();c.arc(sw/2,62,24,0,7);c.fill();
- c.fillStyle='#7a4a00';c.font='800 13px "Fira Sans",Arial';c.textAlign='center';c.fillText('ПОЧТА БУДУЩЕГО',sw/2,32);
+ c.fillStyle='#7a4a00';c.font='800 13px "Fira Sans",Arial';c.textAlign='center';c.fillText(t('ПОЧТА БУДУЩЕГО','FUTURE POST'),sw/2,32);
  c.fillStyle='#fff';c.font='800 34px "Fira Sans",Arial';c.fillText('2036',sw/2,sh-24);c.restore();
  // штемпель
  if(L.sent){c.save();c.translate(W-200,250);c.rotate(-.25);c.strokeStyle='rgba(36,75,200,.6)';c.lineWidth=4;c.beginPath();c.arc(0,0,80,0,7);c.stroke();
-  c.fillStyle='rgba(36,75,200,.75)';c.textAlign='center';c.font='800 18px "Fira Sans",Arial';c.fillText('ДЕКОДЕР',0,-14);c.fillText('БУДУЩЕГО',0,8);c.font='600 15px "Fira Sans",Arial';c.fillText(L.sent.d,0,34);c.restore()}
+  c.fillStyle='rgba(36,75,200,.75)';c.textAlign='center';c.font='800 18px "Fira Sans",Arial';c.fillText(t('ДЕКОДЕР','FUTURE'),0,-14);c.fillText(t('БУДУЩЕГО','DECODER'),0,8);c.font='600 15px "Fira Sans",Arial';c.fillText(L.sent.d,0,34);c.restore()}
  c.textAlign='left';let y=P+120;
  for(const [t,f,col] of rows){if(t){c.font=f;c.fillStyle=col;c.fillText(t,P,y)}y+=LH}
- c.font='700 50px Caveat';c.fillStyle='#1d3a8a';c.textAlign='right';c.fillText('Обнимаю. Я из 2036',W-P,y+10);
- c.textAlign='left';c.font='500 26px "Fira Sans",Arial';c.fillStyle='#8a7a5a';c.fillText('Напиши своё: t.me/'+BOT,P,H-40);
- showImg(cv,'pismo-iz-2036.png','Письмо себе из 2036. Напиши своё: https://t.me/'+BOT+'?start=from_pismo');
+ c.font='700 50px Caveat';c.fillStyle='#1d3a8a';c.textAlign='right';c.fillText(t('Обнимаю. Я из 2036','Hugs. Me from 2036'),W-P,y+10);
+ c.textAlign='left';c.font='500 26px "Fira Sans",Arial';c.fillStyle='#8a7a5a';c.fillText(t('Напиши своё: t.me/','Write yours: t.me/')+BOT,P,H-40);
+ showImg(cv,t('pismo-iz-2036.png','letter-from-2036.png'),t('Письмо себе из 2036. Напиши своё: ','A letter to myself from 2036. Write yours: ')+'https://t.me/'+BOT+'?start=from_pismo');
  ev('img');
 }
 function showImg(cv,name,text){
- if(TG){const st=document.createElement('div');st.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:99;background:#161819;color:#fff;border-radius:14px;padding:14px 16px;font-weight:600;text-align:center';st.textContent='Отправляю картинку тебе в чат с ботом…';document.body.appendChild(st);
+ if(TG){const st=document.createElement('div');st.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:99;background:#161819;color:#fff;border-radius:14px;padding:14px 16px;font-weight:600;text-align:center';st.textContent=t('Отправляю картинку тебе в чат с ботом…','Sending the picture to your chat with the bot…');document.body.appendChild(st);
   fetch(API+'/pic',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({init:TG.initData,img:cv.toDataURL('image/jpeg',.9),cap:text})}).then(r=>r.json()).then(j=>{
-   if(j.ok){st.textContent='Готово: картинка в чате с ботом. Её можно сохранить или переслать.';setTimeout(()=>st.remove(),4000)}
+   if(j.ok){st.textContent=t('Готово: картинка в чате с ботом. Её можно сохранить или переслать.','Done: the picture is in your chat with the bot. You can save it or forward it.');setTimeout(()=>st.remove(),4000)}
    else{st.remove();showImgPlain(cv,name,text)}}).catch(()=>{st.remove();showImgPlain(cv,name,text)});return}
  showImgPlain(cv,name,text)}
 function showImgPlain(cv,name,text){
  const url=cv.toDataURL('image/png'),o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(20,20,20,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px';
- o.innerHTML=`<img src="${url}" alt="Письмо из 2036" style="max-height:68vh;max-width:100%;border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,.4)">
- <p style="color:#fff;margin:0;font-size:15px;text-align:center">Нажми на картинку и удерживай, чтобы сохранить</p>
- <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a href="${url}" download="${name}" style="background:#fff;color:#161819;border-radius:12px;padding:10px 16px;font-weight:700;text-decoration:none">Скачать</a>
- <button data-sh style="background:#f2b81c;color:#161819;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700">Поделиться</button>
- <button data-x style="background:none;color:#fff;border:2px solid #fff;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700">Закрыть</button></div>`;
+ o.innerHTML=`<img src="${url}" alt="${t('Письмо из 2036','Letter from 2036')}" style="max-height:68vh;max-width:100%;border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,.4)">
+ <p style="color:#fff;margin:0;font-size:15px;text-align:center">${t('Нажми на картинку и удерживай, чтобы сохранить','Press and hold the picture to save it')}</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a href="${url}" download="${name}" style="background:#fff;color:#161819;border-radius:12px;padding:10px 16px;font-weight:700;text-decoration:none">${t('Скачать','Download')}</a>
+ <button data-sh style="background:#f2b81c;color:#161819;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700">${t('Поделиться','Share')}</button>
+ <button data-x style="background:none;color:#fff;border:2px solid #fff;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700">${t('Закрыть','Close')}</button></div>`;
  document.body.appendChild(o);
  o.querySelector('[data-x]').onclick=()=>o.remove();
  const sh=o.querySelector('[data-sh]');
@@ -255,7 +259,8 @@ function showImgPlain(cv,name,text){
   if(navigator.canShare&&navigator.canShare({files:[f]}))sh.onclick=()=>navigator.share({files:[f],text}).catch(()=>{});
   else sh.remove()},'image/png');
 }
-ev('open');render();if(L.sent)showSame(document.getElementById('same'),'pismo','',uid(),'написали письмо себе в будущее','');
+ev('open');render();if(L.sent)showSame(document.getElementById('same'),'pismo','',uid(),t('написали письмо себе в будущее','wrote a letter to their future self'),'');
 </script>
+<script>if(FD_EN)document.title='A letter to myself from 2036';</script>
 </body>
 </html>

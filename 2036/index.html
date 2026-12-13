@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<script>if(new URLSearchParams(location.search).get('lang')==='en')location.replace('en.html'+location.search+location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -129,6 +130,7 @@ textarea,input[type=text]{font:inherit;width:100%;border:2px solid var(--line);b
 .otl{border-left:4px solid var(--line);margin:12px 0 16px 10px;padding-left:16px}.oy{position:relative;margin:0 0 14px}.oy::before{content:'';position:absolute;left:-26px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--blue)}.oy b{font-size:20px}.oy p{margin:2px 0 0}.oy.now::before{background:var(--sun,#f2b81c)}
 .oanc{background:#244bc8;color:#fff;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.18);margin-top:8px}.oy1{padding:14px 16px;font-size:17px;line-height:1.35}.oy1 b{display:block;font-size:24px;margin-bottom:4px}.oq{background:rgba(0,0,0,.22);padding:12px 16px;font-size:16px;line-height:1.3;font-weight:600}
 .same{background:#fff3cf;border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:600}
+.rv.fr{border-left:4px solid var(--c)}.rv.fr .x{font-weight:600}
 </style>
 <script src="/botbar.js" defer></script>
 <script src="/own.js?v=1" data-sel=".o[data-act=&quot;opt&quot;]" defer></script>
@@ -248,6 +250,18 @@ function showImg(cv,name,text){
 }
 const path=(ids,ord=[0,1,2])=>ord.map((i,slot)=>[YEARS[slot],sById[ids[i]]]);
 const myIds=()=>YEARS.map(y=>ST.pick[y]);
+const enc=o=>encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o)))));
+const dec=q=>{try{return JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(q)))))}catch(e){return null}};
+function myCode(){const my={};Object.keys(ST.my).forEach(k=>{if(ST.my[k].trim())my[k]=ST.my[k].slice(0,200)});const o={d:ST.d,s:myIds(),o:ST.ord,m:my,n:(ST.name||'').slice(0,30)};if(ST.tok)o.t=ST.tok;return o}
+function match(F){const same=F.d===ST.d,me=path(myIds(),ST.ord),fr=path(F.s,F.o||[0,1,2]);
+ const sameSteps=me.filter(([y,o],j)=>o.id===fr[j][1].id).length,sameW=me.filter(([y,o],j)=>o.w===fr[j][1].w).length;
+ return {same,me,fr,sameSteps,sameW,score:same?Math.round((sameSteps*2+sameW)/9*100):Math.round(sameW/3*60)}}
+// автор ссылки получает в боте сверку, когда близкий прошёл его проект (только если автор делился из Telegram)
+const API=BOTAPI.replace('/open','');
+function pairTok(){if(!TGW||ST.tok||ST.tokReq)return;ST.tokReq=1;fetch(API+'/pair',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({init:TGW.initData})}).then(r=>r.json()).then(j=>{if(j.ok)ST.tok=j.t}).catch(()=>{})}
+function pairDone(){const F=ST.friend;if(!F||!F.t||ST.pairSent)return;ST.pairSent=1;const m=match(F),me=myCode();delete me.t;const fr=Object.assign({},F);delete fr.t;
+ const url='https://lab.futuredecoder.org/2036/?'+(window.FD_EN?'lang=en&':'')+'f='+enc(me)+'&me='+enc(fr);
+ try{fetch(API+'/pairdone',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({t:F.t,n:ST.name||'',title:dById[F.d].t,pct:m.score,url,lang:window.FD_EN?'en':'ru'})})}catch(e){}}
 const ACT={
  own:()=>{ev('own');go(ST.own.sp?'own_d':'own_sp')},
  osp:v=>{if(ST.own.sp!==v)ST.own={sp:v,dream:'',steps:{},i:0,seed:[0,0,0]};ownSave();go('own_d')},
@@ -268,7 +282,7 @@ const ACT={
  dream:v=>{ST.d=v;ev('dream',v);go('dream')},
  back:()=>{ST.i=0;ST.pick={};ST.shown=false;ST.ord=[0,1,2];ST.my={};go('step')},
  opt:v=>{ST.pick[YEARS[ST.i]]=v;ST.shown=true;render();const r=app.querySelector('.rv');if(r)setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),60)},
- next:()=>{ST.shown=false;if(ST.i<2){ST.i++;go('step')}else{ev('finish',ST.d);go('tl')}},
+ next:()=>{ST.shown=false;if(ST.i<2){ST.i++;go('step')}else{ev('finish',ST.d);pairDone();go('tl')}},
  ed:v=>{ST.edit=+v;render();const t=app.querySelector('[data-in=edtxt]');if(t)t.focus()},
  edsave:()=>{ev('edit',ST.d);const t=app.querySelector('[data-in=edtxt]');ST.my[ST.edit]=t?t.value:'';ST.edit=null;render()},
  edreset:v=>{delete ST.my[+v];ST.edit=null;render()},
@@ -276,8 +290,8 @@ const ACT={
  mv:v=>{const[a,b]=v.split(',').map(Number);[ST.ord[a],ST.ord[b]]=[ST.ord[b],ST.ord[a]];render()},
  again:()=>ACT.back(),
  other:()=>go('spheres'),
- share:()=>{ev('share',ST.d);const nm=app.querySelector('[data-in=name]');if(nm)ST.name=nm.value;const my={};Object.keys(ST.my).forEach(k=>{if(ST.my[k].trim())my[k]=ST.my[k].slice(0,200)});const d={d:ST.d,s:myIds(),o:ST.ord,m:my,n:ST.name.slice(0,30)};
-  const code=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d)))));
+ share:()=>{ev('share',ST.d);const nm=app.querySelector('[data-in=name]');if(nm)ST.name=nm.value;
+  const code=enc(myCode());
   const url=location.href.split(/[?#]/)[0]+'?f='+code;
   const msg=`Вот мой путь к проекту «${Dr().t}» в 2036 году. Пройди этот же проект — посмотрим, как ты видишь эту картинку и где мы совпадаем.`;
   const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
@@ -375,10 +389,10 @@ step:()=>{const y=YEARS[ST.i],os=opts(ST.d,y),p=ST.pick[y],first=ST.i===2;
 <div class="anchor" style="--c:${WORLD[pw][1]}"><div class="atop">${po?'':`<span class="ai" style="background-image:url(${Dr().img})"></span>`}<div class="ab"><div class="k">${po?'Твой шаг · '+py:'Твоя цель · 2036'}</div><div class="at">${po?po.t:Dr().t}</div>${po?'':`<div class="ad">${Dr().d}</div>`}</div></div><div class="aq"><span class="ar">↓</span><span>${first?'С чего всё начинается в <b>2027</b> году?':'Что должно произойти раньше, в <b>'+y+'</b> году, чтобы это случилось?'}</span></div></div>
 <h3 class="pick">Выбери шаг, который ${po?'ведёт к шагу':'ведёт к цели'} наверху</h3>
 <div class="opts">${os.map(o=>`<button class="o ${p===o.id?'on':''}" style="--c:${WORLD[o.w][1]}" data-act="opt" data-v="${o.id}" aria-pressed="${p===o.id}"><span class="th" style="background-image:url(${D.find(x=>x.sp===Dr().sp&&x.w===o.w)?.img||Dr().img})"></span><span class="tx">${w(o.w)}<span class="t">${o.t}</span>${cost(o.c)}</span></button>`).join('')}</div>
-${ST.shown?(()=>{const o=sById[p],s=G[o.s];return `<div class="rv"><div class="good"><b>Уже хорошо:</b> ${lc(o.g)}.</div>
+${ST.shown?(()=>{const o=sById[p],s=G[o.s],F=ST.friend,fo=F&&F.d===ST.d?sById[F.s[ST.i]]:null;return `${fo?`<div class="rv fr" style="--c:${WORLD[fo.w][1]}"><div class="lbl">${fo.id===o.id?'Совпало. ':''}${F.n?'Выбор: '+esc(F.n):'Выбор твоего близкого человека'}</div><div class="x">${fo.t}</div></div>`:''}<div class="rv"><div class="good"><b>Уже хорошо:</b> ${lc(o.g)}.</div>
 <span class="mat m${o.m}">Такой шаг: ${lc(MAT[o.m][0])}</span><div class="src">Уже есть в мире:</div>${sigBox(s)}</div>
 <button class="btn" data-act="next">${first?'Дальше':'Ещё шаг назад, в '+YEARS[ST.i+1]}</button>`})():''}`},
-tl:()=>{const d=Dr(),PT=path(myIds(),ST.ord),prob=Math.round(PT.reduce((a,[,o])=>a+MAT[o.m][1],0)/3),
+tl:()=>{pairTok();const d=Dr(),PT=path(myIds(),ST.ord),prob=Math.round(PT.reduce((a,[,o])=>a+MAT[o.m][1],0)/3),
   bold=PT.reduce((a,b)=>b[1].m>a[1].m?b:a),cnt={};PT.forEach(([,o])=>cnt[o.w]=(cnt[o.w]||0)+1);
   const used=ORDER.filter(k=>cnt[k]),other=used.filter(k=>k!==d.w),
   kind=prob>=75?['Надёжный путь','Почти каждый шаг опирается на то, что уже стало привычным.']:prob>=58?['Смелый путь','Часть шагов — на том, что быстро растёт прямо сейчас.']:['Путь первопроходца','Ты опираешься на то, что пока есть у немногих. Тем ценнее начать раньше.'],
@@ -416,9 +430,7 @@ ${easiest.id!==PT[2][1].id?`<p>Если хочется начать совсем
 <button class="btn alt" data-act="again">Другой путь к этому проекту</button>
 <button class="btn alt" data-act="other">Другая сфера</button>
 <p class="note">Проходимость — игровая оценка, не прогноз. Рисунки — черновики в стиле лаборатории.</p>`},
-cmp:()=>{const F=ST.friend,fd=dById[F.d],md=Dr(),same=F.d===ST.d,me=path(myIds(),ST.ord),fr=path(F.s,F.o||[0,1,2]);
- const sameSteps=me.filter(([y,o],j)=>o.id===fr[j][1].id).length,sameW=me.filter(([y,o],j)=>o.w===fr[j][1].w).length;
- const score=same?Math.round((sameSteps*2+sameW)/9*100):Math.round(sameW/3*60);
+cmp:()=>{const F=ST.friend,fd=dById[F.d],md=Dr(),{same,me,fr,sameSteps,sameW,score}=match(F);
  const fn=esc(F.n||'Близкий человек'),mn=esc(ST.name||'Ты');
  const col=(t,dd,pt,e,th)=>`<div class="col"><img class="art" src="${dd.img}" alt=""><h3>${t}: ${dd.t}</h3><div class="tl">${[2,1,0].map(slot=>{const[y,o]=pt[slot];return `<div class="st" style="--c:${WORLD[o.w][1]}"><div class="y">${y} · ${LN(o.w)}</div><div class="x">${o.t}</div></div>`}).join('')}</div></div>`;
  const diff=me.map(([y,o],j)=>[y,o,fr[j][1]]).filter(([y,a,b])=>a.id!==b.id);
@@ -432,7 +444,8 @@ cmp:()=>{const F=ST.friend,fd=dById[F.d],md=Dr(),same=F.d===ST.d,me=path(myIds()
  Q.push('Какой один шаг 2027 года вы готовы сделать вдвоём?');
  return `<div class="hud"><span>Две картинки будущего</span></div>
 <h2>${same?'Один проект — две дороги':'Два разных проекта'}</h2>
-<div class="rv score"><div class="n">${score}%</div><p>совпадение ваших картинок будущего. ${same?`Одинаковых шагов: ${sameSteps} из 3, шагов из одной логики: ${sameW} из 3.`:`Шагов из одной логики: ${sameW} из 3.`} Это не оценка отношений, а повод поговорить.</p></div>
+<div class="rv score"><div class="n">${score}%</div><p>совпадение ваших картинок будущего. ${same?`Одинаковых шагов: ${sameSteps} из 3, шагов из одной логики: ${sameW} из 3.`:`Шагов из одной логики: ${sameW} из 3.`}</p></div>
+<div class="rv"><div class="lbl">Где вы совпали и где разошлись</div><div class="layers">${[0,1,2].map(j=>{const[y,a]=me[j],b=fr[j][1];return a.id===b.id?`<div class="ly"><b>${y} · совпадает</b>${a.t}</div>`:`<div class="ly"><b>${y} · по-разному</b>${mn}: ${a.t}<br>${fn}: ${b.t}</div>`}).join('')}</div></div>
 <div class="two">${col(fn,fd,fr)}${col(mn,md,me)}</div>
 ${same?`<div class="rv"><div class="lbl">Как устроен ваш общий проект</div><div class="layers">${LT.map((t,i)=>{const a=myL(i),b2=FL(i);return a===b2?`<div class="ly"><b>${t} · совпадает</b>${esc(a)}</div>`:`<div class="ly"><b>${t} · по-разному</b>${mn}: ${esc(a)}<br>${fn}: ${esc(b2)}</div>`}).join('')}</div></div>`:''}
 <div class="rv"><div class="lbl">Вопросы, чтобы обсудить вдвоём</div>${Q.map(q=>`<div class="q">${q}</div>`).join('')}</div>
@@ -440,5 +453,7 @@ ${same?`<div class="rv"><div class="lbl">Как устроен ваш общий
 <a class="btn alt" href="/" target="_blank" rel="noopener">Спроектировать вместе в лаборатории</a>`}
 };
 if(new URLSearchParams(location.search).get('v')==='logics'){ST.from='intro';ST.st='logics'}
+(()=>{const q=new URLSearchParams(location.search).get('me'),M=q&&dec(q);if(!M||!ST.friend||!dById[M.d])return;
+ ST.d=M.d;ST.sp=dById[M.d].sp;YEARS.forEach((y,i)=>ST.pick[y]=M.s[i]);ST.ord=M.o||[0,1,2];ST.my=M.m||{};ST.name=M.n||'';ST.shown=true;ST.i=2;ST.st='cmp'})();
 render();
 </script></body></html>

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worlds 2036 · Future Decoder</title>
+<meta name="description" content="Sixteen scenarios for 2036: choose a world, answer a couple of questions and find out where you are in it and which step to start with.">
+<link rel="canonical" href="https://lab.futuredecoder.org/miry/">
+<meta property="og:title" content="Worlds 2036: where are you in this future?">
+<meta property="og:description" content="Choose a world of 2036, answer a couple of questions and find out your type and first step. Play it and compare with a friend.">
+<meta property="og:image" content="https://lab.futuredecoder.org/2036/hero.webp">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "de40836b4b2743108a9ba81513f20f13"}'></script>
+<script src="/lang.js"></script>
+<script src="/botbar.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тёплый, разговорный, как ведущая игры
+   IDEA: doors into the worlds of 2036, cards from the Decoder deck
+   PICTURE: an evening house with windows; each world has its own door and its own colour
+   COLOUR+TYPE: «Radiance»: purple sky, orange, yellow; Fira Sans
+   LAYOUT: one column, screens replace each other */
+:root{color-scheme:light dark;--bg:light-dark(#f4efff,#17122b);--card:light-dark(#fff,#221b3d);--ink:light-dark(#1d1636,#f3eefe);--mute:light-dark(#5d5478,#b8aed6);--sky:#4b2fa6;--or:#f08a24;--ye:#f7c632;--line:light-dark(#e2d9fb,#3a3160);--CS:#244bc8;--DS:#7a4fd8;--CZ:#c46a10;--DZ:#2f8f5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.08;text-wrap:balance;margin:0 0 12px}h1{font-size:clamp(30px,6vw,44px);font-weight:800}h2{font-size:clamp(22px,4.5vw,30px);font-weight:800}
+p{margin:0 0 12px}.mute{color:var(--mute);font-size:15px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(16px,4vw,40px) max(4vw,14px) 60px}
+.btn{font:600 17px "Fira Sans",sans-serif;min-height:48px;padding:12px 22px;border-radius:14px;border:2px solid var(--sky);background:var(--sky);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.btn:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,label:focus-within{outline:3px solid var(--ye);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.scr{display:none}.scr.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.hero{background:linear-gradient(160deg,#2a1a6e,#6a3fc4 65%,#f08a24);color:#fff;border-radius:24px;padding:clamp(20px,5vw,40px);margin-bottom:18px}
+.hero p{color:#efe8ff}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.door{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;min-height:170px;padding:16px;border-radius:90px 90px 16px 16px;color:#fff;font-weight:800;font-size:19px;line-height:1.15;position:relative;box-shadow:0 8px 24px rgba(40,20,100,.18)}
+.door small{font-weight:400;font-size:14px;opacity:.9;margin-top:6px}
+.door::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.85}
+.door:focus-visible{outline:3px solid var(--ye);outline-offset:3px}
+</style>
+<section id="s-doors" class="scr on">
+  <div class="hero">
+    <h1>Worlds 2036</h1>
+    <p>Four worlds and twelve shifts: how life might change in ten years. Choose a door, answer a couple of questions and see where you are in this world and what you can do right now.</p>
+    <div class="row"><a class="btn" href="/2036/?lang=en" style="background:#fff;color:#2a1a6e;border-color:#fff">Skip</a><span style="font-size:15px;color:#efe8ff">and go straight to «My project 2036»</span></div>
+  </div>
+  <div class="doors" id="doors"></div>
+  <p class="mute" style="margin-top:16px">«Future Decoder». Your answers stay on your screen: we only count how many people chose the same type.</p>
+</section>
+
+<style>
+.card{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 10px 40px rgba(60,30,140,.15)}
+.scene{display:block;width:100%;height:auto}
+.in{padding:clamp(18px,4vw,32px)}
+.stage{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:15px;background:light-dark(#fff4d6,#3a2f12);color:light-dark(#7a5200,#f7c632);border-radius:999px;padding:6px 14px;margin-bottom:14px}
+.dots{display:inline-flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.25}.dots i.on{opacity:1}
+.news{border-left:4px solid var(--or);padding:4px 0 4px 14px;margin:14px 0;font-weight:600}
+.art{margin:14px 0;position:relative;max-width:560px}.art .fk{display:block;font:400 12px "Fira Sans",sans-serif;color:var(--mute);margin-top:4px}
+.art.paper{font:700 clamp(20px,3.6vw,26px)/1.2 Georgia,"Times New Roman",serif;border-top:3px double var(--ink);border-bottom:1px solid var(--ink);padding:10px 0}
+.art.paper i{display:block;font:italic 400 13px Georgia,serif;color:var(--mute);margin-bottom:4px}
+.art.chat{background:light-dark(#e3f6dd,#1f3a24);border-radius:4px 18px 18px 18px;padding:10px 14px;max-width:440px}
+.art.chat b,.art.push b,.art.job b,.art.notice b,.art.receipt b{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:2px}
+.art.push{background:light-dark(#f2f2f4,#2c2c36);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:440px}
+.art.receipt{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;background:light-dark(#fffdf5,#262219);border:1px dashed var(--mute);padding:12px 14px;max-width:380px}
+.art.job{border:1px solid var(--line);border-left:6px solid var(--or);border-radius:10px;padding:12px 14px;background:var(--card)}
+.art.notice{background:#fff3a6;color:#2a2410;padding:14px 16px;transform:rotate(-1deg);box-shadow:0 6px 14px rgba(0,0,0,.15);max-width:420px}
+.art.notice b{color:#6b5a10}.art.notice .fk{color:#6b5a10}
+.who{display:flex;gap:14px;align-items:flex-start;background:light-dark(#f6f1ff,#2a2148);border-radius:18px;padding:14px 16px;margin:10px 0}
+.who .av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+</style>
+<section id="s0" class="scr"><div class="card" id="intro"></div></section>
+
+<style>
+.step{font-size:14px;color:var(--mute);margin-bottom:4px}
+.wname{font-weight:800;color:var(--sky);margin-bottom:12px;font-size:18px}
+.q{background:var(--card);border-radius:18px;padding:18px;margin:0 0 12px;border:1px solid var(--line)}
+.q b{display:block;margin-bottom:4px}
+.q input[type=range]{width:100%;height:44px;accent-color:var(--sky)}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute)}
+.val{float:right;font-weight:800;font-size:22px;color:var(--sky)}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin:8px 0;cursor:pointer;background:var(--card);min-height:48px}
+.opt input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--sky)}
+.opt small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.opt:has(input:checked){border-color:var(--sky);background:light-dark(#efe9ff,#2c2350)}
+textarea{width:100%;min-height:110px;font:16px/1.5 "Fira Sans",sans-serif;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
+.more{margin-top:22px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--card)}.more summary{cursor:pointer;font-weight:600;min-height:28px}
+details.fold{border-top:1px solid var(--line);padding:10px 0}details.fold summary{cursor:pointer;font-weight:800;font-size:19px;min-height:32px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.sub{margin-top:28px}
+</style>
+<section id="s1" class="scr">
+  <div class="step">Step 1 of 2</div><div class="wname" data-wname></div>
+  <h2>How does this world touch you?</h2>
+  <p class="mute">Five sliders. Move them as you feel; there are no right answers.</p>
+  <div id="sliders"></div>
+  <div class="nav"><button class="btn ghost" data-go="0">Back</button><button class="btn" data-go="2">Next</button></div>
+</section>
+
+<section id="s2" class="scr">
+  <div class="step">Step 2 of 2</div><div class="wname" data-wname></div>
+  <h2>What of this do you already have today?</h2>
+  <p class="mute">Tick everything that’s about you. Each sign is something already happening in the world.</p>
+  <div id="marks"></div>
+  <h2 class="sub" id="priceQ"></h2>
+  <div id="price"></div>
+  <details class="more"><summary>Two more questions, if you like</summary>
+  <h3>Where would this world affect you most?</h3>
+  <div id="spheres"></div>
+  <h3>Your thought</h3>
+  <p class="mute" id="openQ"></p>
+  <textarea id="own" placeholder="A few words are fine. The text doesn’t go anywhere."></textarea>
+  </details>
+  <div class="nav"><button class="btn ghost" data-go="1">Back</button><button class="btn" data-go="3">Show the result</button></div>
+</section>
+
+<style>
+.res{background:var(--card);border-radius:24px;padding:clamp(18px,4vw,32px);box-shadow:0 10px 40px rgba(60,30,140,.15)}
+.type{font-size:clamp(34px,7vw,52px);font-weight:800;line-height:1.05;color:var(--sky);margin:4px 0 10px}
+.meter{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:10px 0}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ye),var(--or))}
+.ins{border-radius:16px;padding:14px 16px;margin:12px 0;background:light-dark(#fff4e6,#33240f)}
+.ins.logic{color:#fff}
+.sph{border-left:4px solid var(--sky);padding:4px 0 4px 14px;margin:10px 0}
+.quote{font-style:italic;border-radius:16px;padding:14px 16px;background:light-dark(#efe9ff,#2c2350);margin:12px 0}
+.sig{font-size:15px;border-top:1px solid var(--line);padding:10px 0}.sig a{color:var(--sky);overflow-wrap:anywhere}
+.friend{border:2px dashed var(--or);border-radius:16px;padding:14px 16px;margin:14px 0}
+.toast{font-size:14px;color:var(--mute);min-height:20px;overflow-wrap:anywhere}
+h3{font-size:21px;margin:22px 0 8px;line-height:1.15}
+</style>
+<section id="s3" class="scr"><div class="res" id="result"></div></section>
+
+</div>
+<script>
+{
+let code='',R=null;
+const nm=x=>/^World /.test(x.t)?x.t+' · 2036':'World 2036: '+x.t;
+const API='https://futuredecoder-bot.futuredecoder.workers.dev';
+const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
+function uid(){if(TG&&TG.initDataUnsafe.user)return 'tg'+TG.initDataUnsafe.user.id;try{let u=localStorage.getItem('fd-uid');if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('fd-uid',u)}return u}catch(e){return 'anon'}}
+function ev(e,s){try{fetch(API+'/ev',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({g:'miry',e,s:s||'',u:uid()})}).catch(()=>{})}catch(x){}}
+const SG=(n,p,src,u)=>({n,p,src,u});
+const S={
+  chats:SG('The building chat','A third of people already talk to neighbours in building chats.','KP.RU poll','https://www.kp.ru/daily/27742/5170107/'),
+  ai78:SG('Neural networks are like a calculator','Most people online have already used neural networks, and more than half use them every week.','VCIOM, via Unisender','https://www.unisender.com/ru/blog/news/rossiyane-stali-chashhe-polzovatsya-nejrosetyami-58-delayut-eto-minimum-raz-v-nedelyu/'),
+  alive:SG('«A bureau of living people»','People replaced by neural networks open a paid service of live human contact.','Future Decoder garden · SIG-2026-009','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-009'),
+  timebank:SG('Trading help','Neighbours and friends keep a record of hours of mutual help: today you helped, tomorrow you’ll be helped.','Future Decoder garden · sphere «Family»','https://www.caretrialog.de/natuerlich-gemeinsam-mehr-miteinander-als-nebeneinander-leben'),
+  lonely:SG('Loneliness is a market','The loneliness business is thriving, and the key skill is becoming telling the living from the generated.','Future Decoder garden · SIG-2026-041','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-041'),
+  ai:SG('AI at work','Half of job seekers have already solved work tasks with neural networks, and one in four does so regularly.','Kontur, September 2026 poll','https://kontur.ru/press/news/88750-nejroseti_dlya_raboty'),
+  aioff:SG('The right to switch off AI','Parents demand the right to switch off AI in school search, and school boards are discussing a moratorium.','Future Decoder garden · SIG-2026-042','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-042'),
+  open:SG('Open models at home','Open-weight models are downloaded by millions: people run them on their own machines and don’t depend on one company.','Future Decoder garden · SIG-2026-004','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-004'),
+  aidinner:SG('AI decides what’s for dinner','People increasingly ask AI what to cook from what they have.','retail.ru, citing Samokat data','https://www.retail.ru/news/samokat-rossiyane-vsye-chashche-sprashivayut-u-ii-chto-prigotovit-na-uzhin-16-iyunya-2026-278907/'),
+  bots:SG('There are more bots online than people','Bots made up 53% of web traffic in 2025, people 47%.','Thales Bad Bot Report 2026','https://futuredecoder.org/materialy/signaly/2026-12/sig-2026-051'),
+  reviews:SG('People trust reviews, even though they’re faked','84% of people trust reviews, even though about a third of reviews are fake.','Omnisend · SIG-2026-054','https://futuredecoder.org/materialy/signaly/2026-12/sig-2026-054'),
+  human:SG('The «I’m human» check','18 million people have confirmed they are real people; dating and e-signature services are adding such a check.','Computerworld · SIG-2026-053','https://futuredecoder.org/materialy/signaly/2026-12/sig-2026-053'),
+  local:SG('Local is trusted more','Local democracy is praised almost twice as often as national democracy, and this is linked to trust in neighbours.','Gallup · SIG-2026-061','https://futuredecoder.org/materialy/signaly/2026-12/sig-2026-061'),
+  promises:SG('Authenticity is kept promises','31% don’t trust AI content at all; reliability is judged by promises kept.','Emplifi · SIG-2026-060','https://futuredecoder.org/materialy/signaly/2026-12/sig-2026-060'),
+  broker:SG('Investing from your phone','Tens of millions of people have a brokerage account, but only one in fifteen uses it regularly.','Moscow Exchange','https://www.moex.com/n105753'),
+  cash:SG('Back to cash','Some people again keep savings in cash: the amount of banknotes in hand grew noticeably in six months.','The Moscow Times','https://ru.themoscowtimes.com/2026/10/08/rossiyane-nachali-perevodit-sberezheniya-s-bankovskih-schetov-v-nalichnie-posle-blokirovok-kart-i-povisheniya-nalogov-a208084'),
+  pds:SG('Saving together with the state','Millions of people save in long-term programmes where the state tops up their contributions.','Vechernyaya Kazan, citing Bank of Russia data','https://www.evening-kazan.ru/ekonomika/news/kolichestvo-uchastnikov-pds-prevysilo-12-millionov-rossiyan'),
+  ib:SG('Residents decide where to spend','Residents themselves propose and choose projects for their courtyards and towns.','Participatory Budgeting Centre, NIFI','https://app-prod.xn--80apaohbc3aw9e.xn--p1ai/storage/326883/PetrovaIrina_08092026.pdf'),
+  kpk:SG('Borrowing from your own people','Hundreds of thousands of people join cooperatives to lend money to each other instead of to a bank.','Bank of Russia','https://www.cbr.ru/press/event/?id=28163'),
+  unicef:SG('Raising children together','A collection of practices where grandparents and services help parents raise children.','UNICEF','https://www.unicef.org/support-parenting'),
+  autosave:SG('Saving automatically','Automatic savings contributions from every salary have become ordinary practice for millions of working people.','Vanguard, How America Saves','https://corporate.vanguard.com/content/corporatesite/us/en/corp/articles/how-america-saves-2025-key-trends-insights.html'),
+  volunteers:SG('Millions of volunteers','Millions of people regularly help others as volunteers through online platforms.','HSE University','https://publications.hse.ru/pubs/share/direct/1166325240.pdf'),
+  self:SG('Working for yourself','The number of self-employed grows by a tenth every six months.','Federal Tax Service, via Tochka','https://allo.tochka.com/news/cislo-samozaniatyx-v-rossii'),
+  oecd:SG('The system hands out tasks','More and more companies let algorithms distribute and check work.','OECD','https://www.oecd.org/en/publications/how-widespread-is-algorithmic-management-in-workplaces_cda7a114-en/full-report.html'),
+  young:SG('The first job goes to AI','Where AI takes over tasks, young people find it harder and harder to get a first job.','Future Decoder garden · SIG-2026-005','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-005'),
+  carers:SG('The fight for carers','Ageing countries compete for medics and carers: care is becoming the most needed profession.','Future Decoder garden · SIG-2026-016','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-016'),
+  dcfight:SG('142 protests in a day','142 protests against data centres took place in one day: neighbours are blocking construction.','Future Decoder garden · SIG-2026-026','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-026'),
+  dcwater:SG('Water against data centres','About a quarter of the world’s data centres stand where water runs short for at least a month a year.','Future Decoder garden · SIG-2026-023','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-023'),
+  artai:SG('The adviser is an AI','One in five wealthy buyers already consults AI about investments; two years ago there were five times fewer.','Future Decoder garden · SIG-2026-002','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-002'),
+  agents:SG('Agents pay by themselves','Payment systems are building rules for AI agents that search, bargain and pay on a person’s behalf.','Future Decoder garden · SIG-2026-001','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-001'),
+  direct:SG('Buy from the maker','More than two thirds of collectors buy directly from artists, twice as many as two years ago.','Future Decoder garden · SIG-2026-046','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-046'),
+  glp:SG('Appetite under a doctor’s control','Appetite-suppressing drugs are bought three times as often as a year ago: diet is increasingly managed by a doctor.','CRPT, via Profile','https://profile.ru/?p=1847856'),
+  brain:SG('Upgrade your brain','Clinics sell «brain upgrade» programmes as a luxury retreat: neurodiagnostics and training.','Future Decoder garden · SIG-2026-011','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-011'),
+  enhanced:SG('Sport without bans','The first competitions have taken place where athletes were allowed performance-enhancing drugs.','Future Decoder garden · SIG-2026-010','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-010'),
+  tele:SG('A doctor on the screen','Online consultations with doctors grew by a third in a year.','Ministry of Health, via FederalPress','https://fedpress.ru/news/77/society/3439314'),
+  carewho:SG('One care plan','Home care services bring different kinds of care for an elderly person into one shared plan.','WHO, Regional Office for Europe','https://www.who.int/europe/publications/i/item/WHO-EURO-2025-12081-51853-79478'),
+  localai:SG('An assistant that doesn’t sell data','An AI assistant has come out that runs entirely on the device and doesn’t earn from data.','TechCrunch · SIG-2026-059','https://futuredecoder.org/materialy/signaly/2026-12/sig-2026-059'),
+  simsoc:SG('A society in simulation','Artificial societies let you see in advance where rule changes will lead.','Future Decoder garden · SIG-EDU-003','https://futuredecoder.org/materialy/signaly/obrazovanie/sig-edu-003'),
+  consult:SG('3.11 million proposals','An online consultation on a national plan received more than 3.11 million proposals from citizens in a month.','Future Decoder garden · SIG-2026-032','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-032'),
+  flat:SG('Fewer bosses','Companies are removing middle management: such vacancies fell by 40%.','Future Decoder garden · SIG-2026-007','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-007'),
+  indep:SG('High income without a boss','Millions of independent specialists around the world earn like top managers, but without an employer.','Future Decoder garden · SIG-2026-006','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-006'),
+  flensb:SG('Neighbours decide on transport','30 randomly chosen residents of one town wrote 29 transport proposals, some of which will be decided by referendum.','Mehr Demokratie · SIG-2026-062','https://futuredecoder.org/materialy/signaly/2026-12/sig-2026-062'),
+  mondragon:SG('A company owned by its workers','Tens of thousands of people work in cooperatives they own themselves and where they choose their own management.','Wikipedia: Mondragon','https://en.wikipedia.org/wiki/Mondragon_Corporation'),
+  dcpause:SG('A pause on construction','Only 14% of residents are ready to see an AI data centre in their town, and authorities are pausing construction.','Future Decoder garden · SIG-2026-025','https://futuredecoder.org/materialy/signaly/2026-11-12/sig-2026-025')
+};
+const SL=[
+ ['d','How much will this change your life?','Hardly at all','I’d have to rebuild everything'],
+ ['i','How much can you influence it, at least around you?','Hardly at all','A lot'],
+ ['p','How much do you believe in it?','I don’t believe it','It will definitely be like this'],
+ ['f','How would it feel to wake up in this world?','Worrying','Interesting'],
+ ['a','How ready are you to act if it turns out like this?','I don’t know what to do','Ready, I have ideas']];
+const STAGES={1:'a spark',2:'a wave',3:'almost the norm'};
+const W=[
+ {id:'alpha',grp:1,c:'#1c3fa8',t:'World of platforms',L:'CS',st:2,disc:['What in your life already works like a subscription?','What «life plan» would we choose as a family, and what would we cut?','Which decisions in our work does an algorithm already make?'],imag:'It’s 2036. Your plan has been downgraded to basic. Describe what changed in your day and who helped you.',act:'Write down the services you can’t live a week without, and mark which of them belong to one company.',
+  scene:'Big companies have taken over what the state used to do: documents, medicine, security. «Citizenship» is a subscription, and plans from basic to premium decide what medicine and transport you get. AI makes the decisions, and a person nearby checks them. Silence, clean air and space have become luxuries.',
+  arts:[{k:'job',h:'Vacancy',b:'Wanted: site inspector. Drones, satellite data and the right to stop the system if it fails.'},{k:'push',h:'Your plan: Basic',b:'Upgrade to «Plus» to see a doctor without a queue.'},{k:'news',b:'The last shift planner was replaced by an algorithm'}],
+  who:{n:'Jamal, 41, a corporate career consultant',b:'He matches people to jobs using a profile built from their behaviour and pulse. He is raising a teenage son with severe anxiety and argues with the system that recommends the «most efficient» path for his son.'},
+  marks:[['AI already suggests what I should buy or cook','aidinner'],['A system sets my tasks and also checks my work','oecd'],['Something of mine is saved or paid automatically','autosave'],['I’ve consulted AI about money or a big purchase','artai'],['Our company has fewer bosses now','flat']],
+  sph:[['Work','AI decides, a person checks.'],['Health','The speed of treatment depends on your plan.'],['Money','Your plan matters more than your salary.'],['Home and where you live','Silence and space are for premium only.'],['Family and loved ones','An algorithm picks children’s friends and teams.']],
+  priceQ:'How will you live in this world?',
+  price:{CS:'Inside: I take a higher plan and trust the system',DS:'On the edge: I work for myself and take only what I need from platforms',CZ:'With my own people: the community and its rules matter more than the plan',DZ:'Alongside: with neighbours we build our own thing, what the system doesn’t give'},
+  open:'What in this world would you never buy by subscription?',
+  path:{CS:['You fit into the system: convenient and fast, as long as you pay.','Look at how many of your subscriptions are already «essential», and imagine a week without one of them.'],DS:['You take tools from platforms but keep your freedom.','Set up one source of income that doesn’t depend on a single platform.'],CZ:['You need a community that matters more than a plan.','Find people nearby with whom you can agree on things without an app.'],DZ:['Next to the system, you build something of your own and shared.','Suggest one shared thing to your neighbours instead of a subscription: a library of things, a shared car, a garden.']},
+  src:'based on Living Futures by the Danish Design Centre, world Alpha, moved to 2036'},
+ {id:'beta',grp:1,c:'#b8620e',t:'World of common order',L:'CZ',st:2,disc:['What would you do out of duty rather than for money?','Would we want our children to do a year of public service?','Which rules in our team do we follow because that’s how it’s done, not because they work?'],imag:'It’s 2036. You’re doing a year of public service, your own or together with your child. Describe one day: where you are, whom you help, what you feel.',act:'This week, help one elderly person near you, with deeds rather than money.',
+  scene:'After the crises people put their trust in a strong state. Work goes through state services, everyone has a basic income, and young people do public service after school: caring for children and the elderly, helping in libraries. Morning exercises, shift work, medical check-ups on schedule. Value is measured in certificates, and there are limits on travel and emissions.',
+  arts:[{k:'notice',h:'Notice in the stairwell',b:'Neighbourhood medical check-up: Tuesday, 8:00. Attendance is mandatory.'},{k:'job',h:'National Employment Service',b:'We’re hiring carers and nurses. Housing and courses paid by the state.'},{k:'chat',h:'Family chat',b:'Son, have you chosen where to do your year of service: the library or the care home?'}],
+  who:{n:'Jamal, 41, a consultant at the National Employment Service',b:'He assigns young people to a year of public service. He got his anxious son a place in a quiet library rather than a noisy kindergarten, and he’s still not sure whether that was fair.'},
+  marks:[['I’m in a long-term savings programme with a top-up','pds'],['I know how hard it is to find a carer or a good doctor','carers'],['Our family plans care for an elderly relative together','carewho'],['I’ve taken part in an online discussion of plans for my town or country','consult'],['I help others as a volunteer','volunteers']],
+  sph:[['Work','A state service assigns work.'],['Health','Check-ups on schedule; health is a shared matter.'],['Money','Everyone has a basic income; travel is limited.'],['Learning and growth','After school, a year of public service.'],['Meaning and contribution','People work out of duty, not only for money.']],
+  priceQ:'How will you live in this world?',
+  price:{CS:'By profile: let the system decide where I should go',DS:'Quietly and my own way: I do what’s required and live my own life',CZ:'Inside: I serve the common cause, since everyone serves',DZ:'From below: with neighbours we decide how to apply the shared rules here'},
+  open:'What common cause would you be ready to give a year of your life to?',
+  path:{CS:['Order that does the thinking for you suits you.','Find out which programmes and benefits you’re entitled to and aren’t using.'],DS:['You keep your own space inside the common order.','Choose one thing you do only for yourself and protect time for it in your calendar.'],CZ:['You’re ready to serve the common good.','Find one volunteer task for a month and sign up.'],DZ:['You’re for rules that are discussed from below.','Go to a residents’ meeting or a parents’ council and propose one change.']},
+  src:'based on Living Futures by the Danish Design Centre, world Beta, moved to 2036'},
+ {id:'gamma',grp:1,c:'#6a3fd0',t:'World of free players',L:'DS',st:2,disc:['How ready are you to retrain every six months?','What will we leave our children if everything changes so fast?','Who in our team could work on their own, and why do they stay?'],imag:'It’s 2036. The business that fed you for six months has closed. Describe what you did in the first week.',act:'Write down three things you’ve already been paid or thanked for: that’s your starting capital in this world.',
+  scene:'Nobody rules for long: value is created by fast networks of independent people, industries rise and fall within months, people move to follow opportunities. Income depends on how visible you are: followers, ratings, reputation. Stability and roots have become a privilege; everyone else lives in temporary or virtual communities.',
+  arts:[{k:'push',h:'Your channel',b:'−1,200 followers this week. Time to go live?'},{k:'job',h:'Local exchange',b:'Wanted: contract broker. Flexible hours, income is a percentage of deals.'},{k:'news',b:'An industry that appeared in spring closed by autumn'}],
+  who:{n:'Jamal, 41, a contract broker',b:'He brings people and orders together on the local exchange and retrains every six months. His anxious son runs a small drawing stream and is afraid the followers will leave; Jamal teaches him that you can live without them.'},
+  marks:[['I work for myself or do independent side jobs','self'],['My income depends on how visible I am','indep'],['I choose services that run on my own devices and don’t sell data','localai'],['I learn and work with AI every week','ai78']],
+  sph:[['Work','A profession lasts six months; you retrain all the time.'],['Money','Income jumps up and down with visibility.'],['Home and where you live','You move to follow opportunities.'],['Family and loved ones','Roots and stability are a luxury.'],['Meaning and contribution','You are your own brand.']],
+  priceQ:'How will you live in this world?',
+  price:{CS:'On a platform: I sell myself where there are the most people',DS:'On my own: I build my own path and my own reputation',CZ:'In a guild: I stick to the community of my profession and its rules',DZ:'In a team: a few of us do the work together'},
+  open:'What do you do better than anyone, and what are people ready to pay you for directly?',
+  path:{CS:['You go where the people are and play by the platform’s rules.','See what part of your income depends on one platform.'],DS:['You build your independence.','Do one paid job outside your main work and ask the client what exactly they paid for.'],CZ:['You need a guild: your own people in your profession.','Join one professional community and go to a meeting.'],DZ:['You’re for a small team rather than going solo.','Suggest to two people you know that you do one small project together.']},
+  src:'based on Living Futures by the Danish Design Centre, world Gamma, moved to 2036'},
+ {id:'delta',grp:1,c:'#2a7f50',t:'World of neighbours',L:'DZ',st:1,disc:['How much of your time are you ready to give to your neighbours?','Whom do we consider «our own», and whom would we not let in?','What in our team could be decided by lot rather than by a boss?'],imag:'It’s 2036. You’ve been chosen by lot for the neighbourhood council. Describe the first meeting: what was decided and what you said.',act:'This week, get to know one neighbour whose name you didn’t know before.',
+  scene:'Decisions are made by districts and large neighbourhoods: residents’ councils are chosen by lot, committees by vote. Most people give the community about one working day a month: celebrations, shopping for others, the shared kitchen. Neighbourhood credits are earned through volunteer work. The flip side: communities develop their own ideologies, and some are unfriendly to outsiders.',
+  arts:[{k:'notice',h:'Neighbourhood council',b:'12 residents have been chosen by lot this month. The list is by the entrance.'},{k:'chat',h:'Contribution platform',b:'We need 4 people for the Saturday shared kitchen. +3 neighbourhood credits.'},{k:'news',b:'The neighbouring district has closed its pharmacy to us'}],
+  who:{n:'Jamal, 41, the neighbourhood’s contribution organiser',b:'He gathers people for shared tasks through the contribution platform. His anxious son was afraid of the shared kitchen at first, and now runs a club there where teenagers build delivery robots.'},
+  marks:[['I’ve voted for a project for my courtyard or town','ib'],['Someone and I trade help: today me, tomorrow them','timebank'],['I have a chat with my neighbours','chats'],['I know residents write decisions for their own town','flensb'],['I’d like to work in a business owned by its workers','mondragon']],
+  sph:[['Home and where you live','The neighbourhood decides what to build and how to live.'],['Work','Part of your work is a contribution to the community.'],['Money','Neighbourhood credits alongside ordinary money.'],['Trust','Your own people are trusted; strangers not always.'],['Family and loved ones','Children are raised not only by the family but also by the neighbours.']],
+  priceQ:'How will you live in this world?',
+  price:{CS:'With an app: let the platform count contributions and credits',DS:'The minimum: my day a month, and I live my own life',CZ:'By the community’s rules: the way things are done in our neighbourhood',DZ:'At the centre: I organise things and invite others'},
+  open:'What could you give your neighbourhood once a month?',
+  path:{CS:['You’re comfortable when a system keeps the shared records.','Find out whether your building or district has an app for shared tasks and what goes on in it.'],DS:['You take part but keep your boundaries.','Choose one shared task you like for a month and do it.'],CZ:['The neighbourhood’s shared rules matter to you.','Find your building’s agreements if there are any, or suggest writing them down.'],DZ:['You’re ready to bring people together.','Invite the neighbours to one shared task: a clean-up, a celebration, a dinner.']},
+  src:'based on Living Futures by the Danish Design Centre, world Delta, moved to 2036'},
+ {id:'lonely',disc:['When did you last spend an evening with people rather than a screen, and who started it?', 'What in human contact are we ready to buy, and what should stay free and our own?', 'Who in our team is lonely, and how would we notice?'],imag:'It’s 2036. Describe an evening after which you didn’t feel lonely at all: where you were, who was there and who arranged it.',act:'This week, reply to one message in your building chat or an old group chat with an invitation instead of a like.',c:'#c4561a',t:'The loneliness market',st:2,
+  scene:'People spend more time alone than ever before. Contact has become a service: a companion by subscription, a «friend for the evening», an AI that remembers your day. And next to it something else is growing: building dinners, hobby clubs, neighbours who keep a record of mutual help.',
+  arts:[{k:'news',b:'The friend subscription went up in price for the second time this year'},{k:'chat',h:'Building chat · house 14',b:'Dinner on Saturday at 7 pm in the courtyard. I’m bringing a pie, who’ll bring tea? Marina, flat 12'},{k:'receipt',h:'Receipt',b:'«Friend for the evening» subscription · 1 month · €15'}],
+  who:{n:'Marina, 41, a designer',b:'On weekday evenings an AI companion talks to her: it remembers what she’s up to and cheers her on; it’s a subscription. And on Saturdays she hosts courtyard dinners where everyone brings something, and twelve neighbours already know each other by name.'},
+  marks:[['I have a chat with my neighbours','chats'],['I talk to AI about more than work','ai78'],['I pay for contact and attention: a therapist, a club, a coach, a community','alive'],['Someone and I trade help: today me, tomorrow them','timebank'],['I eat alone more often than with someone','lonely']],
+  sph:[['Family and loved ones','Seeing people takes arranging: a shared dinner becomes an event.'],['Food and household','People cook for one or eat with the whole building; the middle disappears.'],['Health','Loneliness starts being treated like an illness: prescriptions for social contact appear.'],['Work','«Live presence» professions grow: a conversation partner, a host, a neighbour for hire.'],['Meaning and contribution','Gathering people around you becomes a valuable skill.']],
+  priceQ:'What are you ready to give up so as not to be alone?',
+  price:{CS:'Money: I’ll pay for a service, as long as it’s convenient',DZ:'Free evenings: I’ll gather people myself',CZ:'The habit of deciding everything myself: I’ll accept the club’s rules',DS:'Nothing: I’m fine on my own'},
+  open:'What caught you in this world, and what would you change in it?',
+  path:{CS:['You choose to buy contact. Convenient, but it’s easy to stay a customer rather than one of the gang.','Count how much you already pay for contact and attention, and decide which of it is worth the money.'],DS:['For you solitude is a resource, not a misfortune. What matters is that it’s a choice, not a habit.','Choose one activity that fills you up when you’re alone and put it in your calendar this week.'],CZ:['You need a shared frame: a club or community where it’s clear how things are done. The price is some of your freedom.','Find one regular meet-up near home and go once, just to have a look.'],DZ:['You’re ready to invest time and gather your people. The warmest path and the most demanding on energy.','Invite two neighbours or acquaintances to a shared dinner where everyone brings something.']},
+  src:'based on the IFTF forecast «The Loneliness Business»'},
+ {id:'aicult',disc:['What activity would you like to keep free of AI forever, and why?', 'What rules about AI would we introduce at home?', 'What is our team’s AI culture now, and which one would we choose ourselves?'],imag:'It’s 2036. You spent a day in two places with different attitudes to AI, for example two cafés or two schools. Describe how they differed and where you felt better.',act:'Do one usual thing by the rules of an unusual culture: with no AI at all, or entirely with it. Write down what was easy, what was awkward, what surprised you.',c:'#244bc8',t:'Cultures of AI',st:2,
+  scene:'Your attitude to AI has become part of who you are. There are schools and cafés without AI, jobs where AI is a partner, services where it decides everything, and places where it works quietly in the background while people get on with human things. Most people live in a mix: relationships without AI, work with it.',
+  arts:[{k:'notice',h:'Notice at the entrance',b:'School No. 7 is an AI-free space. Phones and assistants go in the locker.'},{k:'job',h:'Vacancy',b:'Wanted: teacher for a school with AI tutors. Required: the ability to work in a pair with AI and notice when a pupil needs a living person.'},{k:'news',b:'The first screen-free school has a waiting list three years long'}],
+  who:{n:'Oleg, 52, a history teacher',b:'His school is AI-free: essays are written by hand. At home he prepares lectures for adults with an AI partner. His son studies at a college where an algorithm sets the curriculum, and over dinner they argue about which of them lives in the right world.'},
+  marks:[['I use a neural network every week','ai78'],['I solve work tasks with AI','ai'],['There are places where I deliberately do without AI','aioff'],['I’ve tried installing my own model or assistant','open'],['AI already decides some things for me: what to cook, what to buy','aidinner']],
+  sph:[['Learning and growth','Schools divide by their attitude to AI, and choosing a school becomes choosing a culture.'],['Work','Job ads say how people work with AI here.'],['Family and loved ones','Families agree where AI is allowed and where it isn’t.'],['Trust','It matters to know who you’re talking to: a person or an agent.'],['Meaning and contribution','What only a person does becomes valuable.']],
+  priceQ:'What are you ready to give to AI?',
+  price:{CS:'Routine and decisions: let it lead',DS:'Only tools I set up myself',CZ:'As much as everyone around me does',DZ:'Working in a pair: I do part, it does part'},
+  open:'Where in your life is AI definitely not needed, and where can’t you do without it any more?',
+  path:{CS:['You’re ready to give a lot to the machine. You’ll have more time; the question is what you’ll spend it on.','Choose one routine and hand it entirely to AI for a week, and spend the hour you free up deliberately.'],DS:['Owning your tools matters to you. That way you don’t depend on one company.','Find one tool you can set up your own way and spend an evening making it work for you.'],CZ:['You rely on the shared norm. Convenient, as long as the norm matches your values.','Ask three people close to you where they use AI and where they don’t, and compare with your own rules.'],DZ:['Working in a pair suits you better: the decisions are yours, and AI is a co-author.','Do one task together with AI and write down what it added and what only you did.']},
+  src:'based on the IFTF forecast «Four Cultures of AI»'},
+ {id:'truth',disc:['How do you know that a living person is writing to you?', 'What’s our code word and our rule in case of a strange call?', 'What in our work is trusted without checking, and what could that lead to?'],imag:'It’s 2036. You got a message that turned out to be fake. Describe how you realised it and who helped.',act:'Check one news item someone shared with you this week against two independent sources, and tell the result to the person who sent it.',c:'#7a4fd8',t:'You can’t trust your eyes',st:3,
+  scene:'Video, voice and reviews are easier to fake than to check. Facts no longer speak for themselves: people trust those they know, «I’m human» checks and those who keep their promises. Telling the truth from a fake has become the key skill of the decade.',
+  arts:[{k:'push',h:'Bank',b:'Confirm the €150 transfer with your face. If someone calls and rushes you, hang up.'},{k:'chat',h:'Family chat',b:'Mum, if I call and ask for money, ask for the code word «pelican».'},{k:'news',b:'We no longer show reviews without a confirmed purchase'}],
+  who:{n:'Galya, 63, a pensioner',b:'After a call «from her grandson» in his voice, she set up a code word with her family. She no longer trusts reviews and asks in the building chat who went where. And she confirms transfers with her face, even though she doesn’t like it.'},
+  marks:[['Someone wrote or called me, and I doubted whether it was a living person','bots'],['I trust reviews, even though I know they’re faked','reviews'],['I’ve been through an «I’m human» check','human'],['I trust local people and people I know more than big brands','local'],['I’m wary of texts and pictures made by AI','promises']],
+  sph:[['Trust','New people are checked through your own: who will vouch for them?'],['Money','Transfers and purchases require an extra verification step.'],['Family and loved ones','Families get code words and «call back yourself» rules.'],['Work','The value of reputation grows: people who keep their word are prized.'],['Learning and growth','Schools teach not facts but the ability to check.']],
+  priceQ:'What are you ready to pay for certainty that what’s in front of you is true?',
+  price:{CS:'Data: let the system check me and others',DS:'Time: I’ll check myself',CZ:'Freedom: I’ll live by shared verification rules',DZ:'My circle: I trust those my own people vouch for'},
+  open:'Whom do you trust without checking, and why?',
+  path:{CS:['You trust verification systems. Fast, but you depend on whoever does the checking.','Turn on two-factor protection wherever your money is, and find out how the service confirms that you’re you.'],DS:['You rely on your own head. Reliable, but tiring.','Choose one news item this week and check it against two independent sources.'],CZ:['You’re for shared rules: honesty as the norm, not a matter of conscience.','Agree on a code word with your family in case of a strange call.'],DZ:['Your support is your own people and their vouching.','Make a list of five people you trust without checking, and think about which of them know each other.']},
+  src:'based on the IFTF forecast «Discernment»'},
+ {id:'money',disc:['Which of your money is «working», and whom does it actually work for?', 'What would we invest in as a family if returns weren’t the main thing?', 'If part of the profit went to a shared cause nearby, what would we invest it in?'],imag:'It’s 2036. You got your first income from a shared venture you invested in with others. Describe what the venture is and how you felt.',act:'Find one participatory budget project or cooperative near you and decide whether you want to take part.',c:'#2f8f5a',t:'After the chase for returns',st:1,
+  scene:'The idea that «money makes money» has lost trust. After the shocks people invest in what works nearby: shared workshops, cooperatives, their own home, long-term programmes with top-ups. Rules limit speculation, and things you can touch are valuable again.',
+  arts:[{k:'news',b:'Brokerage apps are losing clients for the third year in a row'},{k:'notice',h:'Notice',b:'Meeting of the courtyard workshop’s shareholders: the annual report and a decision on where to invest the profit. Thursday, 7 pm.'}],
+  who:{n:'Artyom, 38, an engineer',b:'Half of his savings are in a long-term programme with a top-up: boring but clear. The other half is a share in the courtyard workshop that he and his neighbours bought. The income is small, but he works there himself once a month and knows where the money goes.'},
+  marks:[['I have a brokerage account but hardly use it','broker'],['I keep part of my money in cash','cash'],['I’m in a long-term savings programme with a top-up','pds'],['I’ve voted for a project for my courtyard or town','ib'],['I’ve borrowed from or lent money to my own people, not through a bank','kpk']],
+  sph:[['Money','Investing «in your own» starts being valued above interest.'],['Home and where you live','A house and land are again the main way to save.'],['Work','Co-owning a business becomes an ordinary part of income.'],['Meaning and contribution','Money is measured not only by income but by usefulness nearby.'],['Trust','Money is kept where people know each other.']],
+  priceQ:'What are you ready to sacrifice for reliable money?',
+  price:{CS:'Control: let automation save and invest',DS:'Returns: as long as everything is in my hands',CZ:'Flexibility: long programmes with clear rules',DZ:'Part of my money: into a shared venture I co-own'},
+  open:'What would you invest in if returns didn’t matter?',
+  path:{CS:['You trust automation. Calm, as long as the rules don’t change.','Set up an automatic transfer of a small sum into your cushion from every payment you receive.'],DS:['Control matters to you. Reliable, but you carry it all yourself.','Write down where all your money is and how much of it you could get out within a week.'],CZ:['You choose clear rules and a long horizon.','Look up the terms of one long-term savings programme and work out what it would give you in ten years.'],DZ:['Investing in a shared venture nearby feels right to you.','Find one project nearby (a courtyard, a workshop, a cooperative) and ask how you could take part.']},
+  src:'based on the IFTF forecast «What Comes After Financialization»'},
+ {id:'risk',disc:['Which misfortunes do you have a plan for, and which not?', 'Who among us will help whom if something hard happens?', 'If one of us drops out for a month, who will pick up their work?'],imag:'It’s 2036. Something bad happened in your area: a heatwave, an accident or a flood. Describe how you and your neighbours coped.',act:'Swap contacts with one neighbour in case of trouble and agree who calls whom first.',c:'#c46a10',t:'We share risks together',st:1,
+  scene:'Misfortunes have become more frequent and connected: heat, outages, illness, job loss. Insurance gets more expensive or refuses. People invest in resilience together: neighbours’ shared funds, hours of mutual help, family care plans, supplies and skills.',
+  arts:[{k:'news',b:'Home insurance doubled in price, so the neighbours chipped in for drainage'},{k:'chat',h:'Stairwell chat',b:'Hours log: Sveta, 3 h (injections), Petya, 2 h (roof). Stairwell balance: +41 h.'},{k:'notice',h:'Notice',b:'If it’s above 35°: the cool room in the basement is open from 12 to 6 pm.'}],
+  who:{n:'Sveta, 45, a nurse',b:'Her home insurance wasn’t renewed: too many floods. Now the stairwell has a shared fund for pumps and a log of help hours. She gives her hours as injections for neighbours, and they fix her roof.'},
+  marks:[['There are people I can borrow from in a hard moment','kpk'],['We trade help with neighbours or friends','timebank'],['Grandparents or friends help raise the children','unicef'],['My cushion grows automatically','autosave'],['I help others as a volunteer','volunteers']],
+  sph:[['Money','A cushion and a shared fund matter more than a single insurance policy.'],['Health','Care for loved ones is planned by the whole family in advance.'],['Home and where you live','The resilience of the building is decided together with the neighbours.'],['Family and loved ones','Support is not a policy but your own people.'],['Trust','Whoever you help will help you.']],
+  priceQ:'What are you ready to invest so that misfortune doesn’t catch you off guard?',
+  price:{CS:'Money into an automatic cushion',DS:'My own time into supplies and skills',CZ:'Contributions to a shared fund by the rules',DZ:'Hours of help to others, so they’ll help me later'},
+  open:'Who will come to you first if something happens?',
+  path:{CS:['You insure yourself with money and automation. It’s simple, but money doesn’t always save you.','Work out how many months your cushion would last, and set up an automatic transfer.'],DS:['You rely on yourself: supplies, skills, a plan.','Learn one skill for emergencies: first aid, repairs, a supply of water and light.'],CZ:['Shared rules suit you better: a fund, contributions, clear terms.','Find out whether there’s a shared fund or mutual aid cooperative nearby and how it works.'],DZ:['Your insurance is people: you help, and you’ll be helped.','This week help one neighbour or acquaintance, and write down who would help you.']},
+  src:'based on the IFTF forecast «The End of Insurance»'},
+ {id:'work',disc:['What part of your work would you gladly hand to a machine, and what part never?', 'What would we advise children looking for their first job in such a world?', 'What will we teach a newcomer if AI already does the simple tasks?'],imag:'It’s 2036. Describe your working day where AI does the routine: what you’re busy with, with whom, and what you’re paid for.',act:'Write down three tasks from this week: which AI can already do, which only you can, and which needs someone else.',c:'#6a3fc4',t:'Work without a middle',st:2,
+  scene:'AI takes the simple tasks and the middle of companies. There are fewer bosses, and one manager has twelve people. First jobs are harder to find, independent specialists earn more, and people are most needed where there’s care, hands and live contact.',
+  arts:[{k:'job',h:'Vacancy',b:'Wanted: care technician. 4 months of training at our expense. No experience needed, kindness required.'},{k:'news',b:'One manager now has 12 people, and not a single deputy'},{k:'push',h:'Task system',b:'New task from the allocation algorithm. Due: today, 4 pm.'}],
+  who:{n:'Dima, 27, a former junior analyst',b:'AI took his tasks, and the number of bosses in his department halved. Now he works for himself with three small clients, and in the evenings trains as an elderly care technician: there aren’t enough people there, and he unexpectedly likes it.'},
+  marks:[['I solve work tasks with neural networks','ai'],['I work for myself or do independent side jobs','self'],['More and more often a system sets my tasks, not a person','oecd'],['I know young people who struggle to find a first job','young'],['My work is hard to hand to a machine: care, hands, live contact','carers']],
+  sph:[['Work','The path «from newcomer to boss» stops working.'],['Learning and growth','People learn for a project, not for a job title.'],['Money','Income becomes uneven but can be higher.'],['Family and loved ones','It’s hard for children to repeat their parents’ path.'],['Meaning and contribution','Value shifts towards care and the human.']],
+  priceQ:'What are you ready to give up for work in 2036?',
+  price:{CS:'Independence: let the system give me tasks',DS:'Stability: I’ll work for myself',CZ:'Flexibility: I’ll go where people are short, by a shared standard',DZ:'Part of my income: into a shared business we own together'},
+  open:'What part of your work will a machine never do the way you do?',
+  path:{CS:['You’re ready to work in a system where an algorithm hands out tasks.','Look at which of your tasks already go through a system, and what in them people value rather than the algorithm.'],DS:['You’re betting on yourself and your clients.','Do one small paid job outside your main work, just to test yourself.'],CZ:['A profession everyone needs, with clear rules, suits you better.','Find out where your town is short of people and how much training it takes to get there.'],DZ:['A business owned together appeals to you.','Talk to two former colleagues about what the three of you could do.']},
+  src:'based on signals from the Decoder garden'},
+ {id:'dc',disc:['How much of your day depends on electricity and connectivity?', 'What would we allow to be built near our home, and what not, and why?', 'How much energy and water does our work with AI cost, and do we know?'],imag:'It’s 2036. The residents of your area decided whether to build a big AI centre nearby. Describe the meeting and how it ended.',act:'Find out where the nearest big data centre or power station is and what residents say about it.',c:'#0f6f8a',t:'AI behind the neighbour’s fence',st:2,
+  scene:'Smart machines need electricity and water. Huge data centres come to small towns, next to homes. Some residents agree for the money and the heat, others block construction, and others demand to decide together. Choosing where the machines stand becomes local politics.',
+  arts:[{k:'news',b:'The town paused data centre construction until residents vote'},{k:'notice',h:'Notice',b:'From 1 July watering lawns is banned. Water on schedule: 6–9 am and 7–10 pm.'},{k:'chat',h:'Residents’ council',b:'We’re voting on whether to allow the data centre to expand. Results on Friday.'}],
+  who:{n:'Anya, 35, a teacher',b:'A data centre was built next to her small town: the town got taxes and a heated pool, and in summer water started being supplied on schedule. Anya joined the residents’ council, which now decides whether to expand the construction.'},
+  marks:[['I use a neural network every week','ai78'],['I’ve heard of a dispute over a big construction project nearby','dcfight'],['I’ve voted for a project for my courtyard or town','ib'],['In summer we sometimes have water or power cuts','dcwater'],['I want to know what’s being built nearby and decide together','dcpause']],
+  sph:[['Home and where you live','What stands behind the fence decides what your house is worth.'],['Health','Water and noise near home become a topic for doctors.'],['Money','The town gets taxes and heat, or loses water.'],['Trust','Residents learn to argue and negotiate with big companies.'],['Work','Local jobs appear around machines and energy.']],
+  priceQ:'What are you ready to give for fast and cheap AI?',
+  price:{CS:'A place near my home: let them build',DS:'Convenience: I’ll use my own small models',CZ:'Speed: let construction follow strict shared rules',DZ:'My time: I’ll take part in residents’ decisions'},
+  open:'What would you allow to be built near your home, and what never?',
+  path:{CS:['You’re for progress and ready to live next to it.','Find out where the electricity and water for your home come from and how much is used.'],DS:['Not depending on big machines matters to you.','Try solving one task without cloud AI, and see what was missing.'],CZ:['You’re for rules that are the same for everyone.','Find where your town publishes plans for big construction projects, and subscribe to them.'],DZ:['You’re ready to decide together with your neighbours.','Go to one public hearing or residents’ meeting, even online.']},
+  src:'based on signals from the Decoder garden'},
+ {id:'agents',c:'#1f5f9e',t:'Agents shop for us',st:1,disc:['Which purchases would you be glad never to make yourself again?','Which agents will we trust with the family’s money, and with what limit?','What will change in our sales if agents rather than people buy from us?'],imag:'It’s 2036. Your agent made a dozen purchases in a week. Describe the one that surprised you, and what you told it.',act:'Count how many subscriptions and auto-payments you have now, and cancel one you don’t need.',
+  scene:'Purchases are made not by people but by their AI agents: they search, compare, bargain and pay by themselves. Shops learn to sell to machines rather than customers. Some hand everything to the agent, others leave it only the search, and others use the agent to find craftspeople and buy from people directly.',
+  arts:[{k:'push',h:'Agent «Home»',b:'Found milk 12% cheaper and arranged delivery for tomorrow. Pay?'},{k:'news',b:'Shops are learning to sell not to people but to their agents'},{k:'receipt',h:'Receipt',b:'Order placed by agent «Home» · 27 items · €9 saved'}],
+  who:{n:'Ira, 34, a logistics specialist',b:'An agent orders her food and household products, comparing prices and bargaining by itself. But clothes and gifts she buys only from craftspeople she knows and visits them in their workshops. Once she caught the agent renewing an unneeded subscription for three months, and now she checks its purchases once a month.'},
+  marks:[['AI already suggests what I should buy or cook','aidinner'],['I’ve consulted AI about money or a big purchase','artai'],['Something of mine is saved or paid automatically','autosave'],['I use a neural network every week','ai78'],['I buy directly from the maker or author, not on a marketplace','direct']],
+  sph:[['Money','Agents manage purchases, and you set the limits.'],['Food and household','The fridge and shelves restock themselves.'],['Work','You have to sell not to people but to their agents.'],['Trust','It matters to know whom your agent really works for.'],['Family and loved ones','The family agrees who can spend how much through the agent.']],
+  priceQ:'What are you ready to entrust to an agent?',
+  price:{CS:'All purchases and payments: let it bargain for me',DS:'Only the search: I decide and pay myself',CZ:'What shared rules and limits allow',DZ:'Finding people: the agent finds craftspeople, I make the deal'},
+  open:'What decision will you never hand to a machine?',
+  path:{CS:['You’re ready to hand shopping to a machine. You’ll save time and money, if you check what it does.','Hand one regular purchase to an agent or an auto-payment, and in a month see where it went wrong.'],DS:['The decision stays with you, and the machine only searches.','Compare one big purchase with the help of AI, but decide and pay yourself, and note whether its advice matched your choice.'],CZ:['You need limits and rules shared by all agents.','Set limits on auto-payments and subscriptions at your bank.'],DZ:['You use the machine to find people, not to replace them.','Buy one thing this week directly from a craftsperson or a farmer.']},
+  src:'based on FTSG Convergence Outlook 2026 «Agentic Economies»'},
+ {id:'aug',c:'#b03a6e',t:'The enhanced human',st:1,disc:['What in yourself would you like to improve, and what would you leave as it is?','Where is the line between treatment and enhancement for us?','Would it be fair if one of us started working faster thanks to an implant?'],imag:'It’s 2036. Describe the day you first tried an enhancement, or turned it down. What decided it?',act:'Talk to someone older than you about what they used to consider impossible for a human and is now ordinary.',
+  scene:'The body and brain can be «upgraded»: drugs under a doctor’s supervision, memory and attention training, implants, competitions without bans. Some enhance themselves by prescription, some on their own at their own risk, some in a group with a coach, and some on principle stay «as they are».',
+  arts:[{k:'job',h:'Vacancy',b:'Wanted: surgeon. An exo-glove that steadies hand tremor, and training to use it, paid by the clinic.'},{k:'news',b:'For the first time a marathon admitted runners with implants, in a separate category'},{k:'notice',h:'Notice',b:'Courtyard running club: we run without gadgets. Saturday, 8 am, by the fountain.'}],
+  who:{n:'Timur, 46, a surgeon',b:'Before complex operations he puts on an exo-glove that steadies his hands; the hospital issues it to everyone as standard. And at weekends he runs with his neighbours’ club without any gadgets and argues with them about whether it’s fair to run with a knee implant.'},
+  marks:[['A doctor manages my diet or weight','glp'],['I’ve tried courses or programmes to «upgrade» my brain and attention','brain'],['AI helps me learn or think faster','ai78'],['I consult a doctor online','tele']],
+  sph:[['Health','The line between treatment and enhancement is blurring.'],['Work','The enhanced work faster, and that’s a question of fairness.'],['Learning and growth','Memory and attention can be trained and bought.'],['Meaning and contribution','What does it mean to be human if everything can be upgraded?'],['Money','Enhancements cost money and divide people.']],
+  priceQ:'What are you ready to pay to become stronger, faster, smarter?',
+  price:{CS:'Data about my body: let the system pick enhancements',DS:'Risk: I decide myself what to try',CZ:'Freedom: only what’s tested and allowed',DZ:'Time: we improve together, in a group and with a coach'},
+  open:'Where for you is the line between getting treated and getting enhanced?',
+  path:{CS:['You trust the system to pick enhancements.','Find out what data about your body your apps already collect and where it goes.'],DS:['You decide yourself what to try, and you carry the risk yourself.','Choose one healthy habit for your body or attention, and for two weeks write down what changes.'],CZ:['It matters to you that enhancements are tested and allowed.','Before any new product, ask a doctor, not an advert.'],DZ:['You improve together with others.','Find one group (running, dancing, chess) and go to a session.']},
+  src:'based on FTSG Convergence Outlook 2026 «Human Augmentation»'},
+ {id:'care',c:'#2a8f7a',t:'Your own doctor',st:2,disc:['What about your health do you track yourself, and what do you entrust to a doctor?','Who will look after our parents, and how will we share it?','How will we support a colleague who’s caring for a sick relative?'],imag:'It’s 2036. Describe how you coped with an illness, yours or a loved one’s: who helped, what you did yourself, what the machine did.',act:'Discuss with your family where everyone’s important medical documents are and who knows whom to contact.',
+  scene:'People put together their own treatment: a doctor on the screen, tests and devices at home, AI hints, a shared care plan for the parents in the family chat. And living doctors and carers have become rare: countries compete for them, and there’s a queue for a good specialist.',
+  arts:[{k:'push',h:'Health app',b:'Blood pressure above normal for the third day in a row. Book a doctor on screen?'},{k:'chat',h:'Family chat',b:'Care plan for Mum: Mon, me; Wed, Kostya; Fri, Aunt Lida. The nurse comes on Thursday.'},{k:'news',b:'There aren’t enough carers: countries compete for medics'}],
+  who:{n:'Nina, 58, an accountant',b:'She tracks her blood pressure and tests herself: the app reminds her and draws charts. And three of them look after her mother (she, her brother and a neighbour) by a shared plan in the family chat, and once a week a living nurse comes from the care service.'},
+  marks:[['I’ve consulted a doctor online','tele'],['I’ve asked AI about symptoms or test results','ai78'],['Our family plans care for an elderly relative together','carewho'],['I know how hard it is to find a carer or a good doctor','carers'],['A doctor manages my diet or weight','glp']],
+  sph:[['Health','You manage your own treatment, and the doctor becomes a consultant.'],['Family and loved ones','Care for parents is planned by the whole family.'],['Money','You pay for speed and for a living doctor.'],['Work','The most needed professions are care and nursing.'],['Trust','Each time you decide whether to believe the AI hint or the doctor.']],
+  priceQ:'What are you ready to give to get help quickly?',
+  price:{CS:'Health data: let the platform guide me',DS:'Time: I’ll figure it out myself and put together my own treatment',CZ:'Choice of doctor: let there be one shared system for everyone',DZ:'My own involvement: we help each other in the family and with neighbours'},
+  open:'What in health care should only a living person do?',
+  path:{CS:['You trust a platform to manage your health.','Gather your test results and prescriptions from the last year in one place.'],DS:['You put together your own treatment.','Write down three questions for the doctor before your next visit, even online.'],CZ:['One clear system for everyone matters to you.','Find out which check-ups you’re entitled to for free at your age.'],DZ:['Your support is caring for each other.','Agree with loved ones on who calls whom if someone falls ill.']},
+  src:'based on FTSG Convergence Outlook 2026 «Autonomous Care»'},
+ {id:'watch',c:'#4a4a6a',t:'Convenience in exchange for surveillance',st:2,disc:['What are you ready to show about yourself for convenience, and what not?','Which cameras and apps watch our home, and do we know?','What does our work collect about us, and what do we do about it?'],imag:'It’s 2036. For the first time in years you spent a day when nobody recorded anything about you. Describe where it was and how it felt.',act:'Delete one app you haven’t used for a month.',
+  scene:'Everything is convenient: face login, tasks from the system, hints in the shop, a smart home. And all of it knows who you are, where you are and how you work. Some agree, others choose assistants that collect nothing, others demand shared rules, and others agree on boundaries with colleagues and neighbours.',
+  arts:[{k:'push',h:'Courier app',b:'Your rating has been lowered by 0.2: 4 minutes late.'},{k:'notice',h:'Sign on the door',b:'Cameras in this café don’t recognise faces. We store nothing about you.'},{k:'chat',h:'Couriers’ chat',b:'Anyone contesting Thursday’s fine, write here, we’ll file together.'}],
+  who:{n:'Lyosha, 29, a courier',b:'The app sets his route and rating, and it also cuts his pay for being late. At home he has an assistant that works offline and sends nothing anywhere. And with other couriers he runs a shared chat where they agreed to contest fines together.'},
+  marks:[['A system sets my tasks and also checks my work','oecd'],['I’ve been through an «I’m human» check','human'],['I choose services that don’t sell my data','localai'],['I doubt whether a living person is writing to me','bots'],['I use a neural network every week','ai78']],
+  sph:[['Work','A system sets tasks and ratings, and it also watches.'],['Trust','Services that collect nothing are valued.'],['Home and where you live','Cameras and sensors everywhere, and it’s convenient.'],['Family and loved ones','Parents decide whether to track their children.'],['Money','You have to pay extra for privacy.']],
+  priceQ:'What are you ready to pay for convenience?',
+  price:{CS:'Data: let them see, as long as everything works by itself',DS:'Convenience: I take tools that run on my own devices and don’t track',CZ:'Some freedom: let them watch, but under strict shared rules',DZ:'Time: we agree with colleagues and neighbours on what may be collected'},
+  open:'What should no system know about you?',
+  path:{CS:['You’re ready to pay with data for convenience.','Open the settings of one app and see what it collects about you.'],DS:['You choose tools that don’t track.','Replace one app with one that works without sending data.'],CZ:['You need strict rules for everyone who collects data.','Ask your employer or school what data about you they keep.'],DZ:['You agree with others on where the line is.','Suggest a shared rule to colleagues or neighbours: what we film and post about each other, and what we don’t.']},
+  src:'based on FTSG Convergence Outlook 2026 «Corporate Panopticon»'},
+ {id:'sim',c:'#8a5a14',t:'The world in simulation',st:1,disc:['Which of your decisions would you like to play out in advance?','Would we trust a model if it advised us to move?','Which of our decisions is worth testing with a simulation, and which with a conversation with people?'],imag:'It’s 2036. A model showed you how life would turn out with two options for an important decision. Describe what you saw and what you chose.',act:'Take one decision you keep putting off and write out two options: what happens in a month, a year and five years.',
+  scene:'World models play out consequences in advance: a new road junction, rules for a district, your move or change of job. Before an important decision people watch the simulation, and argue with it. The key skill has become understanding what the model doesn’t know.',
+  arts:[{k:'news',b:'The town showed residents a simulation of the new junction before construction began'},{k:'push',h:'«Decision» model',b:'If you move in 5 years: income +18%, friends nearby −3. Show details?'},{k:'notice',h:'Notice in the library',b:'We’re discussing the district simulation: what did the model miss? Wednesday, 6:30 pm.'}],
+  who:{n:'Sonya, 22, a student',b:'Before choosing a city for her master’s, she ran three options through a model: money, housing, work in five years. The model recommended the cheapest. Sonya went to a different one, where her friends live, and wrote down in her notebook what the model had missed.'},
+  marks:[['I ask AI «what will happen if…» before making decisions','ai78'],['I know cities and companies play out changes in simulations','simsoc'],['I’ve taken part in an online discussion of plans for my town or country','consult'],['I’ve voted for a project for my courtyard or town','ib']],
+  sph:[['Home and where you live','A move is first played out in a model.'],['Work','Companies test decisions with simulations.'],['Money','The model calculates the consequences of purchases years ahead.'],['Trust','It’s no longer people who argue but their models.'],['Learning and growth','The new literacy is understanding what the model doesn’t know.']],
+  priceQ:'Whom will you give the final word in an important decision?',
+  price:{CS:'The simulation: it sees more than I do',DS:'Myself: the model advises, I decide',CZ:'Shared rules and experts who have checked the model',DZ:'A discussion with those it affects'},
+  open:'What will no model ever find out about you?',
+  path:{CS:['You trust the model: it sees more.','Ask AI about the consequences of one of your decisions, and in a month check what came true.'],DS:['The model advises, and you decide.','Before your next decision, write down what matters to you and what the model doesn’t know.'],CZ:['It matters to you that experts check models by shared rules.','Find out who in your town or at work makes decisions with models and how they’re checked.'],DZ:['You’re for deciding together with those it affects.','Go to one public discussion of plans for your district or town.']},
+  src:'based on the IFTF forecast «Large World Models»'}
+
+];
+const LOGN={CS:'Automation',DS:'Autonomy',CZ:'Belonging',DZ:'Participation'};
+const TYPES={arch:['Architect','This world touches you a lot, and you feel the power to influence it. People like you are the ones who build it.'],fat:['Fatalist','This world will affect you a lot, but you seem to have little power to influence it. Influence starts in a small radius: your home and the people nearby.'],dream:['Dreamer','You have energy and ideas, but this world feels far away to you: you look at it from the outside. Check whether it’s closer than it seems.'],pass:['Passenger','It seems this doesn’t concern you and little depends on you. You may be in this world sooner than you think.']};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dots=n=>`<span class="dots">${[1,2,3].map(k=>`<i${k<=n?' class="on"':''}></i>`).join('')}</span>`;
+let w=null,st;
+const ART={news:'Herald 2036',chat:'',push:'',receipt:'',job:'',notice:''};
+const art=a=>a.k==='news'?`<div class="art paper"><i>Herald 2036</i>${esc(a.b)}<span class="fk">the headline is invented</span></div>`:`<div class="art ${a.k}">${a.h?`<b>${esc(a.h)}</b>`:''}${esc(a.b)}<span class="fk">invented</span></div>`;
+const door=(x,n)=>`<button class="door" data-w="${n}" style="background:linear-gradient(170deg,${x.c},#1d1636)">${esc(x.t)}<small>${x.grp?LOGN[x.L]:'stage: '+STAGES[x.st]}</small></button>`;
+$('#doors').innerHTML=`<h2 style="grid-column:1/-1;margin:6px 0 0">Four worlds</h2><p class="mute" style="grid-column:1/-1;margin:0">The four Decoder logics in full: how the whole of life could be arranged. Jamal lives in every world: the same person with a different job.</p>${W.map((x,n)=>x.grp?door(x,n):'').join('')}<h2 style="grid-column:1/-1;margin:22px 0 0">Shifts</h2><p class="mute" style="grid-column:1/-1;margin:0">Big changes that will come to any world. How you meet them depends on your logic.</p>${W.map((x,n)=>x.grp?'':door(x,n)).join('')}`;
+const scene=x=>`<svg class="scene" viewBox="0 0 720 200" role="img" aria-label="An evening house in the world «${esc(x.t)}»" style="background:linear-gradient(${x.c},#1d1636)"><circle cx="620" cy="50" r="22" fill="#f7c632" opacity=".9"/><rect x="170" y="60" width="380" height="140" rx="6" fill="#140e30"/>${[0,1,2,3].map(c=>[0,1].map(r=>`<rect x="${195+c*88}" y="${80+r*58}" width="60" height="40" rx="4" fill="${(c+r+x.st)%3===0?'#f7c632':'#3b2a7a'}" opacity="${(c+r+x.st)%3===0?.85:1}"/>`).join('')).join('')}<rect x="330" y="150" width="60" height="50" rx="30" fill="${x.c}"/></svg>`;
+function start(n){w=W[n];ev('w',w.id);st={d:5,i:5,p:5,f:5,a:5,m:new Set(),s:new Set(),pr:null,own:''};
+ $('#intro').innerHTML=`${scene(w)}<div class="in"><div class="stage" title="How much this is already happening, judging by signals from the Decoder garden">${dots(w.st)}Stage: ${STAGES[w.st]}</div><h1>${esc(nm(w))}</h1><p>${esc(w.scene)}</p><h3>Finds from 2036</h3>${w.arts.map(art).join('')}<h3>A resident of 2036</h3><div class="who"><div class="av" style="background:${w.c}">${esc(w.who.n[0])}</div><div><b>${esc(w.who.n)}</b><br>${esc(w.who.b)}<span class="mute" style="display:block;font-size:13px;margin-top:4px">The resident is invented.</span>${w.grp?`<span style="display:block;font-size:14px;margin-top:8px"><b>Jamal in other worlds:</b> ${W.filter(x=>x.grp&&x!==w).map(x=>esc(x.t)+' — '+esc(x.who.n.replace(/^Jamal, 41, /,''))).join('; ')}.</span>`:''}</div></div><p class="mute">A couple of minutes: five sliders and a few ticks. Nothing is saved: the result is calculated right on the screen.</p><div class="row"><button class="btn" data-go="1">Play</button><a class="btn ghost" href="/2036/?lang=en">Skip</a><button class="btn ghost" data-go="-1">Other worlds</button><button class="btn ghost" id="say0">Listen</button></div><div class="toast" id="t0"></div></div>`;
+ document.querySelectorAll('[data-wname]').forEach(e=>e.textContent=nm(w));
+ $('#sliders').innerHTML=SL.map(s=>`<div class="q"><span class="val" id="v-${s[0]}">5</span><b id="l-${s[0]}">${s[1]}</b><input type="range" min="1" max="10" value="5" data-k="${s[0]}" aria-labelledby="l-${s[0]}"><div class="ends"><span>${s[2]}</span><span>${s[3]}</span></div></div>`).join('');
+ $('#marks').innerHTML=w.marks.map((m,k)=>`<label class="opt"><input type="checkbox" data-m="${k}"><span>${esc(m[0])}</span></label>`).join('');
+ $('#spheres').innerHTML=w.sph.map((s,k)=>`<label class="opt"><input type="checkbox" data-s="${k}"><span>${esc(s[0])}<small>${esc(s[1])}</small></span></label>`).join('');
+ $('#priceQ').textContent=w.priceQ;
+ $('#price').innerHTML=Object.entries(w.price).map(([L,t])=>`<label class="opt"><input type="radio" name="pr" data-p="${L}"><span>${esc(t)}</span></label>`).join('');
+ $('#openQ').textContent=w.open;$('#own').value='';
+ show(0)}
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){st[k]=+e.target.value;$('#v-'+k).textContent=e.target.value}if(e.target.id==='own')st.own=e.target.value});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.m!=null){t.checked?st.m.add(+t.dataset.m):st.m.delete(+t.dataset.m)}if(t.dataset.s!=null){t.checked?st.s.add(+t.dataset.s):st.s.delete(+t.dataset.s)}if(t.dataset.p)st.pr=t.dataset.p});
+const IDS=['#s-doors','#s0','#s1','#s2','#s3'];
+function show(n){IDS.forEach((id,i)=>$(id).classList.toggle('on',i===n+1));if(n===3)result();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-w]');if(d)start(+d.dataset.w);const g=e.target.closest('[data-go]');if(g)show(+g.dataset.go);if(e.target.id==='copy')copy();if(e.target.id==='pdf')pdf();if(e.target.id==='say0')say(introText(),'t0');if(e.target.id==='say1'||e.target.id==='say1top')say(resText(),'toast');if(e.target.id==='copyj'){const v=$('#journal').value;navigator.clipboard.writeText(v).then(()=>{$('#toast').textContent='Text copied.'}).catch(()=>{})}});
+function typeOf(){const pw=(st.i+st.a)/2;return st.d>=6?(pw>=6?'arch':'fat'):(pw>=6?'dream':'pass')}
+const friend=(()=>{const sp=(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.start_param)||'';const raw=new URLSearchParams(location.search).get('f')||location.hash.replace(/^#/,'')||sp;const h=raw.match(/^f-([a-z]+)-(arch|fat|dream|pass)-(\d{1,2})-(cs|ds|cz|dz)$/);return h?{w:h[1],t:h[2],u:+h[3],L:h[4].toUpperCase()}:null})();
+function showSame(){const el=$('#same');fetch(API+'/same?g=miry&k='+encodeURIComponent(w.id+'.'+R.t)+'&u='+encodeURIComponent(uid())).then(r=>r.json()).then(j=>{const n=j.n||0;if(n>0){el.textContent=n+(n===1?' more person':' more people')+' answered the same way: you\'re not alone.';el.hidden=false}}).catch(()=>{})}
+function result(){
+ const t=typeOf(),u=st.d+st.i,pw=(st.i+st.a)/2,m=st.m.size,n=w.marks.length,L=st.pr,lines=[];
+ if(st.p<=4&&w.st>=2)lines.push(`You don’t quite believe it (${st.p} out of 10), yet by the signals it’s already <b>${STAGES[w.st]}</b>. That’s your blind spot.`);
+ if(st.p>=8&&w.st===1)lines.push(`You’re sure it will be like this (${st.p} out of 10), yet by the signals it’s only <b>a spark</b> so far. The good news: this world can still be turned.`);
+ if(m>=3&&st.f<=4)lines.push(`This world worries you, but you already have ${m} of the ${n} signs. So the question isn’t «whether to let it in» but «on what terms».`);
+ if(st.f>=7&&st.a<=4)lines.push(`This world interests you (${st.f} out of 10), but you’re not ready to act yet (${st.a} out of 10). Interest without a step fades fast: look at the small step below.`);
+ if(t==='pass'&&m>=2)lines.push(`You think it doesn’t concern you, but ${m} of the ${n} signs are already in your life.`);
+ if(t==='arch'&&m<=1)lines.push('You feel the power to influence, but in daily life this world has hardly begun for you: it’s the right time to try it on yourself.');
+ if(st.a>=7&&st.i<=4)lines.push(`You’re ready to act (${st.a} out of 10), but you don’t see what you can influence (${st.i} out of 10). Start with the smallest radius: home, courtyard, team.`);
+ if(st.f<=3&&st.a>=6)lines.push('This world worries you, but you’re ready to act. That’s a good combination: worry with a plan turns into strength.');
+ if(m===0)lines.push('Not a single sign: either you’re far from this world, or it has come to you in a different form. Look at who around you lives differently.');
+ code=`f-${w.id}-${t}-${u}-${(L||'ds').toLowerCase()}`;
+ R={t,u,pw,lines,L};
+ const fr=friend&&friend.w===w.id?friend:null;
+ const fold=(h,b,open)=>b?`<details class="fold"${open?' open':''}><summary>${h}</summary>${b}</details>`:'';
+ $('#result').innerHTML=`
+ <div class="stage">${dots(w.st)}${esc(nm(w))}</div>
+ <div class="mute">In this world you are</div><div class="type">${TYPES[t][0]}</div><p>${TYPES[t][1]}</p>
+ ${lines.length?`<div class="ins"><b>What your answers show.</b> ${lines[0]}</div>`:''}
+ ${L?`<div class="ins logic" style="background:var(--${L})"><b>Your fork: ${LOGN[L]}</b><br>${esc(w.path[L][0])}<br><br><b>A step for this week:</b> ${esc(w.path[L][1])}</div>`:'<div class="ins">You didn’t choose what you’re ready to give up: go back a step, your fork is hiding there.</div>'}
+ <p class="mute" id="same" hidden></p>
+ ${fr?`<div class="friend"><b>Someone close to you</b> in this world is ${TYPES[fr.t][0]}, their fork: ${LOGN[fr.L]}. ${fr.t===t?'You see yourselves the same way: discuss why.':'You see yourselves differently: a good reason to talk.'}<br><br><b>What to talk about:</b> ${esc(w.open)}</div>`:''}
+ <div class="row" style="margin:14px 0 6px"><button class="btn" id="copy">Invite someone close to compare</button><button class="btn ghost" id="pdf">PDF for me</button><button class="btn ghost" id="say1">Listen</button></div>
+ <div class="toast" id="toast"></div>
+ ${fold('Why this result',`<div class="meter"><span>Urgency</span><div class="bar"><i style="width:${u*5}%"></i></div><b>${u} out of 20</b></div><div class="meter"><span>Power</span><div class="bar"><i style="width:${pw*10}%"></i></div><b>${String(pw).replace('.',',')} out of 10</b></div><p class="mute">The type is calculated on two axes: how much the world will affect you (${st.d} out of 10) and how much power you have, the average of influence and readiness to act (${String(pw).replace('.',',')} out of 10). Urgency is change plus influence.</p>${lines.slice(1).map(l=>`<div class="ins">${l}</div>`).join('')}${st.s.size?`<h3>Where it will affect you</h3>${[...st.s].map(k=>`<div class="sph"><b>${esc(w.sph[k][0])}.</b> ${esc(w.sph[k][1])}</div>`).join('')}`:''}${st.own.trim()?`<h3>Your thought</h3><div class="quote">${esc(st.own.trim())}</div>`:''}`)}
+ ${fold('Discuss with loved ones',`<div class="sph"><b>For yourself.</b> ${esc(w.disc[0])}</div><div class="sph"><b>With loved ones.</b> ${esc(w.disc[1])}</div><div class="sph"><b>In a team.</b> ${esc(w.disc[2])}</div>`)}
+ ${fold('Imagine 2036',`<p>${esc(w.imag)}</p><p class="mute">Write as if it has already happened. The text doesn’t go anywhere.</p><textarea id="journal" placeholder="Today I…"></textarea>`)}
+ ${fold('One more idea for the week',`<div class="ins">${esc(w.act)}</div>`)}
+ ${m?fold('Your signs are already happening in the world',[...st.m].map(k=>{const s=S[w.marks[k][1]];return`<div class="sig"><b>${esc(s.n)}.</b> ${esc(s.p)} <a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.src)}</a></div>`}).join('')):''}
+ <div class="row" style="margin-top:16px"><button class="btn ghost" data-go="-1">Other worlds</button><a class="btn ghost" href="/2036/?lang=en">My project 2036</a></div>
+ <p class="mute" style="margin-top:18px">«Future Decoder». Scenario ${esc(w.src)}, retold in our own words. The stage is Decoder’s estimate from signals. Headlines, finds and residents are invented.</p>`;
+ ev('type',w.id+'.'+t);showSame();}
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+function introText(){return['World 2036: '+w.t+'.',w.scene,...w.arts.map(a=>(a.h?a.h+': ':'Headline: ')+a.b),'A resident of 2036. '+w.who.n+'. '+w.who.b]}
+function resText(){const T=TYPES[R.t];const o=['In the world «'+w.t+'» you are '+T[0]+'.',T[1],'Urgency: '+R.u+' out of 20.',...R.lines.map(strip)];if(R.L)o.push('Your fork: '+LOGN[R.L]+'. '+w.path[R.L][0]+' A small step for this week: '+w.path[R.L][1]);return o}
+async function say(lines,tid){const msg=s=>{const e=$('#'+tid);if(e)e.textContent=s};ev('say',w.id);
+ const S2=window.speechSynthesis;if(!S2){msg('Voice playback isn’t available in this app. Open the page in your phone’s browser.');return}
+ if(S2.speaking){S2.cancel();msg('');return}
+ const v=S2.getVoices().find(x=>/^en/i.test(x.lang));
+ lines.forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='en-US';if(v)u.voice=v;S2.speak(u)});
+ msg(v?'Reading aloud… tap again to stop.':'Reading aloud. If you can’t hear anything, this device has no English voice.')}
+function loadLib(){return new Promise((ok,no)=>{if(window.html2pdf)return ok();const s=document.createElement('script');s.src='/miry/html2pdf.bundle.min.js';s.onload=ok;s.onerror=()=>{const s2=document.createElement('script');s2.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';s2.onload=ok;s2.onerror=no;document.head.appendChild(s2)};document.head.appendChild(s)})}
+function pdfHtml(){const T=TYPES[R.t],j=($('#journal')||{}).value||'';
+ const sec=(h,b)=>b?`<h2 style="font-size:18px;margin:18px 0 6px;color:#4b2fa6">${h}</h2>${b}`:'';
+ return `<div style="font:13px/1.5 'Fira Sans',Arial,sans-serif;color:#1d1636">
+ <div style="background:${w.c};color:#fff;padding:16px 18px;border-radius:12px"><div style="font-size:12px;opacity:.85">Future Decoder · Worlds 2036 · stage: ${STAGES[w.st]}</div><div style="font-size:24px;font-weight:800">${esc(w.t)}</div></div>
+ <p>${esc(w.scene)}</p>
+ <div style="font-size:12px;color:#5d5478">In this world you are</div><div style="font-size:28px;font-weight:800;color:#4b2fa6">${T[0]}</div><p>${T[1]}</p>
+ <p><b>Urgency:</b> ${R.u} out of 20 · <b>Power:</b> ${String(R.pw).replace('.',',')} out of 10</p>
+ ${R.lines.map(l=>`<p style="background:#fff4e6;padding:8px 10px;border-radius:8px">${l}</p>`).join('')}
+ ${R.L?`<p style="background:${'#'+{CS:'244bc8',DS:'7a4fd8',CZ:'c46a10',DZ:'2f8f5a'}[R.L]};color:#fff;padding:10px 12px;border-radius:8px"><b>Your fork: ${LOGN[R.L]}</b><br>${esc(w.path[R.L][0])}<br><b>Small step:</b> ${esc(w.path[R.L][1])}</p>`:''}
+ ${sec('Where it will affect you',[...st.s].map(k=>`<p><b>${esc(w.sph[k][0])}.</b> ${esc(w.sph[k][1])}</p>`).join(''))}
+ ${sec('Your thought',st.own.trim()?`<p><i>${esc(st.own.trim())}</i></p>`:'')}
+ ${sec('Discuss',`<p><b>For yourself.</b> ${esc(w.disc[0])}</p><p><b>With loved ones.</b> ${esc(w.disc[1])}</p><p><b>In a team.</b> ${esc(w.disc[2])}</p>`)}
+ ${sec('Imagine',`<p>${esc(w.imag)}</p>${j.trim()?`<p><i>${esc(j.trim())}</i></p>`:''}`)}
+ ${sec('Act',`<p>${esc(w.act)}</p>`)}
+ ${sec('Your signs are already happening in the world',[...st.m].map(k=>{const s=S[w.marks[k][1]];return`<p><b>${esc(s.n)}.</b> ${esc(s.p)} <span style="color:#5d5478">${esc(s.src)}: ${esc(s.u)}</span></p>`}).join(''))}
+ <p style="color:#5d5478;font-size:11px;margin-top:18px">Future Decoder · lab.futuredecoder.org · Scenario ${esc(w.src)}, retold in our own words. The stage is Decoder’s estimate from signals.</p></div>`}
+async function pdf(){const m=s=>{$('#toast').textContent=s};m('Preparing the PDF…');
+ try{await loadLib()}catch(e){m('Couldn’t load the PDF module. Try again later.');return}
+ const el=document.createElement('div');el.innerHTML=pdfHtml();el.style.cssText='width:700px;background:#fff;padding:4px';const box=document.createElement('div');box.style.cssText='position:fixed;left:0;top:0;width:700px;height:1px;overflow:hidden;z-index:-1';box.appendChild(el);document.body.appendChild(box);
+ const opt={margin:12,filename:'World 2036 - '+w.t+'.pdf',image:{type:'jpeg',quality:0.85},html2canvas:{scale:1.4,backgroundColor:'#ffffff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','legacy']}};
+ ev('pdf',w.id);
+ try{if(TG){const uri=await html2pdf().set(opt).from(el).outputPdf('datauristring');const r=await fetch(API+'/doc',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({init:TG.initData,pdf:uri,name:opt.filename,cap:'World 2036: '+w.t})}).then(r=>r.json());m(r.ok?'The PDF has been sent to your chat with the bot.':'Couldn’t send the PDF. Try again.')}else{await html2pdf().set(opt).from(el).save();m('The PDF is ready.')}}
+ catch(e){m('Couldn’t save the PDF.')}finally{box.remove()}}
+function copy(){const web='https://lab.futuredecoder.org/miry/?lang=en&f='+code;const txt='I went through the world of 2036 «'+w.t+'» in the Future Decoder bot. Try it yourself, and let’s compare who we are in this world.';ev('share',w.id);
+ const url='https://t.me/share/url?url='+encodeURIComponent(web)+'&text='+encodeURIComponent(txt);
+ if(TG&&TG.openTelegramLink){TG.openTelegramLink(url)}else if(navigator.share){navigator.share({text:txt,url:web}).catch(()=>{})}else{navigator.clipboard.writeText(txt+' '+web).then(()=>{$('#toast').textContent='Link copied: send it to someone close.'}).catch(()=>{$('#toast').textContent=txt+' '+web})}}
+if(TG){try{TG.ready();TG.expand()}catch(e){}}
+ev('open',friend?'friend':'');
+if(friend){const k=W.findIndex(x=>x.id===friend.w);if(k>=0){ev('friend',friend.w);start(k)}}
+}
+</script>
+</body>
+</html>

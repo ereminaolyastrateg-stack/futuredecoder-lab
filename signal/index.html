@@ -80,10 +80,11 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 .pin span{font-size:13px;color:var(--muted)}
 .note a{color:inherit}
 </style>
+<script src="/lang.js"></script>
 <script src="/botbar.js" defer></script>
 </head>
 <body>
-<main id="app"><p class="muted">Загружаю сигнал…</p></main>
+<main id="app"><p class="muted"></p></main>
 <script>
 // «Сигнал дня» — протокол расследования по игре «Мирайгочи» и методологии «Декодер будущего» Ольги Ерёминой.
 // Сигналы — фронтирные, из сада Декодера (futuredecoder.org/materialy/signaly).
@@ -95,27 +96,28 @@ const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 const params=new URLSearchParams(location.search);
 function uid(){if(TG&&TG.initDataUnsafe.user)return 'tg'+TG.initDataUnsafe.user.id;try{let u=localStorage.getItem('fd-uid');if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('fd-uid',u)}return u}catch(e){return 'anon'}}
 function ev(e,s){try{fetch(API+'/ev',{method:'POST',mode:'no-cors',headers:{'content-type':'text/plain'},body:JSON.stringify({g:'signal',e,s:s||'',u:uid()})})}catch(x){}}
-function people(n){return n+' '+(n%10===1&&n%100!==11?'человек':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'человека':'человек')}
-function sameLine(n,verb,none){return n>0?'Так видишь не только ты: ещё '+people(n)+' '+verb+'.':none}
+const tt=window.t;
+function people(n){if(FD_EN)return n+(n===1?' person':' people');return n+' '+(n%10===1&&n%100!==11?'человек':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'человека':'человек')}
+function sameLine(n,verb,none){return n>0?tt('Так видишь не только ты: ещё '+people(n)+' '+verb+'.','You\'re not the only one: '+people(n)+' more '+verb+'.'):none}
 function showSame(el,g,k,u,verb,none){if(!el)return;fetch(API+'/same?g='+g+'&k='+encodeURIComponent(k)+'&u='+encodeURIComponent(u)).then(r=>r.json()).then(j=>{const s=sameLine(j.n||0,verb,none);if(s){el.textContent=s;el.hidden=false}}).catch(()=>{})}
 function hash(s){return [...s].reduce((x,c)=>(x*31+c.charCodeAt(0))>>>0,7)}
 function pick(arr,n,seed){const a=arr.map((x,i)=>[x,hash(seed+i)]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);return a.slice(0,n)}
 
 let D,S,ST;
 const STEPS=[
- {k:'clue',q:'Как тебе такая новость?',tip:'Нажми, что ближе. Можно дописать пару слов.'},
- {k:'sphere',q:'Какую часть твоей жизни это изменит сильнее всего?'},
- {k:'norm',q:'Прошло десять лет, и так живут почти все. Как теперь выглядит эта часть жизни?',tip:'Опиши одну картинку из обычного дня.'},
- {k:'pm',q:'Что в таком мире хорошего, а что настораживает?'},
- {k:'take',q:'Что из этого хочется взять в свою жизнь?',tip:'Не обязательно всё. Одну вещь, которая нравится.'},
- {k:'joker',q:'А теперь неожиданный поворот.'},
- {k:'lever',q:'Какой маленький шаг можно сделать уже в этом месяце?',tip:'Конкретно, как дело в списке на завтра. Не «больше общаться», а «в субботу позвонить двум старым друзьям».'}
+ {k:'clue',q:tt('Как тебе такая новость?','How do you feel about this news?'),tip:tt('Нажми, что ближе. Можно дописать пару слов.','Tap what\'s closer. You can add a few words.')},
+ {k:'sphere',q:tt('Какую часть твоей жизни это изменит сильнее всего?','Which part of your life will this change the most?')},
+ {k:'norm',q:tt('Прошло десять лет, и так живут почти все. Как теперь выглядит эта часть жизни?','Ten years have passed, and almost everyone lives like this. What does this part of life look like now?'),tip:tt('Опиши одну картинку из обычного дня.','Describe one picture from an ordinary day.')},
+ {k:'pm',q:tt('Что в таком мире хорошего, а что настораживает?','What\'s good about such a world, and what\'s worrying?')},
+ {k:'take',q:tt('Что из этого хочется взять в свою жизнь?','What of this would you like to take into your life?'),tip:tt('Не обязательно всё. Одну вещь, которая нравится.','Not necessarily everything. One thing you like.')},
+ {k:'joker',q:tt('А теперь неожиданный поворот.','And now an unexpected twist.')},
+ {k:'lever',q:tt('Какой маленький шаг можно сделать уже в этом месяце?','What small step can you take this month?'),tip:tt('Конкретно, как дело в списке на завтра. Не «больше общаться», а «в субботу позвонить двум старым друзьям».','Concretely, like a to-do item for tomorrow. Not «socialise more», but «call two old friends on Saturday».')}
 ];
-const FEEL=['Хочу такое будущее','Тревожно','Странно','Уже вижу вокруг'];
+const FEEL=FD_EN?['I want this future','Worrying','Strange','I already see it around me']:['Хочу такое будущее','Тревожно','Странно','Уже вижу вокруг'];
 
 async function boot(){
   if(TG){TG.ready();TG.expand();TG.BackButton.onClick(goBack)}
-  try{D=await (await fetch('data.json')).json()}catch(e){app.innerHTML='<p>Не получилось загрузить сигнал. Обнови страницу.</p>';return}
+  try{D=await (await fetch(FD_EN?'data.en.json':'data.json')).json()}catch(e){app.innerHTML='<p>'+tt('Не получилось загрузить сигнал. Обнови страницу.','Couldn\'t load the signal. Refresh the page.')+'</p>';return}
   const sid=params.get('s');
   const day=Math.floor(Date.now()/86400000);
   S=D.signals.find(x=>x.id===sid)||D.signals[(day*7)%D.signals.length];
@@ -131,30 +133,30 @@ function home(){
   ST.step=-1;bb();
   const lens=D.lens[S.L];
   app.innerHTML=`
-  <div class="top">Лаборатория «Архитектура человека»</div>
-  <h1>Новость из будущего</h1>
-  <p class="muted">Это уже происходит в мире, но пока редко. Представь, что через десять лет так будет везде. Семь коротких вопросов, пять минут — а потом сравни свои ответы с другом.</p>
-  ${ST.friend?'<div class="banner">Ответы друга уже здесь. Ответь и ты — в конце увидите их рядом.</div>':''}
-  <div class="clue"><div class="k">Уже происходит</div><b>${esc(S.n)}</b><p>${esc(S.p)}</p><a href="${esc(S.u)}" target="_blank" rel="noopener">Откуда это известно →</a></div>
-  <p class="muted"><b style="color:var(--c)">Про что это:</b> ${esc(lens[3])}</p>
+  <div class="top">${tt('Лаборатория «Архитектура человека»','Future Decoder lab')}</div>
+  <h1>${tt('Новость из будущего','News from the future')}</h1>
+  <p class="muted">${tt('Это уже происходит в мире, но пока редко. Представь, что через десять лет так будет везде. Семь коротких вопросов, пять минут — а потом сравни свои ответы с другом.','This is already happening in the world, but still rarely. Imagine that in ten years it will be everywhere. Seven short questions, five minutes, and then compare your answers with a friend.')}</p>
+  ${ST.friend?'<div class="banner">'+tt('Ответы друга уже здесь. Ответь и ты — в конце увидите их рядом.','Your friend\'s answers are already here. Answer too, and at the end you\'ll see them side by side.')+'</div>':''}
+  <div class="clue"><div class="k">${tt('Уже происходит','Already happening')}</div><b>${esc(S.n)}</b><p>${esc(S.p)}</p><a href="${esc(S.u)}" target="_blank" rel="noopener">${tt('Откуда это известно →','How we know this →')}</a></div>
+  <p class="muted"><b style="color:var(--c)">${tt('Про что это:','What it\'s about:')}</b> ${esc(lens[3])}</p>
   <div class="modes">
-    <button class="mode ${ST.mode==='solo'?'on':''}" onclick="setMode('solo')"><b>Отвечаю один</b><span>Потом можно отправить другу.</span></button>
-    <button class="mode ${ST.mode==='group'?'on':''}" onclick="setMode('group')"><b>Играем компанией с одного телефона</b><span>Телефон идёт по кругу: на каждый вопрос отвечает следующий.</span></button>
+    <button class="mode ${ST.mode==='solo'?'on':''}" onclick="setMode('solo')"><b>${tt('Отвечаю один','I answer alone')}</b><span>${tt('Потом можно отправить другу.','You can send it to a friend afterwards.')}</span></button>
+    <button class="mode ${ST.mode==='group'?'on':''}" onclick="setMode('group')"><b>${tt('Играем компанией с одного телефона','We play as a group on one phone')}</b><span>${tt('Телефон идёт по кругу: на каждый вопрос отвечает следующий.','The phone goes round: the next person answers each question.')}</span></button>
   </div>
   <div id="grp"></div>
-  <button class="btn" onclick="go(0)">Начать</button>
-  <p class="note">Вопросы — из игр «Декодера будущего», подсказки — то, что говорили люди на этих играх. Авторская методология «Декодер будущего» Ольги Ерёминой. <a href="https://lab.futuredecoder.org/" target="_blank">Лаборатория</a></p>`;
+  <button class="btn" onclick="go(0)">${tt('Начать','Start')}</button>
+  <p class="note">${tt('Вопросы — из игр «Декодера будущего», подсказки — то, что говорили люди на этих играх. Авторская методология «Декодер будущего» Ольги Ерёминой.','The questions come from Future Decoder games, and the hints are what people said at those games. An original methodology by Olga Eremina.')} <a href="${tt('https://lab.futuredecoder.org/','https://lab.futuredecoder.org/en/')}" target="_blank">${tt('Лаборатория','The lab')}</a></p>`;
   if(ST.mode==='group')grp();
 }
 function setMode(m){ST.mode=m;home()}
 function grp(){
-  document.getElementById('grp').innerHTML=`<label class="f">Сколько вас?</label><input type="number" min="2" max="7" value="${ST.n}" oninput="ST.n=Math.max(2,Math.min(7,parseInt(this.value)||2))">
-  <p class="tip">Каждому достанется роль: ${D.roles.join(', ')}. Отвечай так, как ответил бы человек с этой ролью.</p>`;
+  document.getElementById('grp').innerHTML=`<label class="f">${tt('Сколько вас?','How many of you?')}</label><input type="number" min="2" max="7" value="${ST.n}" oninput="ST.n=Math.max(2,Math.min(7,parseInt(this.value)||2))">
+  <p class="tip">${tt('Каждому достанется роль: ','Everyone gets a role: ')}${D.roles.join(', ')}. ${tt('Отвечай так, как ответил бы человек с этой ролью.','Answer the way a person in that role would.')}</p>`;
 }
 function who(i){
   if(ST.mode!=='group')return '';
-  if(!ST.roles.length)ST.roles=pick(D.roles,ST.n,ST.seed).map((r,k)=>'Игрок '+(k+1)+' · '+r);
-  return `<div class="who">Отвечает: <b>${esc(ST.roles[i%ST.roles.length])}</b>. Остальные могут дополнить.</div>`;
+  if(!ST.roles.length)ST.roles=pick(D.roles,ST.n,ST.seed).map((r,k)=>tt('Игрок ','Player ')+(k+1)+' · '+r);
+  return `<div class="who">${tt('Отвечает:','Answering:')} <b>${esc(ST.roles[i%ST.roles.length])}</b>. ${tt('Остальные могут дополнить.','The others can add to it.')}</div>`;
 }
 
 function go(i){ST.step=i;bb();if(i===0)ev('start',S.id+':'+ST.mode);render();window.scrollTo(0,0)}
@@ -163,7 +165,7 @@ function bb(){if(!TG)return;ST.step>=0?TG.BackButton.show():TG.BackButton.hide()
 
 function hintBox(id,title,items){
   if(!items.length)return '';
-  return `<button class="peek" onclick="peek('${id}')">Не знаю, что написать — покажи примеры</button>
+  return `<button class="peek" onclick="peek('${id}')">${tt('Не знаю, что написать — покажи примеры','I don\'t know what to write: show examples')}</button>
   <div class="hints" id="h-${id}" hidden><div class="k">${esc(title)}</div><div class="chips">${items.map(t=>`<button class="chip" onclick="put('${id}',this.textContent)">${esc(t)}</button>`).join('')}</div></div>`;
 }
 function peek(id){const b=document.getElementById('h-'+id);b.hidden=!b.hidden;if(!b.hidden)ev('hint',S.id+':'+id)}
@@ -184,75 +186,75 @@ function render(){
   if(s.k==='clue'){
     body=`<p class="muted">${esc(S.p)}</p>
     <div class="chips">${FEEL.map(f=>`<button class="chip ${ST.a.feel===f?'on':''}" onclick="ST.a.feel='${f}';render()">${f}</button>`).join('')}</div>
-    ${field('clue','Почему? Пара слов, если хочется')}`;
+    ${field('clue',tt('Почему? Пара слов, если хочется','Why? A few words, if you like'))}`;
   }else if(s.k==='norm'){
-    body=`${field('norm','Например: утром агент уже оплатил счета, и мне приходит только короткий отчёт',3)}
-    ${hintBox('norm','Так это представляли люди на играх',[S.f].concat(game(L,ST.sp,'norm',3)))}`;
+    body=`${field('norm',tt('Например: утром агент уже оплатил счета, и мне приходит только короткий отчёт','For example: in the morning the agent has already paid the bills, and I only get a short report'),3)}
+    ${hintBox('norm',tt('Так это представляли люди на играх','How people at the games imagined it'),[S.f].concat(game(L,ST.sp,'norm',3)))}`;
   }else if(s.k==='sphere'){
     body=`<div class="chips">${D.spheres.map(([id,n])=>`<button class="chip ${ST.sp===id?'on':''}" onclick="ST.sp='${id}';render()">${n}</button>`).join('')}</div>
-    <p class="tip">Выбери одну — дальше будут вопросы про неё.</p>`;
+    <p class="tip">${tt('Выбери одну — дальше будут вопросы про неё.','Choose one: the next questions will be about it.')}</p>`;
   }else if(s.k==='pm'){
-    body=`<label class="f">Хорошее</label>${field('plus','Например: освободится время')}
-    ${hintBox('plus','Что хорошего видели люди на играх',pick(D.plus[L],4,ST.seed))}
-    <label class="f">Настораживает</label>${field('minus','Например: решать будут за меня')}
-    ${hintBox('minus','Что настораживало людей на играх',game(L,ST.sp,'minus',4))}`;
+    body=`<label class="f">${tt('Хорошее','Good')}</label>${field('plus',tt('Например: освободится время','For example: time will be freed up'))}
+    ${hintBox('plus',tt('Что хорошего видели люди на играх','What good people at the games saw'),pick(D.plus[L],4,ST.seed))}
+    <label class="f">${tt('Настораживает','Worrying')}</label>${field('minus',tt('Например: решать будут за меня','For example: decisions will be made for me'))}
+    ${hintBox('minus',tt('Что настораживало людей на играх','What worried people at the games'),game(L,ST.sp,'minus',4))}`;
   }else if(s.k==='take'){
-    body=`${field('take','Например: чтобы рутину делала машина, а время оставалось мне')}
-    ${hintBox('take','Что хотели взять себе люди на играх',[...new Set(D.take[L].concat(game(L,ST.sp,'norm',2)))])}`;
+    body=`${field('take',tt('Например: чтобы рутину делала машина, а время оставалось мне','For example: a machine doing the routine, and the time staying with me'))}
+    ${hintBox('take',tt('Что хотели взять себе люди на играх','What people at the games wanted to take for themselves'),[...new Set(D.take[L].concat(game(L,ST.sp,'norm',2)))])}`;
   }else if(s.k==='joker'){
-    body=`<div class="joker"><span class="k">Представь, что</span>${esc(D.jokers[ST.joker][0].toUpperCase()+D.jokers[ST.joker].slice(1))}.</div>
-    <label class="f">Что тогда поменяется? Что станет важнее?</label>${field('joker','Например: будем больше помогать друг другу')}
-    <button class="peek" onclick="ST.joker=(ST.joker+1)%D.jokers.length;render()">Другой поворот</button>`;
+    body=`<div class="joker"><span class="k">${tt('Представь, что','Imagine that')}</span>${esc(D.jokers[ST.joker][0].toUpperCase()+D.jokers[ST.joker].slice(1))}.</div>
+    <label class="f">${tt('Что тогда поменяется? Что станет важнее?','What will change then? What will become more important?')}</label>${field('joker',tt('Например: будем больше помогать друг другу','For example: we\'ll help each other more'))}
+    <button class="peek" onclick="ST.joker=(ST.joker+1)%D.jokers.length;render()">${tt('Другой поворот','Another twist')}</button>`;
   }else if(s.k==='lever'){
-    body=`${field('lever','Мой шаг: ',3)}
-    ${hintBox('lever','Шаги, которые придумывали люди на играх',game(L,ST.sp,'lever',4))}`;
+    body=`${field('lever',tt('Мой шаг: ','My step: '),3)}
+    ${hintBox('lever',tt('Шаги, которые придумывали люди на играх','Steps people came up with at the games'),game(L,ST.sp,'lever',4))}`;
   }
   const can=s.k==='sphere'?!!ST.sp:true;
   app.innerHTML=`
-  <div class="pin">${TG?'':'<button class="bk" onclick="goBack()" aria-label="Назад">←</button>'}<div><div class="k">Новость из будущего</div><b>${esc(S.n)}</b>${ST.sp&&s.k!=='sphere'?`<span>Часть жизни: ${esc(spName(ST.sp))}</span>`:''}</div></div>
-  <div class="step"><div class="num">${i+1}</div><div class="prog">Вопрос ${i+1} из ${STEPS.length}</div></div>
+  <div class="pin">${TG?'':'<button class="bk" onclick="goBack()" aria-label="'+tt('Назад','Back')+'">←</button>'}<div><div class="k">${tt('Новость из будущего','News from the future')}</div><b>${esc(S.n)}</b>${ST.sp&&s.k!=='sphere'?`<span>${tt('Часть жизни:','Part of life:')} ${esc(spName(ST.sp))}</span>`:''}</div></div>
+  <div class="step"><div class="num">${i+1}</div><div class="prog">${tt('Вопрос','Question')} ${i+1} ${tt('из','of')} ${STEPS.length}</div></div>
   <h2>${esc(s.q)}</h2>
   ${s.tip?`<p class="tip">${esc(s.tip)}</p>`:''}
   ${who(i)}
   ${body}
-  <button class="btn" ${can?'':'disabled'} onclick="go(${i+1})">${i===STEPS.length-1?'Готово':'Дальше'}</button>
-  ${ST.mode==='group'&&i<STEPS.length-1?'<p class="tip">Передай телефон следующему.</p>':''}`;
+  <button class="btn" ${can?'':'disabled'} onclick="go(${i+1})">${i===STEPS.length-1?tt('Готово','Done'):tt('Дальше','Next')}</button>
+  ${ST.mode==='group'&&i<STEPS.length-1?'<p class="tip">'+tt('Передай телефон следующему.','Pass the phone to the next person.')+'</p>':''}`;
 }
 
 const spName=id=>(D.spheres.find(x=>x[0]===id)||['',''])[1];
 function protoHTML(a,sp,j){
   const row=(k,v)=>v?`<div class="row"><div class="k">${k}</div>${esc(v)}</div>`:'';
-  return `<div class="proto"><div class="head">Моя картинка будущего</div>
-  ${row('Уже происходит',S.n)}${row('Как мне это',[a.feel,a.clue].filter(Boolean).join('. '))}${row('Часть жизни',spName(sp))}${row('Через десять лет',a.norm)}
-  ${row('Хорошее',a.plus)}${row('Настораживает',a.minus)}
-  ${row('Беру в свою жизнь',a.take)}${row('А если '+(D.jokers[j]||''),a.joker)}${row('Мой шаг в этом месяце',a.lever)}</div>`;
+  return `<div class="proto"><div class="head">${tt('Моя картинка будущего','My picture of the future')}</div>
+  ${row(tt('Уже происходит','Already happening'),S.n)}${row(tt('Как мне это','How I feel about it'),[a.feel,a.clue].filter(Boolean).join('. '))}${row(tt('Часть жизни','Part of life'),spName(sp))}${row(tt('Через десять лет','In ten years'),a.norm)}
+  ${row(tt('Хорошее','Good'),a.plus)}${row(tt('Настораживает','Worrying'),a.minus)}
+  ${row(tt('Беру в свою жизнь','I take into my life'),a.take)}${row(tt('А если ','And if ')+(D.jokers[j]||''),a.joker)}${row(tt('Мой шаг в этом месяце','My step this month'),a.lever)}</div>`;
 }
 function protoText(){
   const a=ST.a,l=(k,v)=>v?k+': '+v+'\n':'';
-  return 'Новость из будущего: '+S.n+'\n'+l('Через десять лет',a.norm)+l('Хорошее',a.plus)+l('Настораживает',a.minus)+l('Беру в свою жизнь',a.take)+l('Мой шаг',a.lever);
+  return tt('Новость из будущего: ','News from the future: ')+S.n+'\n'+l(tt('Через десять лет','In ten years'),a.norm)+l(tt('Хорошее','Good'),a.plus)+l(tt('Настораживает','Worrying'),a.minus)+l(tt('Беру в свою жизнь','I take into my life'),a.take)+l(tt('Мой шаг','My step'),a.lever);
 }
 
 async function finish(){
   bb();
   const q=pick(D.game.filter(x=>x.L===S.L&&x.sp===ST.sp&&x.quote),1,ST.seed)[0]||pick(D.game.filter(x=>x.L===S.L&&x.quote),1,ST.seed)[0];
   app.innerHTML=`
-  <button class="back" onclick="goBack()">← Назад</button>
-  <h1>Готово</h1>
+  <button class="back" onclick="goBack()">${tt('← Назад','← Back')}</button>
+  <h1>${tt('Готово','Done')}</h1>
   ${protoHTML(ST.a,ST.sp,ST.joker)}
-  ${q?`<div class="quote"><span class="k">Так говорили на играх Декодера</span>${esc(q.quote)}</div>`:''}
+  ${q?`<div class="quote"><span class="k">${tt('Так говорили на играх Декодера','What people said at Decoder games')}</span>${esc(q.quote)}</div>`:''}
   <p class="same" id="same" hidden></p>
   <div id="cmp"></div>
-  <div class="talk"><b>О чём поговорить с друзьями</b><ul>
-   <li>Хочешь жить в таком мире? Почему?</li>
-   <li>Кому в нём будет лучше всех, а кому труднее всего?</li>
-   <li>Что останется, если эта технология вдруг исчезнет?</li>
-   <li>Чей шаг проще всего сделать уже завтра?</li></ul></div>
-  <button class="btn" id="share" onclick="share()">Спросить друга</button>
-  <button class="btn alt" onclick="copy()">Скопировать ответы</button>
+  <div class="talk"><b>${tt('О чём поговорить с друзьями','What to talk about with friends')}</b><ul>
+   <li>${tt('Хочешь жить в таком мире? Почему?','Do you want to live in such a world? Why?')}</li>
+   <li>${tt('Кому в нём будет лучше всех, а кому труднее всего?','Who will have it best in it, and who will have it hardest?')}</li>
+   <li>${tt('Что останется, если эта технология вдруг исчезнет?','What will remain if this technology suddenly disappears?')}</li>
+   <li>${tt('Чей шаг проще всего сделать уже завтра?','Whose step is easiest to take tomorrow?')}</li></ul></div>
+  <button class="btn" id="share" onclick="share()">${tt('Спросить друга','Ask a friend')}</button>
+  <button class="btn alt" onclick="copy()">${tt('Скопировать ответы','Copy the answers')}</button>
   <div id="others"></div>
-  <button class="btn alt" onclick="next()">Другая новость</button>
-  ${TG?'':'<a class="btn alt" href="https://t.me/futuredecoderlab_bot?start=signal">Новость из будущего каждую неделю — в боте</a>'}
-  <p class="note">Это короткая версия того, что мы делаем на играх «Декодера будущего»: из одной новости вырастает целый мир. Подробнее — в <a href="https://lab.futuredecoder.org/" target="_blank">лаборатории «Архитектура человека»</a>.</p>`;
+  <button class="btn alt" onclick="next()">${tt('Другая новость','Another news item')}</button>
+  ${TG?'':'<a class="btn alt" href="https://t.me/futuredecoderlab_bot?start=signal">'+tt('Новость из будущего каждую неделю — в боте','News from the future every week, in the bot')+'</a>'}
+  <p class="note">${tt('Это короткая версия того, что мы делаем на играх «Декодера будущего»: из одной новости вырастает целый мир. Подробнее — в','This is a short version of what we do at Future Decoder games: a whole world grows out of one news item. More in')} <a href="${tt('https://lab.futuredecoder.org/','https://lab.futuredecoder.org/en/')}" target="_blank">${tt('лаборатории «Архитектура человека»','the online lab')}</a>.</p>`;
   window.scrollTo(0,0);
   ev('finish',S.id+':'+ST.mode);
   if(!ST.id){
@@ -263,37 +265,38 @@ async function finish(){
     }catch(e){}
   }
   loadOthers();
-  showSame(document.getElementById('same'),'signal',S.id,uid(),'разбирали эту новость','Эту новость пока никто не разбирал — твой разбор первый.');
+  showSame(document.getElementById('same'),'signal',S.id,uid(),tt('разбирали эту новость','worked through this news'),tt('Эту новость пока никто не разбирал — твой разбор первый.','Nobody has worked through this news yet: yours is the first.'));
   if(ST.friend)loadFriend();
 }
 async function loadOthers(){
   try{
     const r=await (await fetch(API+'/inv?s='+encodeURIComponent(S.id)+'&u='+encodeURIComponent(uid()))).json();
     const li=(r.items||[]).filter(x=>x.norm||x.take).slice(0,5);
-    document.getElementById('others').innerHTML=li.length?`<h2>Что ответили другие</h2><ul class="others">${li.map(x=>`<li>${x.norm?'Через десять лет: '+esc(x.norm):''}${x.norm&&x.take?'<br>':''}${x.take?'Берут себе: '+esc(x.take):''}</li>`).join('')}</ul>`:'<p class="muted">Других ответов пока нет — твой будет первым, его увидят следующие.</p>';
+    document.getElementById('others').innerHTML=li.length?`<h2>${tt('Что ответили другие','What others answered')}</h2><ul class="others">${li.map(x=>`<li>${x.norm?tt('Через десять лет: ','In ten years: ')+esc(x.norm):''}${x.norm&&x.take?'<br>':''}${x.take?tt('Берут себе: ','They take: ')+esc(x.take):''}</li>`).join('')}</ul>`:'<p class="muted">'+tt('Других ответов пока нет — твой будет первым, его увидят следующие.','No other answers yet: yours will be the first, and the next people will see it.')+'</p>';
   }catch(e){}
 }
 async function loadFriend(){
   try{
     const f=await (await fetch(API+'/inv?id='+ST.friend)).json();
     if(!f||!f.a)return;
-    const c=(k,t)=>`<div><span class="k">${t} · друг</span><br>${esc(f.a[k]||'—')}</div><div><span class="k">${t} · ты</span><br>${esc(ST.a[k]||'—')}</div>`;
-    document.getElementById('cmp').innerHTML=`<h2>Ваши ответы рядом</h2><div class="cmp">${c('norm','Через десять лет')}${c('take','Беру себе')}${c('lever','Шаг')}</div>
-    <p class="muted">Где вы разошлись — там самое интересное. Обсудите, почему.</p>`;
+    const c=(k,t)=>`<div><span class="k">${t} · ${tt('друг','friend')}</span><br>${esc(f.a[k]||'—')}</div><div><span class="k">${t} · ${tt('ты','you')}</span><br>${esc(ST.a[k]||'—')}</div>`;
+    document.getElementById('cmp').innerHTML=`<h2>${tt('Ваши ответы рядом','Your answers side by side')}</h2><div class="cmp">${c('norm',tt('Через десять лет','In ten years'))}${c('take',tt('Беру себе','I take'))}${c('lever',tt('Шаг','Step'))}</div>
+    <p class="muted">${tt('Где вы разошлись — там самое интересное. Обсудите, почему.','Where you differ is the most interesting part. Discuss why.')}</p>`;
     ev('compare',S.id);
   }catch(e){}
 }
-function link(){return 'https://lab.futuredecoder.org/signal/?s='+S.id+'&j='+ST.joker+(ST.id?'&r='+ST.id:'')}
+function link(){return withLang('https://lab.futuredecoder.org/signal/?s='+S.id+'&j='+ST.joker+(ST.id?'&r='+ST.id:''))}
 function share(){
-  const t='Новость из будущего: «'+S.n+'». Представь, что через десять лет так живут все. Ответь на эти же вопросы — сравним.';
+  const t=tt('Новость из будущего: «'+S.n+'». Представь, что через десять лет так живут все. Ответь на эти же вопросы — сравним.','News from the future: «'+S.n+'». Imagine that in ten years everyone lives like this. Answer the same questions and let\'s compare.');
   ev('share',S.id);
   if(TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent(t));return}
-  if(navigator.share){navigator.share({title:'Сигнал дня',text:t,url:link()}).catch(()=>{});return}
-  navigator.clipboard&&navigator.clipboard.writeText(t+' '+link());document.getElementById('share').textContent='Ссылка скопирована';
+  if(navigator.share){navigator.share({title:tt('Сигнал дня','News from the future'),text:t,url:link()}).catch(()=>{});return}
+  navigator.clipboard&&navigator.clipboard.writeText(t+' '+link());document.getElementById('share').textContent=tt('Ссылка скопирована','Link copied');
 }
-function copy(){const t=protoText()+'\n'+link();try{navigator.clipboard.writeText(t)}catch(e){}ev('copy',S.id);const b=event.target;b.textContent='Скопировано'}
+function copy(){const t=protoText()+'\n'+link();try{navigator.clipboard.writeText(t)}catch(e){}ev('copy',S.id);const b=event.target;b.textContent=tt('Скопировано','Copied')}
 function next(){const i=D.signals.indexOf(S);location.href='?s='+D.signals[(i+1)%D.signals.length].id}
 boot();
 </script>
+<script>if(FD_EN)document.title='News from the future · 5 minutes';</script>
 </body>
 </html>

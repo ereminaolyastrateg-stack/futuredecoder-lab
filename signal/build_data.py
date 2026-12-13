@@ -110,7 +110,10 @@ LENS = {
 data = {'signals': sigs, 'game': game, 'plus': PLUS, 'take': TAKE, 'jokers': JOKERS, 'roles': ROLES,
         'lens': LENS, 'spheres': [[a, b] for a, b, _ in SPHERES]}
 json.dump(data, open('/home/claude/futuredecoder-lab/signal/data.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-json.dump([{'id': s['id'], 'n': s['n'], 'p': s['p'], 'u': s['u'], 'L': s['L']} for s in sigs],
+# английские поля (n_en, p_en, u_en) переводятся вручную: сохраняем их из текущего signals.json по id
+import os
+_en = {x['id']: x for x in json.load(open('/home/claude/futuredecoder-lab/signal/signals.json'))} if os.path.exists('/home/claude/futuredecoder-lab/signal/signals.json') else {}
+json.dump([{'id': s['id'], 'n': s['n'], 'p': s['p'], 'u': s['u'], 'L': s['L'], **{k: _en.get(s['id'], {})[k] for k in ('n_en', 'p_en', 'u_en') if k in _en.get(s['id'], {})}} for s in sigs],
           open('/home/claude/futuredecoder-lab/signal/signals.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 from collections import Counter
 print(len(sigs), len(game), Counter(g['L'] for g in game), Counter(g['sp'] for g in game))
