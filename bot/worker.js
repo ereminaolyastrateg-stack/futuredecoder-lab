@@ -550,6 +550,36 @@ async function sendPic(env, raw) {
   return { ok: !!r.ok };
 }
 
+// ---------- «Мой проект 2036»: сверка с близким ----------
+// Человек в Telegram делится своим путём: запоминаем только связку «метка → его чат» (на 60 дней, без имени и ответов).
+// Когда близкий проходит тот же проект по ссылке, бот присылает автору процент совпадения и кнопку со сверкой.
+async function pairNew(env, raw) {
+  const b = JSON.parse(raw.slice(0, 20000));
+  const id = await tgUser(env, b.init);
+  if (!id) return { ok: false };
+  const t = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+  await env.BOT.put('pair:' + t, JSON.stringify({ c: String(id), n: 0 }), { expirationTtl: 60 * 86400 });
+  return { ok: true, t };
+}
+async function pairDone(env, raw) {
+  const b = JSON.parse(raw.slice(0, 20000));
+  const t = String(b.t || '').replace(/[^a-f0-9]/g, '');
+  const v = t && await env.BOT.get('pair:' + t);
+  if (!v) return { ok: false };
+  const P = JSON.parse(v);
+  if (P.n >= 20) return { ok: false }; // одна ссылка — не больше 20 сверок
+  const link = String(b.url || '');
+  if (!/^https:\/\/lab\.futuredecoder\.org\/2036\/\?[\w=&%.\-]+$/.test(link) || link.length > 3500) return { ok: false };
+  const en = b.lang === 'en', who = clean(b.n, 30).trim(), pct = Math.max(0, Math.min(100, parseInt(b.pct, 10) || 0));
+  const text = en
+    ? `${who || 'Someone close to you'} went through your project «${clean(b.title, 120)}». Match: ${pct}%.`
+    : `Твой проект «${clean(b.title, 120)}» прошёл ещё один человек${who ? ': ' + who : ''}. Совпадение: ${pct}%.`;
+  const r = await tg(env, 'sendMessage', { chat_id: P.c, text, reply_markup: kb([[{ text: en ? 'See where we differ' : 'Посмотреть, где мы расходимся', web_app: { url: link } }]]) });
+  P.n++;
+  await env.BOT.put('pair:' + t, JSON.stringify(P), { expirationTtl: 60 * 86400 });
+  return { ok: !!r.ok };
+}
+
 // ---------- очередь рассылок ----------
 async function addJob(env, job) {
   const q = JSON.parse((await env.BOT.get('jobs')) || '[]');
@@ -879,6 +909,10 @@ export default {
     }
     if (req.method === 'POST' && url.pathname === '/doc') {
       try { return new Response(JSON.stringify(await sendDoc(env, await req.text())), { headers: J }); }
+      catch (e) { console.log(e.stack); return new Response('{"ok":false}', { headers: J }); }
+    }
+    if (req.method === 'POST' && (url.pathname === '/pair' || url.pathname === '/pairdone')) {
+      try { return new Response(JSON.stringify(await (url.pathname === '/pair' ? pairNew : pairDone)(env, await req.text())), { headers: J }); }
       catch (e) { console.log(e.stack); return new Response('{"ok":false}', { headers: J }); }
     }
     if (req.method === 'POST' && url.pathname === '/pic') {
