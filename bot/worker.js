@@ -935,6 +935,11 @@ export default {
   },
   async scheduled(event, env, ctx) {
     if (event.cron === '0 8 * * *') await daily(env);
-    else { if (Date.now() < Date.UTC(2026, 11, 13)) await sorryOnce(env); await runJobs(env); }
+    else {
+      // после выкладки один раз обновляем команды и описания бота (в том числе английские)
+      if (!(await env.BOT.get('setup-v2'))) { await env.BOT.put('setup-v2', '1'); console.log(JSON.stringify(await setup(env, 'https://futuredecoder-bot.futuredecoder.workers.dev'))); }
+      if (Date.now() < Date.UTC(2026, 11, 13)) await sorryOnce(env);
+      await runJobs(env);
+    }
   },
 };
