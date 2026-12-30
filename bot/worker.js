@@ -187,8 +187,8 @@ const LAB_TEXT_EN = '<b>The online lab «Design your future»</b>\n\n' +
   'To get access, write to Olya: ' + MAIL + ' — she will reply with payment details and the link.\n\nAn original methodology by Olga Eremina, Future Decoder.';
 const LAB_TEXT = L => tr(L, LAB_TEXT_RU, LAB_TEXT_EN);
 const labButtons = L => isEn(L)
-  ? kb([[{ text: 'More about the lab', url: LAB_EN }], [{ text: 'Write to Olya in Telegram', url: 'https://t.me/Olya_v_trende' }]])
-  : kb([[{ text: 'Оставить заявку', url: 'https://futuredecoder.ru/lab' }], [{ text: 'Подробнее на сайте', url: LAB }], [{ text: 'Написать Оле Ерёминой', url: 'https://t.me/Olya_v_trende' }]]);
+  ? kb([[{ text: 'More about the lab', url: LAB_EN }], [{ text: 'Write to Olya in Telegram', url: 'https://t.me/ereminaolya' }]])
+  : kb([[{ text: 'Оставить заявку', url: 'https://futuredecoder.ru/lab' }], [{ text: 'Подробнее на сайте', url: LAB }], [{ text: 'Написать Оле Ерёминой', url: 'https://t.me/ereminaolya' }]]);
 
 // ---------- Telegram ----------
 async function tg(env, method, body) {
