@@ -37,6 +37,10 @@ details.more>summary{cursor:pointer;border:1px solid var(--line);border-radius:1
 .top .done{margin-left:auto;background:#e8731a;border-color:#e8731a;color:#1d1200;font-weight:700}
 .under{margin:4px 0}.more[open] .bar{margin:0}
 .scroll{overscroll-behavior:contain}
+.lx,.end{position:absolute;z-index:4;padding:0;min-width:0;min-height:0;border-radius:50%;touch-action:none}
+.lx{width:26px;height:26px;font:700 18px/22px system-ui;background:#c92a2a;color:#fff;border:2px solid var(--card);cursor:pointer}
+.end{width:18px;height:18px;box-sizing:border-box;background:var(--card);border:4px solid var(--ink);cursor:grab}
+.c.drop{outline:4px solid #f59f00;outline-offset:3px}
 </style></head><body><main>
 
 <div class="top"><details class="how s1"><summary>Как строить карту</summary><div class="howbox"><p><b>Что на карте.</b> Всё взято из твоих ответов: как сейчас, тренды, день 2036, ради чего, чего хочется. Тонкие пунктирные линии показывают, зачем ты что выбрала.</p>
@@ -47,7 +51,7 @@ details.more>summary{cursor:pointer;border:1px solid var(--line);border-radius:1
 <li>Двигай карточки по линии времени: левее то, что раньше, правее то, что позже.</li>
 <li>Тренды — это инструменты. Перетащи жетон тренда на связь или выбери его в окошке связи. Зелёный жетон: тренд, который ты поддерживаешь. Оранжевый: который нельзя игнорировать.</li>
 <li>От одной карточки может идти несколько связей, и несколько могут в неё приходить. Такие узлы подсвечены: посмотри на них внимательно, через них держится сразу многое.</li>
-<li>Когда закончишь, нажми «Готово» и выбери шаги.</li></ol><p><button onclick="this.closest('details').open=false">Понятно, начинаю</button></p></div></details><div class="bar s1"><details class="more"><summary>Ещё</summary><span class="bar"><span class="mut">Раскладка:</span><button data-view="cols">Колонками</button><button data-view="target">Мишень: от цели к сегодня</button><button data-view="tri">Три силы</button><button data-view="free">Свободно</button><button data-view="roles">Расстановка</button><button data-add>+ Дописать свою карточку</button><button data-tidy>Вернуть карточки на места</button><button data-print>Сохранить, чтобы распечатать</button><button data-reset>Стереть связи и начать карту заново</button></span></details><button data-zoom>Крупнее</button><span class="mut" id="count" role="status"></span></div><button class="done s1" data-done>Готово, к шагам</button></div><div class="under s1"><div class="bar legend"><span><svg width="54" height="10" aria-hidden="true"><path d="M2 5H52" stroke="#2f9e44" stroke-width="4" stroke-dasharray="" fill="none"/></svg> путь: что поможет прийти</span><span><i class="toolmark sup"></i> тренд: поддерживаю</span><span><i class="toolmark cant"></i> тренд: не могу игнорировать</span><span><i class="toolmark both"></i> и то и другое</span><span><svg width="40" height="10" aria-hidden="true"><path d="M2 5H38" stroke="#8d86a8" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/></svg> зачем выбрала</span><span><i class="hubmark"></i> узел: держит несколько связей</span></div></div>
+<li>Линию можно убрать крестиком или переставить: нажми на неё и потяни кружок у конца на другую карточку. Карточку можно переписать, передвинуть или убрать: нажми на неё.</li><li>Когда закончишь, нажми «Готово» и выбери шаги.</li></ol><p><button onclick="this.closest('details').open=false">Понятно, начинаю</button></p></div></details><div class="bar s1"><details class="more"><summary>Ещё</summary><span class="bar"><span class="mut">Раскладка:</span><button data-view="cols">Колонками</button><button data-view="target">Мишень: от цели к сегодня</button><button data-view="tri">Три силы</button><button data-view="free">Свободно</button><button data-view="roles">Расстановка</button><button data-tidy>Вернуть карточки на места</button><button data-print>Сохранить, чтобы распечатать</button><button data-reset>Стереть связи и начать карту заново</button></span></details><button data-add>+ своя карточка</button><button data-undel hidden>Вернуть убранное</button><button data-zoom>Крупнее</button><span class="mut" id="count" role="status"></span></div><button class="done s1" data-done>Готово, к шагам</button></div><div class="under s1"><div class="bar legend"><span><svg width="54" height="10" aria-hidden="true"><path d="M2 5H52" stroke="#2f9e44" stroke-width="4" stroke-dasharray="" fill="none"/></svg> путь: что поможет прийти</span><span><i class="toolmark sup"></i> тренд: поддерживаю</span><span><i class="toolmark cant"></i> тренд: не могу игнорировать</span><span><i class="toolmark both"></i> и то и другое</span><span><svg width="40" height="10" aria-hidden="true"><path d="M2 5H38" stroke="#8d86a8" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/></svg> зачем выбрала</span><span><i class="hubmark"></i> узел: держит несколько связей</span></div></div>
 <p class="mut s3" id="maphint"></p>
 <div id="wrap"><div class="scroll"><div id="board"></div></div><div id="tip"></div><div id="panel" aria-live="polite"></div></div>
 <div id="field"></div>
@@ -94,18 +98,18 @@ function fromData(d){const c=[],add=(id,k,t,x,y,w,sp,extra)=>c.push({id,k,t,x,y,
  d.picks.forEach((v,i)=>{const[px,py]=at(col.st,i);add("p-"+v.id,"st",v.t,px,py,col.st.w,v.sp,{kl:v.kl,note:v.note})});
  d.values.forEach((v,i)=>{const[px,py]=at(col.val,i);add("val-"+v.id,"value",v.t,px,py,col.val.w,undefined,{of:v.of.map(k=>"p-"+k)})});
  d.wants.forEach((v,i)=>{const[px,py]=at(col.want,i);add("w-"+v.id,"want",v.t,px,py,col.want.w)});
- add("all","common",d.big||"мой день 2036",col.pic.x,56,col.pic.w,undefined,{kl:"мой день 2036 как"});
+ add("all","common",d.big||"мой день 2036",col.pic.x,56,col.pic.w,undefined,{kl:"хочу: мой день 2036 как"});
  add("art","art","мой день",col.pic.x,176,col.pic.w,undefined,{img:d.art||"",kl:"рисунок"});
  c.push({id:"me",k:"me",t:"Я",x:620,y:420,w:120,auto:1});H=1100;
  const heads=[[col.now.x,"сейчас"],[col.tr.x,d.trends.length?"тренды":""],[col.st.x,"день 2036"],[col.val.x,"ради чего"],[col.want.x,d.wants.length?"хочу через 10 лет":""],[col.pic.x,"образ и рисунок"]];
  return {cards:c,links:[],levers:[],n:1,view:"cols",step:1,pos:{},figs:[],lay:4,heads,bw:BW}}
 // новые ответы из лаборатории обновляют карточки, а связи и рычаги остаются
 function merge(saved){const fresh=fromData(DATA);if(!saved||!saved.cards)return fresh;const old=new Map(saved.cards.map(c=>[c.id,c]));
- fresh.cards=fresh.cards.map(c=>{const o=old.get(c.id);if(!o)return c;const keep={...(o.pinned?{x:o.x,y:o.y,pinned:1}:{}),fig:o.fig,name:o.name,say:o.say,give:o.give,need:o.need,moved:o.moved};for(const k in keep)if(keep[k]===undefined)delete keep[k];
+ fresh.cards=fresh.cards.filter(c=>!saved.gone?.includes(c.id)).map(c=>{const o=old.get(c.id);if(!o)return c;const keep={...(o.pinned?{x:o.x,y:o.y,pinned:1}:{}),fig:o.fig,name:o.name,say:o.say,give:o.give,need:o.need,moved:o.moved};for(const k in keep)if(keep[k]===undefined)delete keep[k];
   return {...c,...keep,img:c.img||o.img,note:o.edited?o.note:c.note,t:o.edited?o.t:c.t,edited:o.edited}});
  fresh.cards.push(...saved.cards.filter(c=>!c.auto));const ids=new Set(fresh.cards.map(c=>c.id));
  const links=saved.links.filter(l=>ids.has(l.a)&&ids.has(l.b)).map(l=>({...l,tools:(l.tools||[]).filter(t=>ids.has(t))})),lids=new Set(links.map(l=>l.id));
- return {...fresh,links,levers:saved.levers.map(v=>({...v,links:v.links.filter(i=>lids.has(i))})),n:saved.n,view:saved.view,step:1,pos:saved.pos,figs:saved.figs}}
+ return {...fresh,links,levers:saved.levers.map(v=>({...v,links:v.links.filter(i=>lids.has(i))})),n:saved.n,view:saved.view,step:1,pos:saved.pos,figs:saved.figs,gone:saved.gone}}
 let D=sample();if(!EMBED)try{const s=localStorage.getItem("labmap3");if(s)D=JSON.parse(s)}catch(e){}
 D.view??="cols";D.step??=1;D.pos??={};D.figs??=[];
 if(!D.cards.some(c=>c.id==="me"))D.cards.push({id:"me",k:"me",t:"Я",x:620,y:520,w:120});
@@ -162,25 +166,65 @@ let K=1,OX=0,CH=1100;
 const wideW=()=>D.view==="cols"||D.view==="free"?BW:1360;
 function fit(){const w=$("#wrap"),sc=$(".scroll"),b=$("#board");const avail=Math.max(340,innerHeight-(w.getBoundingClientRect().top+scrollY)-10),W=wideW();
  K=Math.min(1.15,(w.clientWidth-2)/W,avail/CH);const zoom=Z??w.clientWidth<860;if(zoom)K=w.clientWidth<860?Math.max(K,.75):Math.min(1.4,Math.max(1,K*1.3));
- OX=Math.max(0,(w.clientWidth-2-W*K)/2);b.style.transform=`scale(${K})`;b.style.marginLeft=OX+"px";sc.style.overflow=zoom?"auto":"hidden";sc.style.height=(zoom?Math.min(CH*K+2,avail):CH*K+2)+"px";$("#panel").style.maxHeight=avail+"px";
+ OX=Math.max(0,(w.clientWidth-2-W*K)/2);b.style.transform=`scale(${K})`;b.style.marginLeft=OX+"px";sc.style.overflow=zoom?"auto":"hidden";sc.style.height=(zoom?Math.min(CH*K+2,avail):CH*K+2)+"px";$("#panel").style.maxHeight=$("#panel").dataset.max=avail+"px";
  $("[data-zoom]").textContent=zoom?"Всю целиком":"Крупнее"}
 addEventListener("resize",()=>fit());
 function mid(id){const e=$(`[data-card="${id}"]`);return [e.offsetLeft+e.offsetWidth/2,e.offsetTop+e.offsetHeight/2]}
 function edge(id,p){const c=mid(id),e=$(`[data-card="${id}"]`),dx=p[0]-c[0],dy=p[1]-c[1],s=Math.min(1,(e.offsetWidth/2+3)/Math.abs(dx||.01),(e.offsetHeight/2+3)/Math.abs(dy||.01));return [c[0]+dx*s,c[1]+dy*s]}
 function curve(l){const a=mid(l.a),b=mid(l.b),bend=(b[1]-a[1])*.15+25,m=Math.abs(a[0]-b[0])<60?[a[0]+(a[0]>900?-190:190),(a[1]+b[1])/2]:[(a[0]+b[0])/2,(a[1]+b[1])/2-bend];return [edge(l.a,m),m,edge(l.b,m)]}
 function arrow(a,m,b,c){const t=.74,p=i=>(1-t)**2*a[i]+2*(1-t)*t*m[i]+t*t*b[i],x=p(0),y=p(1),g=Math.atan2((1-t)*(m[1]-a[1])+t*(b[1]-m[1]),(1-t)*(m[0]-a[0])+t*(b[0]-m[0])),q=d=>`${x+Math.cos(g+d)*11},${y+Math.sin(g+d)*11}`;return `<polygon points="${q(0)} ${q(2.5)} ${q(-2.5)}" fill="${c}"/>`}
-let hov=null;
+let hov=null,move=null,trash=null;
 const chain=id=>{const up=new Set([id]),down=new Set([id]);for(let more=true;more;){more=false;D.links.forEach(l=>{if(up.has(l.b)&&!up.has(l.a)){up.add(l.a);more=true}if(down.has(l.a)&&!down.has(l.b)){down.add(l.b);more=true}})}const set=new Set([...up,...down]),c=card(id);(c?.of||[]).forEach(x=>set.add(x));D.cards.filter(v=>v.k==="value"&&v.of?.includes(id)).forEach(v=>set.add(v.id));return set};
 function focusOn(id){if(hov===id)return;hov=id;const c=id&&card(id),set=c&&(D.links.some(l=>l.a===id||l.b===id)||c.of?.length||D.cards.some(v=>v.of?.includes(id)))?chain(id):null;document.querySelectorAll("#board .c").forEach(e=>e.classList.toggle("far",!!set&&!set.has(e.dataset.card)));wires(set)}
 const whyOf=v=>{const ids=new Set(v.links.flatMap(i=>{const l=D.links.find(x=>x.id===i);if(!l)return[];const s=new Set([l.a,l.b]);for(let more=true;more;){more=false;D.links.forEach(k=>{if(s.has(k.b)&&!s.has(k.a)){s.add(k.a);more=true}})}return[...s]})),vals=D.cards.filter(c=>c.k==="value");
  let out=vals.filter(c=>c.of?.some(x=>ids.has(x))||ids.has(c.id));if(!out.length){const sp=new Set([...ids].map(i=>card(i)?.sp).filter(Boolean));out=vals.filter(c=>c.sps?.some(x=>sp.has(x)))}return out.map(c=>c.t).join(", ")};
 function wires(set){let o="";const pills=[];(D.view==="roles"?[]:D.links).forEach(l=>{const [a,m,b]=curve(l),t=T[l.type],on=sel?.link===l.id,d=`M${a} Q${m} ${b}`;
+ if(move?.moved&&move.id===l.id){o+=`<path d="M${move.side==="a"?b:a} L${move.x},${move.y}" stroke="var(--ink)" stroke-width="4" stroke-dasharray="6 5" fill="none"/>`;return}
  const hot=D.step===3&&onPath().has(l.id),fade=(D.step===3&&!hot)||(!!set&&!(set.has(l.a)&&set.has(l.b)));o+=`<g opacity="${fade?.15:1}">`+(hot?`<path d="${d}" fill="none" stroke="#fcc419" stroke-width="16" opacity=".55"/>`:"")+`<path d="${d}" fill="none" stroke="${t?t[1]:"var(--ink)"}" stroke-width="${on?8:4}" stroke-dasharray="${t?t[2]:""}"/><path class="hit" d="${d}" data-link="${l.id}"/>`+(D.view==="cols"&&Math.abs(card(l.a).x-card(l.b).x)<=60?"":arrow(a,m,b,t?t[1]:"var(--ink)"))+(l.n?`<circle cx="${(a[0]+2*m[0]+b[0])/4}" cy="${(a[1]+2*m[1]+b[1])/4}" r="10" fill="var(--ink)"/><text x="${(a[0]+2*m[0]+b[0])/4}" y="${(a[1]+2*m[1]+b[1])/4+4}" text-anchor="middle" font-size="12" style="fill:var(--card)">${l.n}</text>`:"");(l.tools||[]).filter(card).forEach((id,i)=>pills.push({l:l.id,m:mark(card(id)),t:card(id).t,x:.25*a[0]+.5*m[0]+.25*b[0],y:.25*a[1]+.5*m[1]+.25*b[1]+i*22,dim:fade}))+"</g>"});
  if(pull){const a=mid(pull.id);o+=`<path d="M${a} L${pull.x},${pull.y}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="4 4" fill="none"/>`}
  $("#board svg.net").innerHTML=decor(set)+o;
- $("#board svg.over")?.remove();const top=D.links.filter(l=>D.view!=="roles"&&(sel?.link===l.id||(!!set&&set.has(l.a)&&set.has(l.b))||(D.step===3&&onPath().has(l.id))));
+ $("#board svg.over")?.remove();const top=D.links.filter(l=>D.view!=="roles"&&!(move?.moved&&move.id===l.id)&&(sel?.link===l.id||(!!set&&set.has(l.a)&&set.has(l.b))||(D.step===3&&onPath().has(l.id))));
  if(top.length){const paths=top.map(l=>{const [a,m,b]=curve(l),t=T[l.type];return `<path d="M${a} Q${m} ${b}" fill="none" stroke="${t?t[1]:"var(--ink)"}" stroke-width="4" stroke-dasharray="${t?t[2]:""}" opacity=".9"/>`+arrow(a,m,b,t?t[1]:"var(--ink)")}).join("");$("#board").insertAdjacentHTML("beforeend",`<svg class="over">${paths}</svg>`)}
- document.querySelectorAll("#board .pill").forEach(e=>e.remove());pills.forEach(p=>$("#board").insertAdjacentHTML("beforeend",`<button class="pill${p.m}" data-link="${p.l}" style="left:${p.x}px;top:${p.y}px;opacity:${p.dim?.2:1}">${esc(p.t.length>22?p.t.slice(0,21)+"…":p.t)}</button>`))}
+ document.querySelectorAll("#board .pill").forEach(e=>e.remove());pills.forEach(p=>$("#board").insertAdjacentHTML("beforeend",`<button class="pill${p.m}" data-link="${p.l}" style="left:${p.x}px;top:${p.y}px;opacity:${p.dim?.2:1}">${esc(p.t.length>22?p.t.slice(0,21)+"…":p.t)}</button>`));handles()}
+function handles(){document.querySelectorAll("#board .lx,#board .end").forEach(e=>e.remove());
+ const l=D.step===1&&D.view!=="roles"&&sel?.link&&D.links.find(x=>x.id===sel.link);if(!l||move?.moved)return;
+ const[a,m,b]=curve(l),at=t=>[0,1].map(i=>(1-t)**2*a[i]+2*(1-t)*t*m[i]+t*t*b[i]),t=Math.min(.3,28/(Math.hypot(b[0]-a[0],b[1]-a[1])||1)),
+  st=v=>`left:${v[0]}px;top:${v[1]}px;transform:translate(-50%,-50%) scale(${1/Math.min(1,K)})`,put=h=>$("#board").insertAdjacentHTML("beforeend",h);
+ const mp=at(.5),up=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1]),x=up?[mp[0],mp[1]-26]:[mp[0]+(mp[0]<=(a[0]+b[0])/2?-30:30),mp[1]];
+ [["a",t],["b",1-t]].forEach(([side,u])=>put(`<div class="end" data-end="${l.id}|${side}" title="Потяни на другую карточку" style="${st(at(u))}"></div>`));
+ put(`<button class="lx" data-cut="${l.id}" aria-label="Убрать связь" title="Убрать связь" style="${st(x)}">×</button>`)}
+function cutLink(id){const l=D.links.find(x=>x.id===id);if(!l)return;
+ trash={links:[l],lv:D.levers.filter(v=>v.links.includes(id)).map(v=>[v.id,id])};
+ D.links=D.links.filter(x=>x!==l);D.levers.forEach(v=>v.links=v.links.filter(i=>i!==id));sel=null;all()}
+function cutCard(id){const c=card(id),links=D.links.filter(l=>l.a===id||l.b===id),ids=links.map(l=>l.id);
+ trash={card:c,links,lv:D.levers.flatMap(v=>v.links.filter(i=>ids.includes(i)).map(i=>[v.id,i]))};
+ D.links=D.links.filter(l=>!ids.includes(l.id));D.levers.forEach(v=>v.links=v.links.filter(i=>!ids.includes(i)));
+ D.cards=D.cards.filter(x=>x!==c);if(c.auto)D.gone=[...(D.gone||[]),id];sel=null;all()}
+function undel(){const t=trash;if(!t)return;trash=null;
+ if(t.card){D.cards.push(t.card);D.gone=(D.gone||[]).filter(i=>i!==t.card.id)}
+ const ids=new Set(D.cards.map(c=>c.id)),back=t.links.filter(l=>ids.has(l.a)&&ids.has(l.b)&&!D.links.some(k=>(k.a===l.a&&k.b===l.b)||(k.a===l.b&&k.b===l.a)));
+ D.links.push(...back);t.lv.forEach(([v,i])=>{const x=D.levers.find(x=>x.id===v);if(x&&back.some(l=>l.id===i))x.links.push(i)});all()}
+function reconnect(id,side,to){const i=D.links.findIndex(l=>l.id===id);if(i<0)return all();const l=D.links[i];
+ let a=side==="a"?to:l.a,b=side==="b"?to:l.b;const say=t=>{sel={link:l.id};all();$("#count").textContent=t};
+ if(to===l[side]||a===b)return all();
+ if(isTool(to))return say("Тренд кладут на связь, конец линии к нему не крепится.");
+ D.links.splice(i,1);const no=t=>{D.links.splice(i,0,l);say(t)};
+ if(D.links.some(k=>(k.a===a&&k.b===b)||(k.a===b&&k.b===a)))return no("Эти две карточки уже соединены.");
+ if(D.view==="cols"&&card(b).x>card(a).x+60)return no("Так нельзя: связь идёт справа налево.");
+ if(["want","common"].includes(card(b).k)&&!["want","common"].includes(card(a).k))return no("Так нельзя: идём от «хочу» назад.");
+ if(!reached(a)){if(Math.abs(card(a).x-card(b).x)<=60&&reached(b))[a,b]=[b,a];else return no(`До «${card(a).t}» ещё нет пути от «хочу».`)}
+ D.links.splice(i,0,{...l,a,b,type:typeFor(b)});trash=null;say("Связь переставлена.")}
+document.addEventListener("pointerdown",e=>{const g=e.target.closest("[data-end]");if(!g)return;e.preventDefault();const[id,side]=g.dataset.end.split("|"),[x,y]=pos(e);move={id,side,x,y,sx:x,sy:y,moved:false}});
+const under=e=>document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest?.("#board [data-card]")).find(Boolean);
+document.addEventListener("pointermove",e=>{if(!move)return;const[x,y]=pos(e);move.x=x;move.y=y;if(Math.hypot(x-move.sx,y-move.sy)>6)move.moved=true;
+ document.querySelectorAll("#board .c.drop").forEach(c=>c.classList.remove("drop"));if(move.moved){$("#panel").style.visibility="hidden";under(e)?.classList.add("drop");wires()}});
+document.addEventListener("pointermove",()=>{if(pull?.moved)$("#panel").style.visibility="hidden"});
+document.addEventListener("pointerup",()=>$("#panel").style.visibility="");
+document.addEventListener("pointercancel",()=>$("#panel").style.visibility="");
+document.addEventListener("pointerup",e=>{if(!move)return;const m=move,t=under(e);move=null;document.querySelectorAll("#board .c.drop").forEach(c=>c.classList.remove("drop"));
+ if(m.moved&&t)return reconnect(m.id,m.side,t.dataset.card);all()});
+document.addEventListener("pointercancel",()=>{if(move){move=null;all()}});
+document.addEventListener("keydown",e=>{if((e.key==="Delete"||e.key==="Backspace")&&sel?.link&&D.step===1&&!e.target.closest("input,textarea,select")){e.preventDefault();cutLink(sel.link)}});
 const WQ=["Что общего у всех твоих «хочу»?","С какой ветки начнём?","Ради чего тебе «X»?","Что из выбранного в 132 ближе всего к этому?","Чтобы было «L», у меня уже…","Какой тренд ты используешь, чтобы прийти к «L»?","Что сегодня держит и не пускает?"];
 function wayHTML(X){const w=D.way,W=w.w&&card(w.w),L=w.last&&card(w.last),q=WQ[w.s].replace("X",W?.t||"").replace("L",L?.t||""),all=card("all");
  const opts=f=>D.cards.filter(f).map(c=>`<button data-pick="${c.id}">${esc(c.t)}</button>`).join("");
@@ -215,13 +259,14 @@ const TPL=[
 ["free","Освободить место","Я перестану _, и освободится место для _."]];
 const tplFor=l=>{const b=card(l.b),tools=(l.tools||[]).map(card).filter(Boolean).flatMap(t=>[["use-"+t.id,"Использовать «"+t.t+"»","Тренд «"+t.t+"» я использую, чтобы _."],...(t.cant?[["adj-"+t.id,"Подстроиться: «"+t.t+"»","«"+t.t+"» всё равно случится. Подстроюсь так: _."]]:[])]);return b.k==="hold"?[["myth","Проверить, правда ли это","«{B}» — не всегда правда: например, когда _. Тогда я _."],...tools,...TPL]:[...tools,...TPL]};
 function linkHTML(l){const a=card(l.a).t,b=card(l.b).t,cur=tplFor(l).find(x=>x[0]===tpl),mine=D.levers.filter(v=>v.links.includes(l.id)),trends=D.cards.filter(c=>c.k==="trend"),cut=t=>t.length>44?t.slice(0,43)+"…":t;
- return `<b>«${esc(a)}» ← «${esc(b)}»</b><p>Что поможет прийти отсюда туда?</p><textarea id="idea" aria-label="Моя идея" placeholder="Есть идея? Пиши сразу"></textarea><div class="bar"><button data-idea>Записать</button></div>
+ return `<b>«${esc(a)}» ← «${esc(b)}»</b><div class="bar"><button data-dell>Убрать связь</button><span class="mut">Переставить: потяни кружок у конца линии.</span></div><p>Что поможет прийти отсюда туда?</p><textarea id="idea" aria-label="Моя идея" placeholder="Есть идея? Пиши сразу"></textarea><div class="bar"><button data-idea>Записать</button></div>
 <label for="tpl">Не знаю, что написать: выбрать начало фразы</label><select id="tpl"><option value="">выбери из списка</option>${tplFor(l).map(([k,n])=>`<option value="${k}"${k===tpl?" selected":""}>${n}</option>`).join("")}</select>
 ${cur?`<p class="phrase">${esc(cur[2].replace("{A}",a).replace("{B}",b)).split("_").map((part,i,all)=>part+(i<all.length-1?`<input class="blank" aria-label="пропуск ${i+1}">`:"")).join("")}</p><div class="bar"><button data-phrase>Записать</button><span class="mut" id="need" role="status"></span></div>`:""}
 ${mine.length?`<label>Записано на этой связи. Можно написать ещё по-другому</label>${mine.map(v=>`<div class="made"><p>${esc(v.t)}</p><button data-stop="${v.id}">Сделать остановкой на пути</button><button data-unmake="${v.id}">Убрать</button></div>`).join("")}`:""}
 ${trends.length?`<label>Какой тренд тебе тут поможет? Можно не выбирать</label><div class="bar trb">${trends.map(c=>`<button class="toolb${mark(c)}" data-tool="${c.id}" title="${esc(c.t)}" aria-pressed="${!!l.tools?.includes(c.id)}">${esc(cut((c.world?c.world+": ":"")+c.t))}</button>`).join("")}</div>`:""}
-<div class="bar"><button data-dell>Убрать связь</button></div>`}
+`}
 function panel(){const p=$("#panel");$("#count").textContent=(D.links.length?`Связей: ${D.links.length}`:"Нажми + на «хочу», потом на то, что поможет")+(lost?". Не сохраняется: скачай файл":"");
+ p.style.width="";p.style.maxHeight=p.dataset.max||"";
  const X='<button class="x" data-close aria-label="Закрыть">×</button>';let at=null;
  if(D.way){p.innerHTML=wayHTML(X);at=D.way.last||null}
  else if(toolFrom){p.innerHTML=`${X}<b>Теперь нажми на связь</b><p class="mut">Кладу на неё «${esc(card(toolFrom).t)}».</p>`;at=toolFrom}
@@ -236,7 +281,9 @@ function panel(){const p=$("#panel");$("#count").textContent=(D.links.length?`С
  if(D.step!==1){p.innerHTML="";at=null}
  if(!at&&D.way){p.style.left="12px";p.style.top="40px"}
  if(!at&&from){p.style.left="12px";p.style.top=Math.max(8,CH*K-p.offsetHeight-8)+"px"}
- if(at&&typeof at!=="string"){const w=$("#wrap").clientWidth,a=mid(at.a),b=mid(at.b),mx=(a[0]+b[0])/2*K+OX-$(".scroll").scrollLeft;p.style.left=(mx>w/2?8:Math.max(8,w-p.offsetWidth-8))+"px";p.style.top="8px";at=null}
+ if(at&&typeof at!=="string"){const w=$("#wrap").clientWidth,a=mid(at.a),b=mid(at.b),mx=(a[0]+b[0])/2*K+OX-$(".scroll").scrollLeft;p.style.left=(mx>w/2?8:Math.max(8,w-p.offsetWidth-8))+"px";p.style.top="8px";
+  if(w<860){const sc=$(".scroll");p.style.width="100%";p.style.left="0px";p.style.maxHeight=Math.round(Math.max(200,sc.offsetHeight*.46))+"px";p.style.top=Math.max(8,sc.offsetTop+sc.offsetHeight-p.offsetHeight)+"px"}
+  at=null}
  if(at){let x,y;if(typeof at==="string"){const c=card(at);x=c.x>560?c.x-405:c.x+c.w+20;y=c.y-20}else{const a=mid(at.a),b=mid(at.b);x=(a[0]+b[0])/2;x=x>570?x-440:x+60;y=(a[1]+b[1])/2-60}
   const w=$("#wrap").clientWidth;p.style.left=Math.max(0,Math.min(w-Math.min(390,w),x*K+OX-$(".scroll").scrollLeft))+"px";p.style.top=Math.max(8,Math.min(c_max(),y*K-$(".scroll").scrollTop))+"px"}
  pad()}
@@ -272,7 +319,7 @@ function field(){const f=$("#field");if(D.step!==2){f.innerHTML="";return}
 function todo(){const box=$("#todo");if(D.step!==3){box.innerHTML="";return}
  const at=v=>Math.min(2000,...v.links.map(id=>{const l=D.links.find(x=>x.id===id);return l?card(l.b).x:2000})),list=picked().sort((a,b)=>at(a)-at(b));
  box.innerHTML=`<h2>Мои дела на ближайшее время</h2>`+(list.length?`<p class="mut">Собрано из взятых рычагов. Выше то, что на карте ближе к сегодня.</p>`+list.map(v=>{const f=(k,n,type="text",ph="")=>`<label>${n}<input type="${type}" data-todo="${k}" value="${esc(v[k]||"")}" placeholder="${ph}"></label>`;return `<div class="lv" data-lv="${v.id}"><label class="tick"><input type="checkbox" data-todo="done"${v.done?" checked":""}><b>${esc(v.t)}</b></label>${whyOf(v)?`<p class="mut">Ради чего: ${esc(whyOf(v))}</p>`:""}<div class="row">${f("first","Если …, то я …","text","если понедельник, то пишу одно сообщение")}${f("when","Когда","date")}${f("who","С кем")}${f("check","Пойму, что получается, по…")}</div></div>`}).join(""):`<p>Пока ничего не выбрано. Вернись к рычагам и нажми «Беру» у одного или двух.</p><div class="bar"><button data-go="2">К рычагам</button></div>`)+`<div class="bar"><button data-print>Сохранить, чтобы распечатать</button></div>`}
-const all=()=>{const r=$("[data-reset]");delete r.dataset.sure;r.textContent="Стереть связи и начать карту заново";
+const all=()=>{const r=$("[data-reset]");delete r.dataset.sure;$("[data-undel]").hidden=!trash;r.textContent="Стереть связи и начать карту заново";
  document.body.dataset.step=D.step;document.querySelectorAll("#steps button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.go===D.step));
  $("#maphint").textContent=picked().length?"Жёлтым подсвечен путь от твоих рычагов до «хочу».":"Здесь подсветятся пути выбранных рычагов.";
  if(D.step!==2)board();panel();field();todo();save()};
@@ -325,16 +372,18 @@ document.addEventListener("click",e=>{const ln=e.target.closest("[data-link]");i
  else if("noart"in d)delete card(sel.id).img;
  else if("padclear"in d){pad();delete $("#pad").dataset.used;return}
  else if("padsave"in d){const c=$("#pad");if(!c.dataset.used){$("#artmsg").textContent="Поле пока пустое.";return}card(sel.id).img=c.toDataURL("image/jpeg",.75)}
- else if("add"in d){const id=uid("o");D.cards.push({id,k:"own",t:"напиши своё",x:215,y:H-180,w:160});sel={id}}
+ else if("add"in d){const id=uid("o");D.cards.push({id,k:"own",t:"напиши своё",x:215,y:CH+4,w:160});sel={id};all();const f=$("#ct");if(f){f.focus();f.select()}return}
  else if("from"in d){from=sel.id;sel=null}
- else if("delc"in d){const gone=D.links.filter(l=>l.a===sel.id||l.b===sel.id).map(l=>l.id);D.links=D.links.filter(l=>!gone.includes(l.id));D.levers.forEach(x=>x.links=x.links.filter(i=>!gone.includes(i)));D.cards=D.cards.filter(c=>c.id!==sel.id);sel=null}
- else if("dell"in d){D.links=D.links.filter(l=>l.id!==sel.link);D.levers.forEach(x=>x.links=x.links.filter(i=>i!==sel.link));sel=null}
+ else if("delc"in d){cutCard(sel.id);return}
+ else if("dell"in d){cutLink(sel.link);return}
+ else if("cut"in d){cutLink(d.cut);return}
+ else if("undel"in d){undel();return}
  else if("idea"in d){const t=$("#idea").value.trim();if(!t){$("#idea").focus();return}D.levers.push({id:uid("v"),t,links:[sel.link]})}
  else if(d.tie)v.links=v.links.includes(d.tie)?v.links.filter(i=>i!==d.tie):[...v.links,d.tie];
  else if(d.fl){if(d.fl==="pick"&&!v.pick&&D.levers.filter(x=>x.pick).length>=2){b.textContent="Уже взяты две";return}v[d.fl]=!v[d.fl]}
  else if("dellv"in d)D.levers=D.levers.filter(x=>x!==v);
  else if("demo"in d){if(!D.links.length&&["sw","rw","v1","sb","t2","sh"].every(card)){D.links=[["d1","sw","v1","use","Близость это когда каждый слышен."],["d2","rw","v1","use","Команда, с которой тепло."],["d3","v1","sb","use","Раз в неделю все за одним делом."],["d4","sb","t2","trend","Зову в наш круг ещё одну семью."],["d5","sb","sh","hold","Дети уже сами собирают ужин."]].map(([id,a,b,type,ans])=>({id,a,b,type,ans}));D.levers.push({id:"dv",t:"Я отдаю ужин с детьми в четверг",links:["d3","d5"],fun:true,week:true,who:"с детьми"});sel={link:"d3"}}else{b.textContent="Пример доступен на чистом полотне";return}}
- else if("reset"in d){if(b.dataset.sure){const band=D.band;D=initial();D.band=band;sel=from=null}else{b.dataset.sure=1;b.textContent="Точно стереть все связи?";return}}
+ else if("reset"in d){if(b.dataset.sure){const band=D.band;D=initial();D.band=band;sel=from=trash=null}else{b.dataset.sure=1;b.textContent="Точно стереть все связи?";return}}
  else if("copy"in d){const t=D.links.map(l=>`${name(l)}: ${T[l.type]?.[0]||"не решено"}. ${l.ans||""}`).join("\n")+"\n\nРычаги:\n"+D.levers.map(v=>`${v.pick?"[беру] ":""}${v.t} (сфер: ${linesOf(v).length}${v.who?", "+v.who:""})`).join("\n");navigator.clipboard?.writeText(t).then(()=>b.textContent="Скопировано",()=>b.textContent="Не получилось скопировать");return}
  all()});
 document.addEventListener("change",e=>{if(e.target.id==="file"&&e.target.files[0])upload(e.target.files[0])});
