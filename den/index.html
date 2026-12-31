@@ -25,7 +25,7 @@ button[aria-pressed=true]{background:var(--v);border-color:var(--v);color:var(--
 input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
 header{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 16px}
 #steps{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}#steps button{font-size:12.5px;padding:1px 13px;border-radius:999px}#steps button.full{background:var(--vs);border-color:var(--v)}#steps button[aria-current]{border-color:var(--o);box-shadow:0 0 0 1px var(--o)}#ribbon:not(:empty){margin-top:5px}
-#ribbon{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;max-width:1180px;margin:0 auto}
+#ribbon{display:grid;grid-template-columns:repeat(var(--n,11),minmax(0,1fr));gap:4px;max-width:1180px;margin:0 auto}
 #ribbon button{padding:3px 4px 4px;border-radius:8px;min-width:0;text-align:left;font-size:12px;line-height:1.2;color:var(--mute);border-width:1px 1px 4px}
 #ribbon button b{display:block;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ribbon button img,#ribbon button i{display:block;width:100%;height:26px;object-fit:cover;border-radius:4px;margin-top:2px;background:var(--line)}#ribbon button.full i{background:var(--v);opacity:.45}
@@ -91,7 +91,7 @@ h2 small{font-size:13.5px;font-weight:400;color:var(--mute);margin-left:10px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .forces{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.forces ul{margin:0;padding-left:18px}.forces h3{margin-bottom:6px}
 @media (max-height:700px){.mini{max-height:30vh}.nr input[type=text]{padding:2px 8px}.now{gap:2px}.inside{margin-top:8px}#ribbon button img,#ribbon button i{height:14px}#ribbon button{padding-top:1px}header{padding:4px 16px}.take img{max-height:11vh}h2{font-size:18px;margin-bottom:5px}.take span{font-size:14px}.with{margin-bottom:5px}.why{padding:6px 9px}.more{margin:6px 0}#ribbon button img,#ribbon button i{height:18px}main{padding-top:6px}.five .card p{font-size:13px}}
-.now{display:flex;flex-direction:column;gap:4px}.nr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:center;font-size:14px}.nr input[type=text]{padding:4px 9px}
+.now{display:flex;flex-direction:column;gap:4px}.nr{display:grid;grid-template-columns:16px 58px 116px minmax(0,1fr) 86px;gap:6px;align-items:center;font-size:14px;border-radius:8px}.nr input[type=text]{padding:4px 9px;width:100%;min-width:0}.nr input.tm{text-align:center;padding-left:3px;padding-right:3px;font-weight:700}.nr input.nm{font-weight:700}.nr input.bad{border-color:var(--o);box-shadow:0 0 0 1px var(--o)}.grab{cursor:grab;color:var(--mute);text-align:center;user-select:none}.nr.lift{opacity:.45}.nr.over{box-shadow:0 0 0 2px var(--v);background:var(--vs)}.rb{display:flex;gap:3px;align-items:center}.rb button,.rb i{flex:none;width:24px;padding:1px 0;font-size:13px;line-height:1.4;border-radius:6px}.rb button:disabled{opacity:.3}.rb .del.arm{width:auto;padding:1px 6px;border-color:var(--o)}.nr.addslot input.wide{grid-column:3/5}.nr.addslot button{font-size:13px;padding:2px 4px;white-space:nowrap}.about{margin-top:0}@media (max-width:900px){.now{gap:2px}.nr input[type=text]{padding:2px 8px}.nr{font-size:13.5px}.rb button,.rb i{padding:0}.two{gap:4px}.two .inside{margin-top:4px}.two textarea{height:48px}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.two label{display:block;min-height:2.8em}textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;resize:vertical}
 .mtop{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center;margin-bottom:6px}.mtop p{margin:2px 0;font-size:18px;line-height:1.25}.mtop img{height:min(92px,13vh);aspect-ratio:16/10;object-fit:contain;background:#fff;border-radius:8px}.mtop input{margin-top:2px;font-size:17px}
 .map{--vw:150px;--gap:70px;position:relative;font-size:13.5px;line-height:1.25}.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -119,7 +119,7 @@ h2 small{font-size:13.5px;font-weight:400;color:var(--mute);margin-left:10px}
 .metas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}.metas p{margin:4px 0 0;font-size:19px}.metas input{margin-top:5px}
 .txt .was{color:var(--mute);font-size:13px}.forces textarea{width:100%;min-height:70px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
 .namer{display:flex;gap:12px;align-items:center;margin-bottom:6px}.namer h2{margin:0;white-space:nowrap}.namer input{max-width:520px}
-@media (max-width:900px){.make{grid-template-columns:1fr;gap:10px}.nr{grid-template-columns:104px minmax(0,1fr)}.two,.cols3{grid-template-columns:1fr}.two label{min-height:0}.map{--vw:130px;--gap:24px}.map .vn{font-size:12px}.foot{flex-wrap:wrap}.foot .mute{flex-basis:100%}.foot button{white-space:nowrap}.make>div:nth-child(2){display:contents}.mini{order:-1}.mr{grid-template-columns:44px minmax(0,3fr) minmax(0,5fr);column-gap:6px}.map .it img{display:none}.mtop{grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr)}.mtop img{width:110px;height:auto}.sg>span{width:100%}.when{grid-template-columns:auto minmax(0,1fr)}.ask{margin-left:0}.why .what{flex-basis:100%;white-space:normal}.why input[type=text]{flex:1 1 100%;width:100%}#pad{min-width:0}.five{grid-template-columns:repeat(2,minmax(0,1fr))}.hour{grid-template-columns:56px 1fr}.pic,.txt{grid-column:2}.sky{grid-row:span 2}.gap{grid-column:2}.four{grid-template-columns:repeat(2,1fr)}.namer{flex-wrap:wrap}#ribbon{grid-template-columns:repeat(11,minmax(0,1fr));gap:2px}#ribbon button{text-align:center;padding:2px 0;font-size:11px}#ribbon button b,#ribbon button img,#ribbon button i{display:none}#steps{gap:3px}#steps button{padding:1px 9px}}
+@media (max-width:900px){.make{grid-template-columns:1fr;gap:10px}.nr{grid-template-columns:14px 50px 82px minmax(0,1fr) 82px}.two,.cols3{grid-template-columns:1fr}.two label{min-height:0}.map{--vw:130px;--gap:24px}.map .vn{font-size:12px}.foot{flex-wrap:wrap}.foot .mute{flex-basis:100%}.foot button{white-space:nowrap}.make>div:nth-child(2){display:contents}.mini{order:-1}.mr{grid-template-columns:44px minmax(0,3fr) minmax(0,5fr);column-gap:6px}.map .it img{display:none}.mtop{grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr)}.mtop img{width:110px;height:auto}.sg>span{width:100%}.when{grid-template-columns:auto minmax(0,1fr)}.ask{margin-left:0}.why .what{flex-basis:100%;white-space:normal}.why input[type=text]{flex:1 1 100%;width:100%}#pad{min-width:0}.five{grid-template-columns:repeat(2,minmax(0,1fr))}.hour{grid-template-columns:56px 1fr}.pic,.txt{grid-column:2}.sky{grid-row:span 2}.gap{grid-column:2}.four{grid-template-columns:repeat(2,1fr)}.namer{flex-wrap:wrap}#ribbon{grid-template-columns:repeat(11,minmax(0,1fr));gap:2px}#ribbon button{text-align:center;padding:2px 0;font-size:11px}#ribbon button b,#ribbon button img,#ribbon button i{display:none}#steps{gap:3px}#steps button{padding:1px 9px}}
 @media (max-height:700px){#wants{height:54px}.two .inside{margin-top:4px}}
 .card .why{border-radius:0;gap:3px;padding:6px 8px 9px;border-top:1px solid var(--line)}
 .card .why .what{flex:1 1 100%;white-space:normal;font-size:13px}
@@ -177,7 +177,7 @@ const DATA=[{"id": "zdorovye", "subs": [{"id": "H1", "v": [{"id": "H1-ЦС", "w"
 const PIC={zdorovye:"zdr",finansy:"fin",rabota:"rab",obrazovanie:"obr",semya:"sem",sreda:"dov",byt:"eda",smysl:"sml"};
 const WC={"ЦС":"cs","ЦЗ":"cz","ДС":"ds","ДЗ":"dz"},WL=["ЦС","ЦЗ","ДС","ДЗ"],WN={"ЦС":"Мир автопилота","ЦЗ":"Мир правил","ДС":"Мир автономии","ДЗ":"Мир сообщества"};
 const SHORT={H1:"тело",H2:"сон и привычки",H3:"душевное состояние",H4:"ясная голова",H5:"лечение",F1:"доход",F2:"расходы",F3:"накопления",F4:"запас на чёрный день",W1:"роль",W2:"задачи",W3:"место и часы",W4:"команда",E1:"что узнаю",E2:"практика",E3:"признание",K1:"семья и пара",K2:"дети",K3:"забота о близких",C1:"место",C2:"сбои и права",C3:"природа",C4:"соседи и общие дела",B1:"жильё",B2:"домашние дела",B3:"вещи",B4:"отдых",B5:"телефон и данные",V1:"смысл",V2:"творчество",V3:"друзья",V4:"вклад",V5:"комфорт"};
-const M=[
+const BASE=[
 {id:"home",time:"7:00",name:"Дом",q:"Ты просыпаешься. Где?",subs:["B1","C1","C3"]},
 {id:"body",time:"7:30",name:"Тело",q:"Как тебе в своём теле и что ты для этого делаешь?",subs:["H2","H1","H3","H4","H5"]},
 {id:"near",time:"8:30",name:"Забота",q:"Дети и старшие: как устроена забота о них?",subs:["K2","K3"]},
@@ -189,6 +189,7 @@ const M=[
 {id:"me",time:"17:30",name:"Для себя",q:"Время только твоё. На что?",subs:["V2","B4","V5"]},
 {id:"people",time:"19:00",name:"Вечер",q:"Вечер. С кем ты и как вы вместе?",subs:["K1","V3","C4"]},
 {id:"why",time:"22:00",name:"Смысл",q:"Ты засыпаешь. Ради чего был этот день?",subs:["V1","V4"]}];
+let M=[],delArm="";
 const VALS={vremya:"время",svoboda:"свобода",bezop:"безопасность",zdorov:"здоровье",blizost:"близость",razvit:"развитие",priznan:"признание",smysl:"смысл",tvorch:"творчество",dostatok:"достаток",pokoy:"покой",novizna:"новизна",prinadl:"принадлежность"};
 const VDESC={"svoboda": "Свобода — не отсутствие обязательств, а право выбирать, какие из них брать на себя. Вопрос не «как от всего освободиться», а «от чего я готов зависеть».", "bezop": "Безопасность — ощущение, что, если что-то случится, вы устоите. Её дают не только деньги: ещё умения, люди рядом и правила, на которые можно опереться.", "zdorov": "Здоровье — не цель, а запас сил на всё остальное. Его строят не подвигами, а тем, что перестают себе вредить и держат базу: сон, еду, движение, людей.", "blizost": "Близость — когда есть люди, перед которыми не нужно держать лицо. Её нельзя купить или ускорить, только выращивать временем и вниманием.", "razvit": "Развитие — не накопление курсов, а умение становиться другим, когда меняется мир. Растут обычно не от комфорта, а от задач, которые чуть больше нас.", "priznan": "Признание — когда то, что вы делаете, видно и нужно другим. Вопрос в том, чьё признание вам важно: системы, сообщества или ваше собственное.", "smysl": "Смысл — ответ на «ради чего», который выдерживает усталость. Его редко находят в одиночку: чаще в деле, где вы нужны кому-то ещё.", "tvorch": "Творчество — способность создавать то, чего не было, в любом деле, не только в искусстве. Оно начинается там, где вы делаете руками и головой сами.", "dostatok": "Достаток — не «много», а «достаточно». Пока нет своей цифры «сколько мне хватит», денег будет мало при любом доходе.", "pokoy": "Покой — не тишина вокруг, а отсутствие гонки внутри. Его дают не только деньги и отпуск, но и умение не доводить себя до предела.", "novizna": "Новизна — потребность пробовать и удивляться. Её не обязательно покупать поездками: мир открывается, когда соглашаешься на незнакомое рядом.", "prinadl": "Принадлежность — ощущение «я свой» где-то. Её дают общие дела, правила, о которых договорились вместе, и люди, которым вы что-то передаёте."};
 const WITH={me:"только я",love:"любимый человек",kids:"дети",parents:"родители",friends:"друзья",colleagues:"коллеги",neighbors:"соседи",pet:"питомец"};
@@ -204,15 +205,54 @@ const NOWQ={home:"где и как просыпаешься",body:"сон, те�
 const SUB={},VAR={},SPHERE_OF={};
 DATA.forEach(s=>s.subs.forEach(u=>{SUB[u.id]=u;SPHERE_OF[u.id]=s.id;u.v.forEach(v=>VAR[v.id]={...v,sp:s.id,sub:u.id})}));
 const KEY="day2036v1";
-const blank=()=>({step:-1,pick:{},own:{},tab:{},name:"",why:{},whyOwn:{},base:{},with:{},withOwn:{},draw:"",thing:{type:"",text:""},tr:{},sp:"",inside:"",wants:[],now:{},metaNow:"",found:"",plan:{},qstart:"",dreamed:false,dreamI:0,seen:{},map:null,mine:[],ev:{}});
+const blank=()=>({step:-1,pick:{},own:{},tab:{},name:"",slots:null,why:{},whyOwn:{},base:{},with:{},withOwn:{},draw:"",thing:{type:"",text:""},tr:{},sp:"",inside:"",wants:[],now:{},metaNow:"",found:"",plan:{},qstart:"",dreamed:false,dreamI:0,seen:{},map:null,mine:[],ev:{}});
 let S=blank(),open={},lost=false,msg="",reset=false;
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.pick){S={...S,...x};if(S.step<-2)S.step=-2;S.wants=(S.wants||[]).filter(w=>w.trim())}}catch(e){}
+/* расписание: порядок, часы и свои интервалы */
+const subsOf=sp=>DATA.find(s=>s.id===sp)?.subs.map(u=>u.id)||[];
+function buildDay(){
+  const base=Object.fromEntries(BASE.map(m=>[m.id,m]));
+  const list=(Array.isArray(S.slots)?S.slots:[]).filter(x=>x&&(x.own||base[x.id]));
+  BASE.forEach(m=>{if(!list.some(x=>x.id===m.id))list.push({id:m.id,t:m.time})});
+  M=list.map(x=>x.own?{id:x.id,time:x.t,name:x.name,own:true,sp:x.sp||"",subs:subsOf(x.sp),q:x.name+": что здесь происходит?"}:{...base[x.id],time:x.t});
+}
+buildDay();
+const slots=()=>M.map(m=>m.own?{id:m.id,t:m.time,own:true,name:m.name,sp:m.sp}:{id:m.id,t:m.time});
+const setSlots=list=>{S.slots=list;buildDay()};
+const minutes=t=>{const[h,m]=t.split(":").map(Number);return (h<4?h+24:h)*60+m};
+const byTime=list=>list.slice().sort((a,b)=>minutes(a.t)-minutes(b.t));
+function parseTime(v){
+  const x=String(v).trim().match(/^(\d{1,2})(?:\s*[:.,\-ч ]?\s*(\d{2}))?$/);if(!x)return null;
+  const h=+x[1],m=+(x[2]||0);return h<24&&m<60?`${h}:${String(m).padStart(2,"0")}`:null;
+}
+const cleanName=v=>String(v).replace(/[<>&"]/g,"").replace(/\s+/g," ").trim().slice(0,24);
+function moveSlot(id,to){
+  const list=slots(),times=list.map(x=>x.t),from=list.findIndex(x=>x.id===id);
+  to=Math.max(0,Math.min(list.length-1,to));
+  if(from<0||to<0||from===to)return;
+  const[one]=list.splice(from,1);list.splice(to,0,one);
+  setSlots(list.map((x,i)=>({...x,t:times[i]})));
+}
+function addSlot(){
+  const nameBox=$("#newname"),timeBox=$("#newtime"),name=cleanName(nameBox.value),t=parseTime(timeBox.value);
+  if(!name){nameBox.focus();return}
+  if(!t){timeBox.classList.add("bad");timeBox.focus();return}
+  const id="x"+Date.now().toString(36)+M.length;
+  setSlots(byTime([...slots(),{id,t,own:true,name,sp:""}]));delArm="";render(true);
+  $(`[data-now="${id}|t"]`)?.focus({preventScroll:true});
+}
+function removeSlot(id){
+  setSlots(slots().filter(x=>x.id!==id));
+  ["pick","own","with","withOwn","now","seen","base","tab"].forEach(k=>delete S[k][id]);
+  ["own:"+id,"with:"+id].forEach(k=>{delete S.why[k];delete S.whyOwn[k];delete S.plan[k]});
+}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){lost=true}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dot=t=>/[.!?…]$/.test(t.trim())?t.trim():t.trim()+".";
 const pic=v=>`img/${PIC[v.sp]}-${WC[v.w]}.webp`;
-const picks=m=>(S.pick[m.id]||[]).map(i=>VAR[i]).filter(v=>v&&m.subs.includes(v.sub));
+const picks=m=>(S.pick[m.id]||[]).map(i=>VAR[i]).filter(v=>v&&(m.own||m.subs.includes(v.sub)));
+const sky=i=>SKY[Math.min(SKY.length-1,Math.round(i*(SKY.length-1)/M.length))];
 const own=m=>(S.own[m.id]||"").trim();
 const withKeys=m=>(S.with[m.id]||[]).filter(k=>WITH[k]);
 const whoText=m=>[...withKeys(m).map(k=>WITH[k]),...((S.withOwn[m.id]||"").trim()?[S.withOwn[m.id].trim()]:[])].join(", ");
@@ -230,6 +270,7 @@ function ribbon(){
   const inDay=S.step>=0&&S.step<M.length,N=M.length;
   $("#steps").innerHTML=[[-2,"1. Сейчас",M.some(wasText)||!!S.metaNow.trim()],[0,"2. День 2036",M.some(full)],[N,"3. Этот день",!!S.draw],[N+1,"4. Тренды",marks().length>0],[N+2,"5. Карта",!!S.map?.links?.length],[N+3,"6. Мои шаги",taken().length>0]]
     .map(([go,name,done])=>`<button data-go="${go}" class="${done?"full":""}" ${(go===0?inDay:S.step===go)?'aria-current="step"':""}>${name}</button>`).join("");
+  $("#ribbon").style.setProperty("--n",M.length);
   $("#ribbon").innerHTML=inDay?M.map((m,i)=>{const p=shown(m),label=picks(m)[0]?.n||own(m)||m.name;
     return `<button data-go="${i}" class="${full(m)?"full":""}" ${S.step===i?'aria-current="step"':""} title="${esc(m.time+" "+label)}">${m.time}<b>${m.name}</b>${p?`<img src="${pic(p)}" alt="">`:"<i></i>"}</button>`}).join(""):"";
 }
@@ -252,10 +293,12 @@ function moment(i){
   const m=M[i],tab=m.subs.includes(S.tab[m.id])?S.tab[m.id]:m.subs[0],u=SUB[tab];
   const had=id=>picks(m).some(v=>v.sub===id);
   const who=withKeys(m);
+  const about=m.own?`<div class="more about"><span class="mute">про что этот час:</span>${Object.keys(SPH).map(id=>`<button data-slotsp="${id}" aria-pressed="${id===m.sp}" class="${picks(m).some(v=>v.sp===id)&&id!==m.sp?"has":""}">${SPH[id]}</button>`).join("")}</div>`:"";
   return `<h2>${m.time}. ${esc(m.q)}<small>Бери то, в чём хочешь жить. Можно несколько.</small></h2>
   <div class="with"><b>С кем ты?</b>${Object.entries(WITH).map(([k,n])=>`<button data-with="${k}" aria-pressed="${who.includes(k)}">${n}</button>`).join("")}<input type="text" id="withown" aria-label="Кто ещё" placeholder="кто ещё или по имени" value="${esc(S.withOwn[m.id])}"></div>
-  <div class="four">${u.v.map(v=>card(VAR[v.id],m)).join("")}</div>
-  <div class="more"><span class="mute">ещё про это:</span>${m.subs.map(id=>`<button data-tab="${id}" aria-pressed="${id===tab}" class="${had(id)&&id!==tab?"has":""}">${SHORT[id]}</button>`).join("")}
+  ${about}
+  ${u?`<div class="four">${u.v.map(v=>card(VAR[v.id],m)).join("")}</div>`:`<p class="mute">Выбери, про что он, и появятся варианты. Или просто напиши по-своему ниже.</p>`}
+  <div class="more">${u?`<span class="mute">ещё про это:</span>`:""}${m.subs.map(id=>`<button data-tab="${id}" aria-pressed="${id===tab}" class="${had(id)&&id!==tab?"has":""}">${SHORT[id]}</button>`).join("")}
   <input type="text" id="own" aria-label="По-своему" placeholder="Или напиши по-своему" value="${esc(S.own[m.id])}"></div>
   <div class="whys" id="whys">${whyRows(m)}</div>
   <div class="foot"><button data-go="${i===0?-2:i-1}">Назад</button><button class="primary" data-go="${i+1}" id="next">${nextLabel(i)}</button></div>`;
@@ -275,8 +318,10 @@ function start(){
   <p><button class="primary" data-go="-2">${some?"Продолжить":"Начать"}</button> ${some?`<button data-reset>${reset?"Точно стереть всё?":"Начать заново"}</button>`:""}</p></div>`;
 }
 function nowScreen(){
-  return `<h2>Как всё сейчас<small>Твой обычный день. Пару слов в строке, можно не все.</small></h2>
-  <div class="now">${M.map(m=>`<div class="nr"><b>${m.time} ${m.name}</b><input type="text" data-now="${m.id}|t" aria-label="${m.name}: как сейчас" placeholder="${NOWQ[m.id]}" value="${esc(nowOf(m).t||"")}"></div>`).join("")}</div>
+  const last=M.length-1;
+  return `<h2>Как всё сейчас<small>Твой обычный день. Пару слов в строке, можно не все. Пункты перетаскивай за ⠿, часы меняй в строке.</small></h2>
+  <div class="now">${M.map((m,i)=>`<div class="nr" data-row="${m.id}"><span class="grab" draggable="true" data-grab="${m.id}" title="перетащить на другое место" aria-hidden="true">⠿</span><input type="text" class="tm" data-time="${m.id}" value="${m.time}" aria-label="${m.name}: во сколько">${m.own?`<input type="text" class="nm" data-slotname="${m.id}" value="${m.name}" maxlength="24" aria-label="Название интервала">`:`<b>${m.name}</b>`}<input type="text" data-now="${m.id}|t" aria-label="${m.name}: как сейчас" placeholder="${NOWQ[m.id]||"что обычно происходит"}" value="${esc(nowOf(m).t||"")}"><span class="rb"><button data-move="${m.id}|-1" aria-label="${m.name}: раньше" title="раньше" ${i?"":"disabled"}>↑</button><button data-move="${m.id}|1" aria-label="${m.name}: позже" title="позже" ${i<last?"":"disabled"}>↓</button>${m.own?`<button class="del ${delArm===m.id?"arm":""}" data-delslot="${m.id}" aria-label="Убрать интервал ${m.name}" title="убрать интервал">${delArm===m.id?"точно?":"×"}</button>`:`<i></i>`}</span></div>`).join("")}
+  <div class="nr addslot"><span></span><input type="text" class="tm" id="newtime" placeholder="9:00" aria-label="Новый интервал: во сколько"><input type="text" id="newname" class="wide" maxlength="24" placeholder="свой интервал: спорт, дорога, прогулка с собакой…" aria-label="Новый интервал: что это"><button data-addslot>+ добавить</button></div></div>
   <div class="two"><div class="inside"><label for="metaNow"><b>Всё это вместе у меня как что?</b> <span class="mute">Кто ты там, что делаешь, кто рядом?</span></label><input type="text" id="metaNow" value="${esc(S.metaNow)}"></div>
   <div class="inside"><label for="wants"><b>Чего хочется через 10 лет?</b> <span class="mute">Пока без вариантов, в конце сравним. Каждое с новой строки.</span></label><textarea id="wants" rows="3">${esc(S.wants.join("\n"))}</textarea></div></div>
   <div class="foot"><button data-go="-1">Назад</button><button class="primary" data-go="0">К дню 2036</button></div>`;
@@ -286,11 +331,11 @@ const wasText=m=>(nowOf(m).t||"").trim();
 const wanted=()=>S.wants.map(w=>w.trim()).filter(Boolean);
 const sentences=m=>[...picks(m).map(v=>dot(v.t)),...(own(m)?[dot(own(m))]:[])];
 function hour(m,i){
-  const sky=`<div class="sky ${i===M.length-1?"late":""}" style="--a:${SKY[i]};--b:${SKY[i+1]}">${m.time}</div>`;
+  const top=`<div class="sky ${i===M.length-1?"late":""}" style="--a:${sky(i)};--b:${sky(i+1)}">${m.time}</div>`;
   const was=wasText(m);
-  if(!full(m))return `<li class="hour">${sky}<div class="gap"><span><b>${m.name}</b>: в 2036 пока пусто${was?". Сейчас: "+esc(was):""}</span><button data-go="${i}">выбрать</button></div></li>`;
+  if(!full(m))return `<li class="hour">${top}<div class="gap"><span><b>${m.name}</b>: в 2036 пока пусто${was?". Сейчас: "+esc(was):""}</span><button data-go="${i}">выбрать</button></div></li>`;
   const p=shown(m),who=whoText(m);
-  return `<li class="hour">${sky}
+  return `<li class="hour">${top}
   ${p?`<div class="pic"><img src="${pic(p)}" alt=""></div>`:""}
   <div class="txt ${p?"":"wide"}"><div class="top"><h3>${m.name}</h3><button data-go="${i}">изменить</button></div>
   ${was?`<p class="was">Сейчас: ${esc(was)}</p>`:""}
@@ -314,11 +359,11 @@ const SENSE={home:"Что ты видишь, когда открываешь г�
 function dreamScreen(){
   const list=M.filter(full),i=Math.min(Math.max(S.dreamI,0),list.length-1),m=list[i],k=M.indexOf(m),p=picks(m),imgs=p.length?p.slice(0,3):shown(m)?[shown(m)]:[];
   return `<h2>Помечтай об этом дне<small>Прочитай, закрой глаза и побудь там, сколько хочется. Потом дальше.</small></h2>
-  <div class="dream"><div class="dsky ${k===M.length-1?"late":""}" style="--a:${SKY[k]};--b:${SKY[k+1]}">${m.time} · ${m.name}</div><div class="dbody">
+  <div class="dream"><div class="dsky ${k===M.length-1?"late":""}" style="--a:${sky(k)};--b:${sky(k+1)}">${m.time} · ${m.name}</div><div class="dbody">
   <div class="dimgs">${imgs.map(v=>`<img src="${pic(v)}" alt="">`).join("")}</div>
   ${sentences(m).map(t=>`<p class="say">${esc(t)}</p>`).join("")}
   ${whoText(m)?`<p class="mute">Рядом: ${esc(whoText(m))}</p>`:""}
-  <p class="q">${SENSE[m.id]}</p>
+  <p class="q">${SENSE[m.id]||"Что здесь самое приятное?"}</p>
   <input type="text" data-seen="${m.id}" aria-label="Что увиделось" placeholder="что увиделось — пара слов, можно не писать" value="${esc(S.seen[m.id]||"")}"></div></div>
   <div class="dots">${list.map((x,j)=>`<button data-dream="${j}" title="${x.time} ${x.name}" aria-label="${x.time} ${x.name}" ${j===i?'aria-current="step"':""}></button>`).join("")}</div>
   <div class="foot"><button data-go="${M.length-1}">К сборке дня</button><button data-dream="draw">Сразу рисовать</button>${i?`<button data-dream="${i-1}">Назад по дню</button>`:""}<button class="primary" data-dream="${i<list.length-1?i+1:"draw"}">${i<list.length-1?"Следующий момент":"Нарисовать этот день"}</button></div>`;
@@ -341,8 +386,8 @@ const WCOL=["#2b7fd4","#d6457a","#e8731a","#2f9e5b"];
 const pinned=()=>`<div class="pin">${S.draw?`<img src="${S.draw}" alt="Мой рисунок дня">`:""}<p><span>Сейчас у меня как</span>${S.metaNow.trim()?esc(S.metaNow.trim()):`<button data-go="-2">записать образ</button>`}</p><p><span>Хочу: в 2036 как</span>${S.name.trim()?esc(S.name.trim()):`<button data-go="${M.length}">записать образ</button>`}</p></div>`;
 function trendsScreen(){
   if(!M.some(full))return emptyDay();if(!S.draw)return needDraw();
-  const sps=[...new Set(M.filter(full).flatMap(m=>picks(m).length?picks(m).map(v=>v.sp):[SPHERE_OF[m.subs[0]]]))],tabs=[...sps,"ev","mine"];
-  const sp=tabs.includes(S.sp)?S.sp:sps[0],all=marks(),next=tabs[tabs.indexOf(sp)+1];
+  const sps=[...new Set(M.filter(full).flatMap(m=>picks(m).length?picks(m).map(v=>v.sp):[SPHERE_OF[m.subs[0]]]).filter(Boolean))],tabs=[...sps,"ev","mine"];
+  const sp=tabs.includes(S.sp)?S.sp:tabs[0],all=marks(),next=tabs[tabs.indexOf(sp)+1];
   const title=id=>id==="ev"?"непредвиденное":id==="mine"?"+ своё":SPH[id];
   const any=id=>id==="ev"?Object.values(S.ev).some(x=>x.v):id==="mine"?S.mine.length>0:all.some(x=>TR[id].includes(+x.n));
   const chip=(attr,on,label)=>`<button ${attr} aria-pressed="${!!on}">${label}</button>`;
@@ -369,7 +414,7 @@ function valNodes(){
     const o=(S.whyOwn[a.key]||"").trim(),low=o.toLowerCase();
     const ids=new Map(whys(a.key).map(k=>[k,VALS[k]]));
     if(o)ids.set(byName[low]||"~"+low,byName[low]?low:o);
-    ids.forEach((name,id)=>{const n=map.get(id)||{id,name,keys:[],hours:new Set(),color:VALS[id]?VCOL[Object.keys(VALS).indexOf(id)]:"#8c86a3"};n.keys.push(a.key);n.hours.add(m.id);map.set(id,n)});
+    ids.forEach((name,id)=>{const n=map.get(id)||{id,name,keys:[],hours:new Set(),color:VALS[id]?VCOL[Object.keys(VALS).indexOf(id)]:"#8c86a3"};if(!n.keys.includes(a.key))n.keys.push(a.key);n.hours.add(m.id);map.set(id,n)});
   }));
   return [...map.values()].sort((a,b)=>b.hours.size-a.hours.size);
 }
@@ -380,8 +425,8 @@ const hash=t=>{let h=0;for(const c of String(t))h=(h*31+c.codePointAt(0))|0;retu
 function mapData(){
   const sp=m=>SPHERE_OF[m.subs[0]],it=items();
   const now=[...(S.metaNow.trim()?[{id:"meta",t:S.metaNow.trim(),kl:"сейчас у меня как"}]:[]),...M.filter(wasText).map(m=>({id:m.id,t:wasText(m),kl:m.time+" сейчас",sp:sp(m)}))];
-  const picksList=M.flatMap(m=>{const mine=it.filter(i=>i.m===m),note=t=>[t,whoText(m)&&"С кем: "+whoText(m)+".",(S.seen[m.id]||"").trim()&&"Увиделось: "+S.seen[m.id].trim()].filter(Boolean).join(" ");
-    if(mine.length)return mine.map(i=>({id:i.key,t:i.name,sp:i.sp,kl:m.time+" "+m.name,note:note(i.text+(whyText(i.key)?" Ради: "+whyText(i.key)+".":""))}));
+  const seen=new Set(),picksList=M.flatMap(m=>{const mine=it.filter(i=>i.m===m),note=t=>[t,whoText(m)&&"С кем: "+whoText(m)+".",(S.seen[m.id]||"").trim()&&"Увиделось: "+S.seen[m.id].trim()].filter(Boolean).join(" ");
+    if(mine.length)return mine.filter(i=>!seen.has(i.key)&&seen.add(i.key)).map(i=>({id:i.key,t:i.name,sp:i.sp,kl:m.time+" "+m.name,note:note(i.text+(whyText(i.key)?" Ради: "+whyText(i.key)+".":""))}));
     return whoText(m)?[{id:"with:"+m.id,t:"с кем: "+whoText(m),sp:sp(m),kl:m.time+" "+m.name,note:note("")}]:[]});
   return {spheres:Object.keys(SPH).map(id=>({id,name:SPH[id],color:SPC[id]})),now,picks:picksList,
     values:valNodes().map(v=>({id:hash(v.id),t:v.name,of:v.keys})),
@@ -405,7 +450,7 @@ function candidates(){
     D.levers.forEach(v=>{const ls=(D.links||[]).filter(l=>(v.links||[]).includes(l.id)&&card(l.a)&&card(l.b));
       const sps=[...new Set([...(v.sp||[]),...ls.flatMap(l=>[card(l.a).sp,card(l.b).sp])].filter(Boolean))];
       out.push({key:"lv:"+v.id,text:v.t,sps,lever:true,from:ls.slice(0,2).map(l=>`${card(l.a).t} ← ${card(l.b).t}`).join("; ")})})}
-  items().forEach(i=>out.push({key:i.key,text:i.text,sps:[i.sp],from:i.m.time+" "+i.m.name,v:VAR[i.key]}));
+  items().forEach(i=>!out.some(o=>o.key===i.key)&&out.push({key:i.key,text:i.text,sps:[i.sp].filter(Boolean),from:i.m.time+" "+i.m.name,v:VAR[i.key]}));
   return out;
 }
 const planOf=k=>S.plan[k]||{};
@@ -470,11 +515,15 @@ function render(keep){
   ribbon();document.documentElement.style.setProperty("--hh",$("header").offsetHeight+"px");$("#app").className=S.step===M.length+2?"wide":"";$("#app").innerHTML=view;bindPad();
   save();scrollTo(0,keep?y:0);
 }
-function go(i){S.step=Math.max(-2,Math.min(M.length+3,i));msg="";reset=false;render()}
+function go(i){S.step=Math.max(-2,Math.min(M.length+3,i));msg="";delArm="";reset=false;render()}
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.go!==undefined)return go(+d.go);
+  if(d.addslot!==undefined){addSlot();return}
+  if(d.move){const[id,step]=d.move.split("|");delArm="";moveSlot(id,M.findIndex(m=>m.id===id)+ +step);render(true);($(`[data-move="${d.move}"]:not(:disabled)`)||$(`[data-time="${id}"]`))?.focus({preventScroll:true});return}
+  if(d.delslot){const id=d.delslot,m=M.find(m=>m.id===id);if((full(m)||wasText(m))&&delArm!==id){delArm=id;render(true);$(`[data-delslot="${id}"]`)?.focus({preventScroll:true});return}delArm="";removeSlot(id);render(true);return}
+  if(d.slotsp){const id=M[S.step].id;setSlots(slots().map(x=>x.id===id?{...x,sp:d.slotsp}:x));S.tab[id]=subsOf(d.slotsp)[0];render(true);$(`[data-slotsp="${d.slotsp}"]`)?.focus({preventScroll:true});return}
   if(d.with){const id=M[S.step].id;let a=withKeys(M[S.step]);a=a.includes(d.with)?a.filter(k=>k!==d.with):d.with==="me"?["me"]:[...a.filter(k=>k!=="me"),d.with];S.with[id]=a;render(true);$(`[data-with="${d.with}"]`)?.focus({preventScroll:true});return}
   if(d.ink){pen.color=d.ink;document.querySelectorAll("[data-ink]").forEach(n=>n.setAttribute("aria-pressed",n.dataset.ink===d.ink));return}
   if(d.size){pen.size=+d.size;document.querySelectorAll("[data-size]").forEach(n=>n.setAttribute("aria-pressed",n===b));return}
@@ -493,12 +542,38 @@ document.addEventListener("click",e=>{
   if(d.tab){S.tab[M[S.step].id]=d.tab;render(true);return}
   if(d.why){const[key,k]=d.why.split("|"),a=S.why[key]||(S.why[key]=[]),i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);render(true);$(`[data-why="${d.why}"]`)?.focus({preventScroll:true});return}
   if(d.adapt){const id=M[S.step].id,v=VAR[d.adapt];S.pick[id]=(S.pick[id]||[]).filter(x=>x!==v.id);const cur=(S.own[id]||"").trim(),add=dot(v.t);if(!cur.includes(add))S.own[id]=cur?dot(cur)+" "+add:add;S.base[id]=v.id;if(S.why[v.id])S.why["own:"+id]=[...new Set([...(S.why["own:"+id]||[]),...S.why[v.id]])].slice(0,3);if(S.whyOwn[v.id])S.whyOwn["own:"+id]=S.whyOwn["own:"+id]||S.whyOwn[v.id];render(true);const o=$("#own");o.focus({preventScroll:true});o.setSelectionRange(o.value.length,o.value.length);return}
-  if(d.reset!==undefined){if(!reset){reset=true;render(true);return}S=blank();open={};undo=[];reset=false;flt="all";render();return}
+  if(d.reset!==undefined){if(!reset){reset=true;render(true);return}S=blank();buildDay();open={};undo=[];reset=false;flt="all";render();return}
   if(d.png!==undefined){b.disabled=true;picture().then(blob=>give("moy-den-i-shagi.png",blob)).catch(()=>"Картинка не получилась. Попробуй ещё раз.").then(t=>{msg=t;render(true)})}
 });
 function addMine(){const t=($("#mine")?.value||"").trim();if(!t){$("#mine")?.focus();return}S.mine.push({id:"own-"+Date.now().toString(36)+S.mine.length,t,sup:false,cant:false});render(true);$("#mine")?.focus({preventScroll:true})}
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="mine"){e.preventDefault();addMine()}});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;
+  if(["newname","newtime"].includes(e.target.id)){e.preventDefault();addSlot()}
+  else if(e.target.dataset?.time||e.target.dataset?.slotname){e.preventDefault();e.target.blur();$(`[data-now="${e.target.closest(".nr").dataset.row}|t"]`)?.focus()}
+});
+/* часы поменялись: переставляем строки на месте, чтобы не терять курсор */
+function sortRows(){
+  const box=$(".now");if(!box)return;const f=document.activeElement,add=box.querySelector(".addslot");
+  M.forEach(m=>box.insertBefore(box.querySelector(`[data-row="${m.id}"]`),add));
+  M.forEach((m,i)=>{const r=box.querySelector(`[data-row="${m.id}"]`);r.querySelector('[data-move$="|-1"]').disabled=!i;r.querySelector('[data-move$="|1"]').disabled=i===M.length-1});
+  if(f&&box.contains(f))f.focus({preventScroll:true});
+}
+document.addEventListener("change",e=>{
+  const d=e.target.dataset||{};
+  if(d.time){const t=parseTime(e.target.value),m=M.find(m=>m.id===d.time);if(!t){e.target.value=m.time;return}
+    e.target.value=t;if(t===m.time)return;setSlots(byTime(slots().map(x=>x.id===d.time?{...x,t}:x)));save();setTimeout(sortRows,0)}
+  if(d.slotname){const name=cleanName(e.target.value),m=M.find(m=>m.id===d.slotname);if(!name){e.target.value=m.name;return}
+    e.target.value=name;setSlots(slots().map(x=>x.id===d.slotname?{...x,name}:x));save()}
+});
+let drag=null;
+const unmark=()=>document.querySelectorAll(".nr.over,.nr.lift").forEach(n=>n.classList.remove("over","lift"));
+document.addEventListener("dragstart",e=>{const g=e.target.closest?.("[data-grab]");if(!g)return;drag=g.dataset.grab;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",drag);const r=g.closest(".nr");e.dataTransfer.setDragImage(r,12,12);r.classList.add("lift")});
+document.addEventListener("dragover",e=>{if(!drag)return;const r=e.target.closest?.(".nr[data-row]");if(!r)return;e.preventDefault();document.querySelectorAll(".nr.over").forEach(n=>n!==r&&n.classList.remove("over"));r.classList.add("over")});
+document.addEventListener("drop",e=>{if(!drag)return;const r=e.target.closest?.(".nr[data-row]"),id=drag;drag=null;if(!r)return unmark();e.preventDefault();moveSlot(id,M.findIndex(m=>m.id===r.dataset.row));render(true)});
+document.addEventListener("dragend",()=>{drag=null;unmark()});
 document.addEventListener("input",e=>{
+  if(e.target.id==="newtime")e.target.classList.remove("bad");
   if(e.target.dataset?.evdo){(S.ev[e.target.dataset.evdo]||(S.ev[e.target.dataset.evdo]={})).do=e.target.value;save()}
   if(e.target.id==="own"){S.own[M[S.step].id]=e.target.value;save();ribbon();$("#next").textContent=nextLabel(S.step);$("#whys").innerHTML=whyRows(M[S.step])}
   if(e.target.dataset?.whyown!==undefined){S.whyOwn[e.target.dataset.whyown]=e.target.value;save()}
@@ -562,7 +637,7 @@ async function picture(){
   y+=42;const at={},start=y;
   rows.forEach(r=>{
     x.fillStyle="#e3ddd2";x.fillRect(36,y,1200,1);
-    x.fillStyle=INKC;x.font=font(22,true);x.fillText(r.m.time,36,y+32);x.fillStyle=MUTE;x.font=font(17);x.fillText(r.m.name,36,y+54);
+    x.fillStyle=INKC;x.font=font(22,true);x.fillText(r.m.time,36,y+32);x.fillStyle=MUTE;x.font=font(17);let nm=r.m.name;while(x.measureText(nm).width>106&&nm.length>2)nm=nm.slice(0,-2)+"…";x.fillText(nm,36,y+54);
     draw(r.was,150,y+10);
     let iy=y+10;r.its.forEach(i=>{const h=high(i.t);draw(i.t,520,iy);at[i.key]=iy+h/2;iy+=h+12});
     y+=r.h;
