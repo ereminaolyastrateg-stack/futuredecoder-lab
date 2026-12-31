@@ -230,7 +230,7 @@ function moveSlot(id,to){
   const list=slots(),times=list.map(x=>x.t),from=list.findIndex(x=>x.id===id);
   to=Math.max(0,Math.min(list.length-1,to));
   if(from<0||to<0||from===to)return;
-  const[one]=list.splice(from,1);list.splice(to,0,one);
+  [list[from],list[to]]=[list[to],list[from]];
   setSlots(list.map((x,i)=>({...x,t:times[i]})));
 }
 function addSlot(){
@@ -319,8 +319,8 @@ function start(){
 }
 function nowScreen(){
   const last=M.length-1;
-  return `<h2>Как всё сейчас<small>Твой обычный день. Пару слов в строке, можно не все. Пункты перетаскивай за ⠿, часы меняй в строке.</small></h2>
-  <div class="now">${M.map((m,i)=>`<div class="nr" data-row="${m.id}"><span class="grab" draggable="true" data-grab="${m.id}" title="перетащить на другое место" aria-hidden="true">⠿</span><input type="text" class="tm" data-time="${m.id}" value="${m.time}" aria-label="${m.name}: во сколько">${m.own?`<input type="text" class="nm" data-slotname="${m.id}" value="${m.name}" maxlength="24" aria-label="Название интервала">`:`<b>${m.name}</b>`}<input type="text" data-now="${m.id}|t" aria-label="${m.name}: как сейчас" placeholder="${NOWQ[m.id]||"что обычно происходит"}" value="${esc(nowOf(m).t||"")}"><span class="rb"><button data-move="${m.id}|-1" aria-label="${m.name}: раньше" title="раньше" ${i?"":"disabled"}>↑</button><button data-move="${m.id}|1" aria-label="${m.name}: позже" title="позже" ${i<last?"":"disabled"}>↓</button>${m.own?`<button class="del ${delArm===m.id?"arm":""}" data-delslot="${m.id}" aria-label="Убрать интервал ${m.name}" title="убрать интервал">${delArm===m.id?"точно?":"×"}</button>`:`<i></i>`}</span></div>`).join("")}
+  return `<h2>Как всё сейчас<small>Твой обычный день. Пару слов в строке, можно не все. Перетащи пункт за ⠿ на другой, и они поменяются местами. Часы меняй в строке.</small></h2>
+  <div class="now">${M.map((m,i)=>`<div class="nr" data-row="${m.id}"><span class="grab" draggable="true" data-grab="${m.id}" title="перетащи на другой пункт, чтобы поменять их местами" aria-hidden="true">⠿</span><input type="text" class="tm" data-time="${m.id}" value="${m.time}" aria-label="${m.name}: во сколько">${m.own?`<input type="text" class="nm" data-slotname="${m.id}" value="${m.name}" maxlength="24" aria-label="Название интервала">`:`<b>${m.name}</b>`}<input type="text" data-now="${m.id}|t" aria-label="${m.name}: как сейчас" placeholder="${NOWQ[m.id]||"что обычно происходит"}" value="${esc(nowOf(m).t||"")}"><span class="rb"><button data-move="${m.id}|-1" aria-label="${m.name}: раньше" title="раньше" ${i?"":"disabled"}>↑</button><button data-move="${m.id}|1" aria-label="${m.name}: позже" title="позже" ${i<last?"":"disabled"}>↓</button>${m.own?`<button class="del ${delArm===m.id?"arm":""}" data-delslot="${m.id}" aria-label="Убрать интервал ${m.name}" title="убрать интервал">${delArm===m.id?"точно?":"×"}</button>`:`<i></i>`}</span></div>`).join("")}
   <div class="nr addslot"><span></span><input type="text" class="tm" id="newtime" placeholder="9:00" aria-label="Новый интервал: во сколько"><input type="text" id="newname" class="wide" maxlength="24" placeholder="свой интервал: спорт, дорога, прогулка с собакой…" aria-label="Новый интервал: что это"><button data-addslot>+ добавить</button></div></div>
   <div class="two"><div class="inside"><label for="metaNow"><b>Всё это вместе у меня как что?</b> <span class="mute">Кто ты там, что делаешь, кто рядом?</span></label><input type="text" id="metaNow" value="${esc(S.metaNow)}"></div>
   <div class="inside"><label for="wants"><b>Чего хочется через 10 лет?</b> <span class="mute">Пока без вариантов, в конце сравним. Каждое с новой строки.</span></label><textarea id="wants" rows="3">${esc(S.wants.join("\n"))}</textarea></div></div>
