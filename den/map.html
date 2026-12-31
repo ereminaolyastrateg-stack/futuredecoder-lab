@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Моя карта</title><meta name="robots" content="noindex, nofollow">
+<style>
+@font-face{font-family:"Fira Sans";font-weight:400;src:url(../img/fonts/fira-sans-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:"Fira Sans";font-weight:400;src:url(../img/fonts/fira-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap}
+@font-face{font-family:"Fira Sans";font-weight:500;src:url(../img/fonts/fira-sans-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:"Fira Sans";font-weight:500;src:url(../img/fonts/fira-sans-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212;font-display:swap}
+@font-face{font-family:"Fira Sans";font-weight:700;src:url(../img/fonts/fira-sans-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:"Fira Sans";font-weight:700;src:url(../img/fonts/fira-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212;font-display:swap}
+
+:root{--bg:#f7f4ef;--card:#fff;--ink:#221c35;--mut:#6b6480;--line:#e3ddd2}
+@media(prefers-color-scheme:dark){:root{--bg:#171324;--card:#221d33;--ink:#efecf7;--mut:#a59fbd;--line:#38314e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 "Fira Sans",system-ui,sans-serif}
+main{max-width:1400px;margin:0 auto;padding:0 2px}body{background:var(--bg)}h1{font-size:22px;margin:0}h2{font-size:17px;margin:20px 0 8px}p{margin:6px 0}.mut{color:var(--mut)}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:5px 11px;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px}textarea{min-height:56px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+#wrap{position:relative}#board{position:relative;width:1360px;height:1100px}#board svg{position:absolute;inset:0;width:100%;height:100%}#board svg.over{z-index:2;pointer-events:none}
+.c{position:absolute;border:2px solid var(--c);background:var(--card);border-radius:10px;padding:5px 9px;cursor:grab;user-select:none;touch-action:none;z-index:1}
+.c small{display:block;color:var(--mut);font-size:11px}.c b{font-weight:600}
+.c.want{background:var(--c);color:#fff;border-radius:26px}.c.want small{color:#fff}.c.hold{border-style:dashed}.c.value{border-radius:40px;text-align:center}.c.trend{border-width:3px;text-align:center}.c.st{border-width:1px;border-left:6px solid var(--c)}
+.c.vein{border-width:5px;box-shadow:0 0 0 4px #f59f0066}.h.off{opacity:.25}.c.sel{outline:3px solid var(--ink);outline-offset:2px}
+.h{position:absolute;right:-9px;top:50%;margin-top:-9px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 14px/16px system-ui;text-align:center;cursor:crosshair;border:1px solid var(--card);padding:0;touch-action:none}
+#panel{max-height:700px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;position:absolute;z-index:5;width:390px;max-width:100%;box-shadow:0 10px 34px #0005}#panel:empty{display:none}#panel .x{float:right;margin-left:8px}#tip{position:absolute;z-index:4;width:250px;background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 11px;font-size:13px;pointer-events:none;display:none}#tip p{margin:3px 0}.sug button{text-align:left;border-radius:10px}.c img.pic{display:block;width:100%;border-radius:8px;margin-top:4px;pointer-events:none} .how{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;max-width:900px}.how li{margin:3px 0}.legend{gap:16px}.legend svg{vertical-align:middle}.c.trend.sup,.pill.sup{background:#d3f9d8;border:2px solid #2f9e44;color:#10351a}.c.trend.cant,.pill.cant{background:#ffd8a8;border:2px solid #e8590c;color:#3d1800}.c.trend.both,.pill.both{background:linear-gradient(100deg,#d3f9d8 50%,#ffd8a8 50%);border:2px solid #5b3fd6;color:#221c35}.c.trend small{color:inherit}.pill{position:absolute;z-index:2;transform:translate(-50%,-50%);font-size:11px;line-height:16px;padding:0 8px;white-space:nowrap;background:#fff4e6;color:#1d1b24;border-color:#f76707}.toolmark.sup{background:#d3f9d8;border-color:#2f9e44}.toolmark.cant{background:#ffd8a8;border-color:#e8590c}.toolmark.both{background:linear-gradient(90deg,#d3f9d8 50%,#ffd8a8 50%);border-color:#5b3fd6}.toolmark{display:inline-block;width:30px;height:13px;border-radius:8px;background:#fff4e6;border:1px solid #f76707;vertical-align:middle;margin:0 4px}.hubmark{display:inline-block;width:14px;height:14px;border:4px solid #8d86a8;border-radius:5px;box-shadow:0 0 0 3px #f59f0066;vertical-align:middle;margin:0 4px}button.done{background:var(--ink);color:var(--bg);font-weight:600}.c.dim{opacity:.3}.c.far{opacity:.28}.tick{display:flex;gap:8px;align-items:flex-start;color:var(--ink)}.tick input{width:auto}#todo .lv{margin-bottom:10px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}body:not([data-step="1"]) .s1{display:none}body:not([data-step="3"]) .s3{display:none}body[data-step="2"] #wrap{display:none}body[data-step="3"] .h{display:none}select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px}.phrase{line-height:2.3}.blank{width:150px;padding:2px 6px;border-width:0 0 2px;border-color:var(--ink);border-radius:0}.made{border-top:1px solid var(--line);padding:4px 0}.made button{margin-right:6px}summary{cursor:pointer;margin:6px 0}.c.trend{border-width:1px;border-radius:14px;padding:2px 8px;font-size:12px;background:#fff4e6;color:#1d1b24}.c.trend small{font-size:10px;color:#a34a00}.c.thing{border-style:double;border-width:5px;text-align:center}.fig{float:right;margin:0 0 2px 6px;border-radius:6px;pointer-events:none}img.fig{background:#fff}.figs{align-items:center}.figs button{display:flex;padding:5px}.figs .fig{float:none;margin:0}#stamp{width:120px;height:120px;border:1px dashed var(--mut);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair}.c.art{border-style:double;border-width:5px;text-align:center}.dot{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--ink)}#pad{width:100%;border:1px dashed var(--mut);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair}.pimg{max-width:100%;border-radius:10px;border:1px solid var(--line)}.lv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+label{display:block;color:var(--mut);margin:8px 0 3px}
+#levers{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}.lv.pick{border:3px solid var(--ink)}
+path.hit{stroke:transparent;stroke-width:18;fill:none;cursor:pointer}
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;position:relative}.top .bar{margin:4px 0}.under{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;font-size:12.5px}.under .bar{margin:2px 0}.under button{font-size:12.5px;padding:2px 9px}
+details.how{background:none;border:0;padding:0;max-width:none}.how summary{cursor:pointer;border:1px solid var(--line);border-radius:18px;padding:5px 11px;background:var(--card)}.howbox{position:absolute;left:0;top:100%;z-index:20;width:min(980px,100%);max-height:calc(100vh - 120px);overflow:auto;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:10px 16px;box-shadow:0 12px 40px #0006}
+.scroll{overflow:hidden}#board{transform-origin:0 0}.c:not(.common) b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.c.trend b,.c.want b,.c.now b{-webkit-line-clamp:3}
+details.more>summary{cursor:pointer;border:1px solid var(--line);border-radius:18px;padding:5px 11px;background:var(--card);list-style:none}details.more[open]{display:flex;gap:6px;align-items:center}
+#count:not(:empty){font-weight:700;color:var(--ink)}
+.c.keep{border-width:2px;background:#d3f9d8;color:#10351a}.c.keep small{color:#10351a}
+#panel{width:clamp(330px,29vw,420px)}.trb{gap:4px}.trb button{font-size:12px;padding:2px 8px}.trb button[aria-pressed=true]{outline:2px solid var(--ink)}
+.c.value{padding-left:3px;padding-right:3px}.c.value b{font-size:12.5px}
+.c{font-size:15px;line-height:1.2}.c small{font-size:12px}.c.value b{font-size:13.5px}
+.top .done{margin-left:auto;background:#e8731a;border-color:#e8731a;color:#1d1200;font-weight:700}
+.under{margin:4px 0}.more[open] .bar{margin:0}
+.scroll{overscroll-behavior:contain}
+</style></head><body><main>
+
+<div class="top"><details class="how s1"><summary>Как строить карту</summary><div class="howbox"><p><b>Что на карте.</b> Всё взято из твоих ответов: как сейчас, тренды, день 2036, ради чего, чего хочется. Тонкие пунктирные линии показывают, зачем ты что выбрала.</p>
+<p><b>Что такое бэкастинг.</b> Мы не гадаем, что будет, а начинаем с того, как хотим, и идём назад. Каждый раз спрашиваем: что должно быть раньше, чтобы это случилось? И так до того, что можно сделать сегодня.</p>
+<ol><li>Нажми на чёрный плюс у «хочу» или у образа 2036 (или потяни от него) и выбери левее то, что поможет туда прийти.</li>
+<li>На связи запиши, как именно. Идею пиши сразу или выбери начало фразы.</li>
+<li>Если нужен промежуточный шаг, сделай запись остановкой и тяни дальше от неё.</li>
+<li>Двигай карточки по линии времени: левее то, что раньше, правее то, что позже.</li>
+<li>Тренды — это инструменты. Перетащи жетон тренда на связь или выбери его в окошке связи. Зелёный жетон: тренд, который ты поддерживаешь. Оранжевый: который нельзя игнорировать.</li>
+<li>От одной карточки может идти несколько связей, и несколько могут в неё приходить. Такие узлы подсвечены: посмотри на них внимательно, через них держится сразу многое.</li>
+<li>Когда закончишь, нажми «Готово» и выбери шаги.</li></ol><p><button onclick="this.closest('details').open=false">Понятно, начинаю</button></p></div></details><div class="bar s1"><details class="more"><summary>Ещё</summary><span class="bar"><span class="mut">Раскладка:</span><button data-view="cols">Колонками</button><button data-view="target">Мишень: от цели к сегодня</button><button data-view="tri">Три силы</button><button data-view="free">Свободно</button><button data-view="roles">Расстановка</button><button data-add>+ Дописать свою карточку</button><button data-tidy>Вернуть карточки на места</button><button data-print>Сохранить, чтобы распечатать</button><button data-reset>Стереть связи и начать карту заново</button></span></details><button data-zoom>Крупнее</button><span class="mut" id="count" role="status"></span></div><button class="done s1" data-done>Готово, к шагам</button></div><div class="under s1"><div class="bar legend"><span><svg width="54" height="10" aria-hidden="true"><path d="M2 5H52" stroke="#2f9e44" stroke-width="4" stroke-dasharray="" fill="none"/></svg> путь: что поможет прийти</span><span><i class="toolmark sup"></i> тренд: поддерживаю</span><span><i class="toolmark cant"></i> тренд: не могу игнорировать</span><span><i class="toolmark both"></i> и то и другое</span><span><svg width="40" height="10" aria-hidden="true"><path d="M2 5H38" stroke="#8d86a8" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/></svg> зачем выбрала</span><span><i class="hubmark"></i> узел: держит несколько связей</span></div></div>
+<p class="mut s3" id="maphint"></p>
+<div id="wrap"><div class="scroll"><div id="board"></div></div><div id="tip"></div><div id="panel" aria-live="polite"></div></div>
+<div id="field"></div>
+<div id="todo"></div>
+<p class="mut" id="printmsg" role="status"></p>
+</main><script>
+const SP={r:["Работа","#e8590c"],s:["Семья","#d6336c"],z:["Здоровье","#2f9e44"],f:["Финансы","#1c7ed6"]};
+const KIND={now:"сейчас",hold:"что держит",want:"хочу",st:"из 132",value:"ценность",trend:"тренд",own:"своё",common:"что общего у «хочу»",keep:"есть, берегу",step:"шаг на пути",art:"мой день 2036",thing:"вещь из того дня",me:"это я"};
+const T={use:["Путь","#2f9e44",""],trend:["Использую тренд","#f76707","10 6"],hold:["Держит","#7a5c3e","2 6"]};
+const typeFor=id=>({trend:"trend",hold:"hold"})[card(id).k]||"use";
+function ask(l){const a=card(l.a).t,b=card(l.b),B=b.t;return b.k==="trend"?`Как я использую тренд «${B}», чтобы прийти к «${a}»?`:b.k==="hold"?`«${B}» держит. Что поможет всё равно прийти к «${a}»?`:b.k==="value"?`Как «${B}» помогает прийти к «${a}»? Что между ними?`:`Какой промежуточный шаг поможет от «${B}» прийти к «${a}»?`}
+const reached=id=>{const seen=new Set(D.cards.filter(c=>c.k==="want"||c.k==="common").map(c=>c.id));for(let more=true;more;){more=false;D.links.forEach(l=>{if(seen.has(l.a)&&!seen.has(l.b)){seen.add(l.b);more=true}})}return seen.has(id)};
+const into=id=>D.links.filter(l=>l.b===id).length,outof=id=>D.links.filter(l=>l.a===id).length;
+const hub=c=>D.view!=="roles"&&!["want","common"].includes(c.k)&&(into(c.id)>1||outof(c.id)>1),hubText=c=>`узел, связей: ${into(c.id)+outof(c.id)}`;
+const picked=()=>D.levers.filter(v=>v.pick),onPath=()=>{const set=new Set(picked().flatMap(v=>v.links));for(let more=true;more;){more=false;D.links.forEach(l=>{if(!set.has(l.id)&&D.links.some(m=>set.has(m.id)&&m.a===l.b)){set.add(l.id);more=true}})}return set};
+const lit=c=>D.links.some(l=>onPath().has(l.id)&&(l.a===c.id||l.b===c.id||l.tools?.includes(c.id)));
+function sample(){const c=[];const add=(id,k,t,x,y,w,sp)=>c.push({id,k,t,x,y,w,sp});
+[["r","белка в колесе","без меня всё встанет","сад с отростками","находят сами","команда и ИИ"],
+["s","один мотор","если не я, то никто","оркестр","свой ритм у каждого","круг всей семьи"],
+["z","севшая батарейка","отдых надо заслужить","танец","сервис подсказывает","помощник по сну"],
+["f","ручной насос","деньги только за часы","родник","регулярный доход","запрет на долги"]].forEach(([sp,n,h,w,a,b],i)=>{const y=52+i*200;
+add(sp+"n","now",n,16,y+16,160,sp);add(sp+"h","hold",h,16,y+100,160,sp);add(sp+"a","st",a,430,y+16,170,sp);add(sp+"b","st",b,430,y+100,170,sp);add(sp+"w","want",w,930,y+55,190,sp)});
+[["свобода",700,90],["близость",700,250],["творчество",700,410],["здоровье",700,570],["опора",700,730]].forEach(([t,x,y],i)=>add("v"+i,"value",t,x,y,110));
+[["ИИ в каждом деле",215,160],["внимания всё меньше",215,400],["учатся и живут малыми кругами",215,640]].forEach(([t,x,y],i)=>add("t"+i,"trend",t,x,y,160));
+c.push({id:"all",k:"common",t:"напиши общую картину",x:1165,y:370,w:180});
+c.push({id:"art",k:"art",t:"нарисуй или загрузи фото",x:860,y:880,w:250});
+c.push({id:"thing",k:"thing",t:"нарисуй вещь оттуда",x:1130,y:880,w:200});
+c.push({id:"me",k:"me",t:"Я",x:620,y:520,w:120});
+return {cards:c,links:[],levers:[],n:1,view:"cols",step:1,pos:{},figs:[]}}
+const EMBED=window.parent!==window;let DATA=null,H=1100;
+function initial(){return DATA?fromData(DATA):sample()}
+let BW=1360,Z=null;
+const hash=t=>{let h=0;for(const c of String(t))h=(h*31+c.codePointAt(0))|0;return (h>>>0).toString(36)};
+function fromData(d){const c=[],add=(id,k,t,x,y,w,sp,extra)=>c.push({id,k,t,x,y,w,sp,auto:1,...extra});
+ d.spheres.forEach(s=>SP[s.id]=[s.name,s.color]);
+ const many=(list,n)=>list.length>n?2:1,np=d.picks.length,pc=np>14?3:np>7?2:1;
+ const col={now:{n:many(d.now,6),step:80},tr:{n:many(d.trends,9),w:140,step:64},st:{n:pc,w:pc===3?156:pc===2?176:250,step:82},val:{n:many(d.values,9),w:122,step:60},want:{n:1,w:170,step:82},pic:{n:1,w:180}};
+ col.now.w=col.now.n>1?146:220;
+ const list=Object.values(col),wid=o=>o.n*o.w+(o.n-1)*8,sum=list.reduce((a,o)=>a+wid(o),0),gap=Math.max(24,(1340-sum)/5);
+ BW=Math.round(Math.max(1360,sum+gap*5+20));let x=10;list.forEach(o=>{o.x=Math.round(x);x+=wid(o)+gap});
+ const at=(o,i)=>[o.x+(i%o.n)*(o.w+8),56+Math.floor(i/o.n)*o.step];
+ d.now.forEach((v,i)=>{const[px,py]=at(col.now,i);add("now-"+v.id,"now",v.t,px,py,col.now.w,v.sp,{kl:v.kl})});
+ d.trends.forEach((t,i)=>{const[px,py]=at(col.tr,i);add("tr-"+t.id,"trend",t.t,px,py,col.tr.w,undefined,{sup:t.sup,cant:t.cant,note:t.note,world:t.world})});
+ d.picks.forEach((v,i)=>{const[px,py]=at(col.st,i);add("p-"+v.id,"st",v.t,px,py,col.st.w,v.sp,{kl:v.kl,note:v.note})});
+ d.values.forEach((v,i)=>{const[px,py]=at(col.val,i);add("val-"+v.id,"value",v.t,px,py,col.val.w,undefined,{of:v.of.map(k=>"p-"+k)})});
+ d.wants.forEach((v,i)=>{const[px,py]=at(col.want,i);add("w-"+v.id,"want",v.t,px,py,col.want.w)});
+ add("all","common",d.big||"мой день 2036",col.pic.x,56,col.pic.w,undefined,{kl:"мой день 2036 как"});
+ add("art","art","мой день",col.pic.x,176,col.pic.w,undefined,{img:d.art||"",kl:"рисунок"});
+ c.push({id:"me",k:"me",t:"Я",x:620,y:420,w:120,auto:1});H=1100;
+ const heads=[[col.now.x,"сейчас"],[col.tr.x,d.trends.length?"тренды":""],[col.st.x,"день 2036"],[col.val.x,"ради чего"],[col.want.x,d.wants.length?"хочу через 10 лет":""],[col.pic.x,"образ и рисунок"]];
+ return {cards:c,links:[],levers:[],n:1,view:"cols",step:1,pos:{},figs:[],lay:4,heads,bw:BW}}
+// новые ответы из лаборатории обновляют карточки, а связи и рычаги остаются
+function merge(saved){const fresh=fromData(DATA);if(!saved||!saved.cards)return fresh;const old=new Map(saved.cards.map(c=>[c.id,c]));
+ fresh.cards=fresh.cards.map(c=>{const o=old.get(c.id);if(!o)return c;const keep={...(o.pinned?{x:o.x,y:o.y,pinned:1}:{}),fig:o.fig,name:o.name,say:o.say,give:o.give,need:o.need,moved:o.moved};for(const k in keep)if(keep[k]===undefined)delete keep[k];
+  return {...c,...keep,img:c.img||o.img,note:o.edited?o.note:c.note,t:o.edited?o.t:c.t,edited:o.edited}});
+ fresh.cards.push(...saved.cards.filter(c=>!c.auto));const ids=new Set(fresh.cards.map(c=>c.id));
+ const links=saved.links.filter(l=>ids.has(l.a)&&ids.has(l.b)).map(l=>({...l,tools:(l.tools||[]).filter(t=>ids.has(t))})),lids=new Set(links.map(l=>l.id));
+ return {...fresh,links,levers:saved.levers.map(v=>({...v,links:v.links.filter(i=>lids.has(i))})),n:saved.n,view:saved.view,step:1,pos:saved.pos,figs:saved.figs}}
+let D=sample();if(!EMBED)try{const s=localStorage.getItem("labmap3");if(s)D=JSON.parse(s)}catch(e){}
+D.view??="cols";D.step??=1;D.pos??={};D.figs??=[];
+if(!D.cards.some(c=>c.id==="me"))D.cards.push({id:"me",k:"me",t:"Я",x:620,y:520,w:120});
+if(D.img){const a=D.cards.find(c=>c.id==="art");if(a)a.img=D.img;delete D.img}
+const isPic=c=>c.k==="art"||c.k==="thing",label=c=>c.img&&c.t.startsWith("нарисуй")?"мой рисунок":c.t;
+const SHAPES={"росток":"M12 22V11M12 13C12 7 7 6 3 6c0 5 4 8 9 7M12 11c0-6 5-8 9-8 0 6-4 9-9 8","дом":"M3 12L12 4l9 8M6 10v11h12V10","волна":"M2 9c3-4 6-4 10 0s7 4 10 0M2 17c3-4 6-4 10 0s7 4 10 0","ключ":"M9 14a5 5 0 1 1 4-4l8 8v3h-4v-3h-3v-3","якорь":"M12 7v14M12 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4M4 13c0 5 4 8 8 8s8-3 8-8M8 10h8","огонь":"M12 3c2 5 7 6 7 12a7 7 0 0 1-14 0c0-3 2-5 3-6 0 2 1 3 2 3 1-3 0-6 2-9z","звезда":"M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z"};
+const figure=(f,z)=>!f?"":f[0]==="d"?`<img class="fig" style="width:${z}px;height:${z}px" src="${f}" alt="моя фигурка">`:SHAPES[f]?`<svg class="fig" viewBox="0 0 24 24" style="position:static;width:${z}px;height:${z}px" role="img" aria-label="${f}"><path d="${SHAPES[f]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:"";
+const mark=c=>c.sup&&c.cant?" both":c.sup?" sup":c.cant?" cant":"";
+const isTool=id=>D.cards.find(c=>c.id===id)?.k==="trend",weight=c=>[c.sup&&"поддерживаю",c.cant&&"не могу игнорировать"].filter(Boolean).join(", ");
+// старые связи «тренд как остановка» переезжают на соседнюю связь жетоном
+D.links.filter(l=>isTool(l.b)).forEach(old=>{const host=D.links.find(m=>m.b===old.a&&!isTool(m.b));if(host){host.tools=[...new Set([...(host.tools||[]),old.b])];D.levers.forEach(v=>v.links=[...new Set(v.links.map(i=>i===old.id?host.id:i))])}});
+D.links=D.links.filter(l=>!isTool(l.a)&&!isTool(l.b));
+function useTool(linkId,id){const l=D.links.find(x=>x.id===linkId);l.tools=[...new Set([...(l.tools||[]),id])];sel={link:l.id};tpl="";toolFrom=null}
+let lost=false;const save=()=>{if(window.parent!==window){parent.postMessage({type:"save",map:D},"*");return}try{localStorage.setItem("labmap3",JSON.stringify(D))}catch(e){lost=true}};
+let sel=null,from=null,drag=null,pull=null,tpl="",toolFrom=null;
+const VIEWS={cols:"Колонками",target:"Мишень: от цели к сегодня",tri:"Три силы",free:"Свободно",roles:"Расстановка"};
+const ringW={now:140,hold:150,st:140,value:110,trend:150,want:150,common:170,art:190,thing:170,step:140,me:120};
+function preset(view){const out={},base=initial().cards,put=(id,x,y,w)=>out[id]={x:Math.round(x),y:Math.round(y),w};
+ if(view==="cols"){base.forEach(c=>put(c.id,c.x,c.y,c.w));return out}
+ const at=(c,cx,cy)=>put(c.id,Math.max(0,Math.min(1360-ringW[c.k],cx-ringW[c.k]/2)),Math.max(30,Math.min(H-70,cy-25)),ringW[c.k]),of=k=>D.cards.filter(c=>c.k===k);
+ if(view==="target"){const ring=(c,deg,rx,ry)=>at(c,680+rx*Math.cos(deg*Math.PI/180),550+ry*Math.sin(deg*Math.PI/180)),dir=Object.fromEntries(Object.keys(SP).filter(k=>D.cards.some(c=>c.sp===k)).map((k,i,a)=>[k,-135+i*360/Math.max(a.length,3)]));
+  const done={};D.cards.forEach(c=>{if(c.k==="common")at(c,680,550);if(c.k==="want")ring(c,dir[c.sp],210,130);if(c.k==="now")ring(c,dir[c.sp]-13,610,495);if(c.k==="hold")ring(c,dir[c.sp]+13,610,495)});
+  of("st").forEach(c=>{const n=done[c.sp]=(done[c.sp]??-1)+1;ring(c,dir[c.sp]+[-17,17,-34,34,0,-8,8][n%7],470-Math.floor(n/5)*90,370-Math.floor(n/5)*70)});
+  of("value").forEach((c,i)=>ring(c,-90+i*360/of("value").length,330,245));
+  of("trend").forEach((c,i)=>ring(c,[180,90,0][i%3],590,480));
+  of("step").forEach((c,i)=>ring(c,-60+i*47,400,305));
+  put("art",10,35,190);put("thing",1180,35,170)}
+ if(view==="tri"){const grid=(list,cx,cy,n,dx,dy)=>list.forEach((c,i)=>{const row=Math.floor(i/n),len=Math.min(n,list.length-row*n);at(c,cx+(i%n-(len-1)/2)*dx,cy+row*dy)});
+  grid(of("common"),680,75,1,0,0);put("art",40,40,200);put("thing",1120,40,180);grid(of("want"),680,190,4,175,70);grid(of("value"),680,275,5,135,60);
+  grid(of("trend"),230,900,2,180,75);grid(of("hold"),1130,900,2,180,75);
+  grid([...of("st"),...of("step")],680,480,4,175,80);grid(of("now"),680,760,4,165,75)}
+ if(view==="roles"){put("me",620,520,120);const row=(list,y)=>list.forEach((c,i)=>at(c,90+(i%8)*168,y+Math.floor(i/8)*75));
+  row(D.cards.filter(c=>["now","hold"].includes(c.k)),90);row(D.cards.filter(c=>c.k==="want"),950);row(D.cards.filter(c=>c.k==="value"),1030);put("art",40,430,200);put("thing",1120,430,180)}
+ return out}
+const why=set=>D.cards.filter(c=>c.k==="value").flatMap(v=>(v.of||[]).filter(id=>$(`[data-card="${id}"]`)&&$(`[data-card="${v.id}"]`)).map(id=>{const a=edge(id,mid(v.id)),b=edge(v.id,mid(id));return `<path d="M${a} L${b}" stroke="#8d86a8" stroke-width="${set&&set.has(id)&&set.has(v.id)?2.5:1}" stroke-dasharray="3 4" opacity="${set?(set.has(id)&&set.has(v.id)?1:.06):.35}" fill="none"/>`})).join("");
+function decor(set){const t=(x,y,s,a="middle")=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="13" style="fill:var(--mut)">${s}</text>`,ring=(rx,ry)=>`<ellipse cx="680" cy="550" rx="${rx}" ry="${ry}" fill="none" stroke="var(--line)" stroke-dasharray="3 7"/>`;
+ if(D.view==="cols"||D.view==="free")return why(set)+`<path d="M92 38H${BW-60}M${BW-70} 32L${BW-58} 38L${BW-70} 44" stroke="var(--mut)" stroke-width="2" fill="none"/><circle cx="92" cy="38" r="5" fill="var(--mut)"/>`+t(16,42,"СЕГОДНЯ","start")+t(BW-16,42,"2036","end");
+ if(D.view==="target")return ring(210,130)+ring(470,370)+ring(610,495)+t(680,495,"в центре то, как хочу")+t(680,1080,"по краю сегодняшний день");
+ if(D.view==="tri")return `<path d="M680 40L60 1040H1300Z" fill="none" stroke="var(--line)" stroke-width="2"/>`+t(680,28,"что тянет: каким хочу видеть будущее")+t(60,1070,"что толкает: что уже происходит вокруг","start")+t(1300,1070,"что держит","end");
+ if(D.view==="roles")return `<ellipse cx="680" cy="545" rx="200" ry="130" fill="none" stroke="var(--line)" stroke-dasharray="3 7"/><ellipse cx="680" cy="545" rx="420" ry="270" fill="none" stroke="var(--line)" stroke-dasharray="3 7"/>`+t(680,40,"Поставь фигуры так, как это ощущается: что близко, что далеко, что стоит между. Нажми на фигуру и дай ей имя.");
+ return ""}
+function show(v){D.pos[D.view]=Object.fromEntries(D.cards.map(c=>[c.id,{x:c.x,y:c.y,w:c.w}]));D.view=v;const p={...(v==="free"?{}:preset(v)),...D.pos[v]};D.cards.forEach(c=>{if(p[c.id])Object.assign(c,p[c.id])})}
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const card=id=>D.cards.find(c=>c.id===id),uid=p=>p+(D.n++);
+const col=c=>c.sp?SP[c.sp][1]:c.k==="value"?"#8d86a8":c.k==="trend"?"#f76707":c.k==="want"||c.k==="common"?"#5b3fd6":"#6b6480";
+const SUG={use:["Позвать того, кому это уже даётся легко","Один раз попробовать в маленьком размере","Выделить этому постоянное место в неделе"],trend:["Найти сервис или группу, где это уже делают","Попробовать этот тренд на одном своём деле"],hold:["Один раз сделать так, будто это неправда","Вспомнить три случая, когда было иначе"]};
+function sugg(l){const out=[...SUG[l.type]];return out.filter(t=>!D.levers.some(v=>v.t===t))}
+const name=l=>`${card(l.a).t} — ${card(l.b).t}`;
+const shown=c=>D.view==="roles"?!["trend","st","step","common"].includes(c.k)||c.inRoles:c.k!=="me";
+function board(){const heads=D.view==="cols"?(D.heads||[]):[];
+ document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===D.view));
+ $("#board").style.width=wideW()+"px";$("#board").style.height=H+"px";$("#board").innerHTML='<svg class="net"></svg>'+heads.map(([x,t,y])=>`<span class="mut" style="position:absolute;left:${x}px;top:${y||12}px">${t}</span>`).join("")+D.cards.filter(shown).map(c=>`<div class="c ${c.k}${c.k==="trend"?mark(c):""}${hub(c)?" vein":""}${D.step===3&&!lit(c)?" dim":""}${sel?.id===c.id||from===c.id?" sel":""}" data-card="${c.id}" tabindex="0" style="--c:${col(c)};left:${c.x}px;top:${c.y}px;width:${c.k==="trend"?140:c.w}px">${figure(c.fig,30)}${c.k==="trend"?"":`<small>${c.kl||(c.sp?SP[c.sp][0]+" · ":"")+KIND[c.k]}</small>`}<b>${esc(c.name||label(c))}</b>${c.k==="trend"&&weight(c)?`<small>${c.world?c.world+": ":""}${weight(c)}</small>`:""}${c.name?`<small>${esc(label(c))}</small>`:""}${D.view==="roles"&&c.say?`<small>«${esc(c.say)}»</small>`:""}${hub(c)?`<small>${hubText(c)}</small>`:""}${c.img?`<img class="pic" src="${c.img}" alt="Мой рисунок">`:""}${c.note&&(!c.auto||c.edited)?'<span class="dot"></span>':""}${D.view==="roles"||c.k==="trend"?"":`<button class="h${reached(c.id)?"":" off"}" data-h="${c.id}" aria-label="Соединить: ${esc(c.t)}">+</button>`}</div>`).join("");CH=D.view==="cols"||D.view==="free"?Math.max(520,...[...document.querySelectorAll("#board .c")].map(e=>e.offsetTop+e.offsetHeight+16)):1100;$("#board").style.height=CH+"px";fit();wires()}
+let K=1,OX=0,CH=1100;
+const wideW=()=>D.view==="cols"||D.view==="free"?BW:1360;
+function fit(){const w=$("#wrap"),sc=$(".scroll"),b=$("#board");const avail=Math.max(340,innerHeight-(w.getBoundingClientRect().top+scrollY)-10),W=wideW();
+ K=Math.min(1.15,(w.clientWidth-2)/W,avail/CH);const zoom=Z??w.clientWidth<860;if(zoom)K=w.clientWidth<860?Math.max(K,.75):Math.min(1.4,Math.max(1,K*1.3));
+ OX=Math.max(0,(w.clientWidth-2-W*K)/2);b.style.transform=`scale(${K})`;b.style.marginLeft=OX+"px";sc.style.overflow=zoom?"auto":"hidden";sc.style.height=(zoom?Math.min(CH*K+2,avail):CH*K+2)+"px";$("#panel").style.maxHeight=avail+"px";
+ $("[data-zoom]").textContent=zoom?"Всю целиком":"Крупнее"}
+addEventListener("resize",()=>fit());
+function mid(id){const e=$(`[data-card="${id}"]`);return [e.offsetLeft+e.offsetWidth/2,e.offsetTop+e.offsetHeight/2]}
+function edge(id,p){const c=mid(id),e=$(`[data-card="${id}"]`),dx=p[0]-c[0],dy=p[1]-c[1],s=Math.min(1,(e.offsetWidth/2+3)/Math.abs(dx||.01),(e.offsetHeight/2+3)/Math.abs(dy||.01));return [c[0]+dx*s,c[1]+dy*s]}
+function curve(l){const a=mid(l.a),b=mid(l.b),bend=(b[1]-a[1])*.15+25,m=Math.abs(a[0]-b[0])<60?[a[0]+(a[0]>900?-190:190),(a[1]+b[1])/2]:[(a[0]+b[0])/2,(a[1]+b[1])/2-bend];return [edge(l.a,m),m,edge(l.b,m)]}
+function arrow(a,m,b,c){const t=.74,p=i=>(1-t)**2*a[i]+2*(1-t)*t*m[i]+t*t*b[i],x=p(0),y=p(1),g=Math.atan2((1-t)*(m[1]-a[1])+t*(b[1]-m[1]),(1-t)*(m[0]-a[0])+t*(b[0]-m[0])),q=d=>`${x+Math.cos(g+d)*11},${y+Math.sin(g+d)*11}`;return `<polygon points="${q(0)} ${q(2.5)} ${q(-2.5)}" fill="${c}"/>`}
+let hov=null;
+const chain=id=>{const up=new Set([id]),down=new Set([id]);for(let more=true;more;){more=false;D.links.forEach(l=>{if(up.has(l.b)&&!up.has(l.a)){up.add(l.a);more=true}if(down.has(l.a)&&!down.has(l.b)){down.add(l.b);more=true}})}const set=new Set([...up,...down]),c=card(id);(c?.of||[]).forEach(x=>set.add(x));D.cards.filter(v=>v.k==="value"&&v.of?.includes(id)).forEach(v=>set.add(v.id));return set};
+function focusOn(id){if(hov===id)return;hov=id;const c=id&&card(id),set=c&&(D.links.some(l=>l.a===id||l.b===id)||c.of?.length||D.cards.some(v=>v.of?.includes(id)))?chain(id):null;document.querySelectorAll("#board .c").forEach(e=>e.classList.toggle("far",!!set&&!set.has(e.dataset.card)));wires(set)}
+const whyOf=v=>{const ids=new Set(v.links.flatMap(i=>{const l=D.links.find(x=>x.id===i);if(!l)return[];const s=new Set([l.a,l.b]);for(let more=true;more;){more=false;D.links.forEach(k=>{if(s.has(k.b)&&!s.has(k.a)){s.add(k.a);more=true}})}return[...s]})),vals=D.cards.filter(c=>c.k==="value");
+ let out=vals.filter(c=>c.of?.some(x=>ids.has(x))||ids.has(c.id));if(!out.length){const sp=new Set([...ids].map(i=>card(i)?.sp).filter(Boolean));out=vals.filter(c=>c.sps?.some(x=>sp.has(x)))}return out.map(c=>c.t).join(", ")};
+function wires(set){let o="";const pills=[];(D.view==="roles"?[]:D.links).forEach(l=>{const [a,m,b]=curve(l),t=T[l.type],on=sel?.link===l.id,d=`M${a} Q${m} ${b}`;
+ const hot=D.step===3&&onPath().has(l.id),fade=(D.step===3&&!hot)||(!!set&&!(set.has(l.a)&&set.has(l.b)));o+=`<g opacity="${fade?.15:1}">`+(hot?`<path d="${d}" fill="none" stroke="#fcc419" stroke-width="16" opacity=".55"/>`:"")+`<path d="${d}" fill="none" stroke="${t?t[1]:"var(--ink)"}" stroke-width="${on?8:4}" stroke-dasharray="${t?t[2]:""}"/><path class="hit" d="${d}" data-link="${l.id}"/>`+(D.view==="cols"&&Math.abs(card(l.a).x-card(l.b).x)<=60?"":arrow(a,m,b,t?t[1]:"var(--ink)"))+(l.n?`<circle cx="${(a[0]+2*m[0]+b[0])/4}" cy="${(a[1]+2*m[1]+b[1])/4}" r="10" fill="var(--ink)"/><text x="${(a[0]+2*m[0]+b[0])/4}" y="${(a[1]+2*m[1]+b[1])/4+4}" text-anchor="middle" font-size="12" style="fill:var(--card)">${l.n}</text>`:"");(l.tools||[]).filter(card).forEach((id,i)=>pills.push({l:l.id,m:mark(card(id)),t:card(id).t,x:.25*a[0]+.5*m[0]+.25*b[0],y:.25*a[1]+.5*m[1]+.25*b[1]+i*22,dim:fade}))+"</g>"});
+ if(pull){const a=mid(pull.id);o+=`<path d="M${a} L${pull.x},${pull.y}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="4 4" fill="none"/>`}
+ $("#board svg.net").innerHTML=decor(set)+o;
+ $("#board svg.over")?.remove();const top=D.links.filter(l=>D.view!=="roles"&&(sel?.link===l.id||(!!set&&set.has(l.a)&&set.has(l.b))||(D.step===3&&onPath().has(l.id))));
+ if(top.length){const paths=top.map(l=>{const [a,m,b]=curve(l),t=T[l.type];return `<path d="M${a} Q${m} ${b}" fill="none" stroke="${t?t[1]:"var(--ink)"}" stroke-width="4" stroke-dasharray="${t?t[2]:""}" opacity=".9"/>`+arrow(a,m,b,t?t[1]:"var(--ink)")}).join("");$("#board").insertAdjacentHTML("beforeend",`<svg class="over">${paths}</svg>`)}
+ document.querySelectorAll("#board .pill").forEach(e=>e.remove());pills.forEach(p=>$("#board").insertAdjacentHTML("beforeend",`<button class="pill${p.m}" data-link="${p.l}" style="left:${p.x}px;top:${p.y}px;opacity:${p.dim?.2:1}">${esc(p.t.length>22?p.t.slice(0,21)+"…":p.t)}</button>`))}
+const WQ=["Что общего у всех твоих «хочу»?","С какой ветки начнём?","Ради чего тебе «X»?","Что из выбранного в 132 ближе всего к этому?","Чтобы было «L», у меня уже…","Какой тренд ты используешь, чтобы прийти к «L»?","Что сегодня держит и не пускает?"];
+function wayHTML(X){const w=D.way,W=w.w&&card(w.w),L=w.last&&card(w.last),q=WQ[w.s].replace("X",W?.t||"").replace("L",L?.t||""),all=card("all");
+ const opts=f=>D.cards.filter(f).map(c=>`<button data-pick="${c.id}">${esc(c.t)}</button>`).join("");
+ let b="";
+ if(w.s===0)b=`<p class="mut">${D.cards.filter(c=>c.k==="want").map(c=>esc(c.t)).join(", ")}. Что в них повторяется?</p><input id="common" value="${all&&all.t!=="напиши общую картину"?esc(all.t):""}" placeholder="Например: растёт и звучит, а я не тащу всё одна"><div class="bar"><button data-common>Дальше</button></div>`;
+ else if(w.s===1)b=`<div class="bar">${opts(c=>c.k==="want")}</div>`;
+ else if(w.s===2)b=`<div class="bar">${opts(c=>c.k==="value")}<button data-skip>Пропустить</button></div>`;
+ else if(w.s===3)b=`<div class="bar">${opts(c=>c.k==="st"&&c.sp===W.sp)}<button data-skip>Пропустить</button></div>`;
+ else if(w.s===4)b=`<p class="mut">Это станция: состояние, а не дело.</p><input id="stepin" placeholder="${w.k?"А до этого у меня уже…":"Например: у каждого дома есть своя партия"}"><div class="bar"><button data-step>Добавить станцию</button></div>`+(w.k?`<label>Рычаги к «${esc(L.t)}». Пиши разные, выберешь потом</label><input id="f_what" placeholder="Я… (отдаю ужин)"><input id="f_who" placeholder="с кем (с детьми)"><input id="f_when" placeholder="когда (в четверг)"><input id="f_old" placeholder="хотя раньше думала, что…"><div class="bar"><button data-formula>Добавить рычаг</button><span class="mut">Записано на этом пути: ${w.made.length}</span></div><div class="bar"><button data-skip>Дошли до сегодняшнего дня</button></div>`:`<div class="bar"><button data-skip>Пропустить</button></div>`);
+ else if(w.s===5)b=`<input id="how" placeholder="Как использую (можно коротко)"><div class="bar sug">${D.cards.filter(c=>c.k==="trend").map(c=>`<button data-pick="${c.id}">${esc(c.t)}</button>`).join("")}<button data-skip>Никакой</button></div>`;
+ else b=`<div class="bar">${opts(c=>c.k==="hold"&&c.sp===W.sp)}${opts(c=>c.k==="now"&&c.sp===W.sp)}<button data-skip>Ничего</button></div>`;
+ return `${X}<p class="mut">Путь назад${W?": "+esc(W.t):""}. Вопрос ${w.s+1} из 7</p><b>${q}</b>${b}`}
+function tie(a,b,type){let l=D.links.find(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a));if(!l){l={id:uid("l"),a,b,type:typeFor(b),n:++D.way.n};D.links.push(l)}D.way.ids.push(l.id);return l}
+function go(v){const w=D.way,[id,kind]=v.split("|");
+ if(w.s===1){w.w=id;if(card("all"))tie("all",id,"help");w.last=id}else if(w.s===2||w.s===3){tie(w.last,id,"help");w.last=id}else if(w.s===5){const how=$("#how")?.value.trim();const l=tie(w.last,id);if(how)l.ans=how}else tie(w.last,id,"hold");
+ next()}
+function next(){D.way.s++;if(D.way.s===7)endWay()}
+function endWay(){const w=D.way;D.levers.filter(v=>w.made.includes(v.id)).forEach(v=>v.links=[...new Set(w.ids)]);D.way=null}
+function free(x,y){const boxes=[...document.querySelectorAll("#board .c")].map(e=>[e.offsetLeft,e.offsetTop,e.offsetWidth,e.offsetHeight]);const ok=(px,py)=>py>30&&py<H-80&&boxes.every(([a,b,w,h])=>px+160<a||a+w+10<px||py+80<b||b+h+10<py);
+ let best=null,bd=1e9;for(let px=10;px<=1180;px+=15)for(let py=35;py<H-80;py+=10){const d=Math.hypot(px-x,py-y);if(d<bd&&ok(px,py)){bd=d;best=[px,py]}}return best||[x,Math.min(H-80,y)]}
+const figPick=c=>`<label>Фигурка, если хочется. На что это похоже?</label><div class="bar figs">${[...Object.keys(SHAPES),...D.figs].map((f,i)=>`<button data-fig="${i}" aria-pressed="${c.fig===f}" aria-label="${f[0]==="d"?"моя фигурка":f}">${figure(f,22)}</button>`).join("")}${c.fig?'<button data-nofig>без фигурки</button>':""}</div><canvas id="stamp" width="96" height="96" aria-label="Нарисовать свою фигурку"></canvas><div class="bar"><button data-stamp>Взять мою фигурку</button></div>`;
+const ASK=[["say","Если бы эта фигура могла говорить, что она сказала бы тебе?"],["give","Что хорошего она для тебя делает?"],["need","Что ей нужно, чтобы отодвинуться или подойти ближе?"],["moved","Передвинь её туда, где хочется. Что изменилось у остальных и у тебя?"]];
+const roleHTML=c=>`<label>Как ты её зовёте?<input data-role="name" value="${esc(c.name||"")}" placeholder="Вахтёр, Белка, Дирижёр"></label>${c.k==="me"?"":ASK.map(([k,q])=>`<label>${q}<input data-role="${k}" value="${esc(c[k]||"")}"></label>`).join("")+`<label>Что я сделаю, чтобы она встала на новое место<input id="rlv" placeholder="Я… с кем… когда…"></label><div class="bar"><button data-rlever>Добавить в поле рычагов</button></div>`}${figPick(c)}`;
+const TPL=[
+["before","Что должно быть раньше","Чтобы было «{A}», мне сначала нужно: _."],
+["simple","Простое действие","Я _ (что делаю) _ (с кем) _ (когда)."],
+["block","Что мешает","Мне мешает _. Я обойду это так: _."],
+["both","Хочу и то и другое","Я хочу _, но боюсь потерять _. Получится и то и другое, если _."],
+["was","Это уже получалось","Это уже получалось, когда _. Повторю так: _."],
+["who","У кого это уже есть","Это уже умеет _. Я спрошу или подсмотрю, как _."],
+["flip","Наоборот","Обычно я _. Попробую наоборот: _."],
+["free","Освободить место","Я перестану _, и освободится место для _."]];
+const tplFor=l=>{const b=card(l.b),tools=(l.tools||[]).map(card).filter(Boolean).flatMap(t=>[["use-"+t.id,"Использовать «"+t.t+"»","Тренд «"+t.t+"» я использую, чтобы _."],...(t.cant?[["adj-"+t.id,"Подстроиться: «"+t.t+"»","«"+t.t+"» всё равно случится. Подстроюсь так: _."]]:[])]);return b.k==="hold"?[["myth","Проверить, правда ли это","«{B}» — не всегда правда: например, когда _. Тогда я _."],...tools,...TPL]:[...tools,...TPL]};
+function linkHTML(l){const a=card(l.a).t,b=card(l.b).t,cur=tplFor(l).find(x=>x[0]===tpl),mine=D.levers.filter(v=>v.links.includes(l.id)),trends=D.cards.filter(c=>c.k==="trend"),cut=t=>t.length>44?t.slice(0,43)+"…":t;
+ return `<b>«${esc(a)}» ← «${esc(b)}»</b><p>Что поможет прийти отсюда туда?</p><textarea id="idea" aria-label="Моя идея" placeholder="Есть идея? Пиши сразу"></textarea><div class="bar"><button data-idea>Записать</button></div>
+<label for="tpl">Не знаю, что написать: выбрать начало фразы</label><select id="tpl"><option value="">выбери из списка</option>${tplFor(l).map(([k,n])=>`<option value="${k}"${k===tpl?" selected":""}>${n}</option>`).join("")}</select>
+${cur?`<p class="phrase">${esc(cur[2].replace("{A}",a).replace("{B}",b)).split("_").map((part,i,all)=>part+(i<all.length-1?`<input class="blank" aria-label="пропуск ${i+1}">`:"")).join("")}</p><div class="bar"><button data-phrase>Записать</button><span class="mut" id="need" role="status"></span></div>`:""}
+${mine.length?`<label>Записано на этой связи. Можно написать ещё по-другому</label>${mine.map(v=>`<div class="made"><p>${esc(v.t)}</p><button data-stop="${v.id}">Сделать остановкой на пути</button><button data-unmake="${v.id}">Убрать</button></div>`).join("")}`:""}
+${trends.length?`<label>Какой тренд тебе тут поможет? Можно не выбирать</label><div class="bar trb">${trends.map(c=>`<button class="toolb${mark(c)}" data-tool="${c.id}" title="${esc(c.t)}" aria-pressed="${!!l.tools?.includes(c.id)}">${esc(cut((c.world?c.world+": ":"")+c.t))}</button>`).join("")}</div>`:""}
+<div class="bar"><button data-dell>Убрать связь</button></div>`}
+function panel(){const p=$("#panel");$("#count").textContent=(D.links.length?`Связей: ${D.links.length}`:"Нажми + на «хочу», потом на то, что поможет")+(lost?". Не сохраняется: скачай файл":"");
+ const X='<button class="x" data-close aria-label="Закрыть">×</button>';let at=null;
+ if(D.way){p.innerHTML=wayHTML(X);at=D.way.last||null}
+ else if(toolFrom){p.innerHTML=`${X}<b>Теперь нажми на связь</b><p class="mut">Кладу на неё «${esc(card(toolFrom).t)}».</p>`;at=toolFrom}
+ else if(from){p.innerHTML=`${X}<b>Теперь нажми на вторую карточку</b><p class="mut">Соединяю с «${esc(card(from).t)}».</p>`}
+ else if(!sel)p.innerHTML="";
+ else if(sel.id&&D.view==="roles"){const c=card(sel.id);at=c.id;p.innerHTML=`${X}<b>${esc(label(c))}</b>`+roleHTML(c)}
+ else if(sel.id&&isTool(sel.id)){const c=card(sel.id);at=c.id;const used=D.links.filter(l=>l.tools?.includes(c.id));p.innerHTML=`${X}<b>Тренд — это инструмент</b><label for="ct">Мои слова</label><input id="ct" data-ct value="${esc(c.t)}"><label>Насколько он мне важен? Можно оба</label><div class="bar"><button data-weight="sup" aria-pressed="${!!c.sup}">поддерживаю</button><button data-weight="cant" aria-pressed="${!!c.cant}">не могу игнорировать</button></div><div class="bar"><button data-apply>Положить на связь</button></div>${used.map(l=>`<p class="mut">${esc(card(l.a).t)} ← ${esc(card(l.b).t)}</p>`).join("")}`}
+ else if(sel.id){const c=card(sel.id);at=c.id;p.innerHTML=`${X}<b>${c.kl||KIND[c.k]}</b><label for="ct">${isPic(c)?"Что это и почему важно":"Мои слова"}</label><input id="ct" data-ct value="${esc(c.t)}">`+
+  (isPic(c)?(c.img?`<p><img class="pimg" src="${c.img}" alt="Мой рисунок"></p><button data-noart>Нарисовать заново</button>`:`<label>Загрузить фото или рисунок<input type="file" id="file" accept="image/*"></label><label>Или нарисуй здесь</label><canvas id="pad" width="720" height="440" aria-label="Поле для рисования"></canvas><div class="bar"><button data-padsave>Готово</button><button data-padclear>Стереть</button><span class="mut" id="artmsg" role="status"></span></div>`):
+  `<label for="nt">Подробности: видно при наведении</label><textarea id="nt" data-nt>${esc(c.note||"")}</textarea><div class="bar"><button data-from>Соединить с другой</button><button data-delc>Убрать карточку</button></div>`)+figPick(c)}
+ else{const l=D.links.find(x=>x.id===sel.link);if(!l){sel=null;p.innerHTML="";return}at=l;p.innerHTML=X+linkHTML(l)}
+ if(D.step!==1){p.innerHTML="";at=null}
+ if(!at&&D.way){p.style.left="12px";p.style.top="40px"}
+ if(!at&&from){p.style.left="12px";p.style.top=Math.max(8,CH*K-p.offsetHeight-8)+"px"}
+ if(at&&typeof at!=="string"){const w=$("#wrap").clientWidth,a=mid(at.a),b=mid(at.b),mx=(a[0]+b[0])/2*K+OX-$(".scroll").scrollLeft;p.style.left=(mx>w/2?8:Math.max(8,w-p.offsetWidth-8))+"px";p.style.top="8px";at=null}
+ if(at){let x,y;if(typeof at==="string"){const c=card(at);x=c.x>560?c.x-405:c.x+c.w+20;y=c.y-20}else{const a=mid(at.a),b=mid(at.b);x=(a[0]+b[0])/2;x=x>570?x-440:x+60;y=(a[1]+b[1])/2-60}
+  const w=$("#wrap").clientWidth;p.style.left=Math.max(0,Math.min(w-Math.min(390,w),x*K+OX-$(".scroll").scrollLeft))+"px";p.style.top=Math.max(8,Math.min(c_max(),y*K-$(".scroll").scrollTop))+"px"}
+ pad()}
+const c_max=()=>Math.max(8,CH*K-$("#panel").offsetHeight);
+function scribble(c,fill,width){if(!c)return;const x=c.getContext("2d");if(fill){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height)}x.strokeStyle="#1d1b24";x.lineWidth=width;x.lineCap="round";x.lineJoin="round";let on=false;
+ const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);const q=at(e);x.beginPath();x.moveTo(...q);x.lineTo(q[0]+.1,q[1]);x.stroke();c.dataset.used=1};
+ c.onpointermove=e=>{if(on){x.lineTo(...at(e));x.stroke()}};c.onpointerup=c.onpointercancel=()=>on=false}
+function pad(){scribble($("#pad"),true,5);scribble($("#stamp"),true,4)}
+function upload(f){const target=sel?.id;const bad=()=>{const m=$("#artmsg");if(m)m.textContent="Не получилось открыть файл. Попробуй JPG или PNG."},rd=new FileReader(),im=new Image();rd.onerror=im.onerror=bad;im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const t=card(target);if(t)t.img=c.toDataURL("image/jpeg",.75);all()};rd.onload=()=>im.src=rd.result;rd.readAsDataURL(f)}
+function tip(el){const c=card(el.dataset.card),ls=D.links.filter(l=>l.a===c.id||l.b===c.id),rows=[];
+ if(c.note)rows.push(`<p>${esc(c.note)}</p>`);
+ ls.forEach(l=>{rows.push(`<p><b>${T[l.type]?.[0]||"Связь"}</b>: ${esc(card(l.a===c.id?l.b:l.a).t)}${l.ans?". "+esc(l.ans):""}</p>`);D.levers.filter(v=>v.links.includes(l.id)).forEach(v=>rows.push(`<p>рычаг: ${esc(v.t)}</p>`))});
+ const t=$("#tip");t.innerHTML=`<b>${esc(c.t)}</b>`+(rows.join("")||"<p>Пока ничего не записано.</p>");t.style.display="block";
+ const sx=$(".scroll").scrollLeft,sy=$(".scroll").scrollTop;let x=(c.x+c.w+14)*K+OX-sx;if(x+250>$("#wrap").clientWidth)x=c.x*K+OX-sx-264;t.style.left=Math.max(0,x)+"px";t.style.top=Math.max(0,c.y*K-sy)+"px"}
+function printFile(){const h=Math.max(...[...document.querySelectorAll("#board .c")].map(e=>e.offsetTop+e.offsetHeight))+20;
+ const chips=[...document.querySelectorAll("#board .pill")].map(e=>`<div style="position:absolute;left:${e.style.left};top:${e.style.top};transform:translate(-50%,-50%);font-size:11px;padding:0 8px;border:2px solid ${e.classList.contains("sup")?"#2f9e44":"#e8590c"};border-radius:9px;background:${e.classList.contains("both")?"linear-gradient(90deg,#d3f9d8 50%,#ffd8a8 50%)":e.classList.contains("sup")?"#d3f9d8":e.classList.contains("cant")?"#ffd8a8":"#fff4e6"};white-space:nowrap;z-index:2">${esc(e.textContent)}</div>`).join("");
+ const svg=$("#board svg.net").innerHTML.replace(/<path class="hit"[^>]*><\/path>/g,"");
+ const cards=D.cards.filter(shown).map(c=>`<div style="opacity:${D.step===3&&!lit(c)?.35:1};position:absolute;left:${c.x}px;top:${c.y}px;width:${c.w}px;box-sizing:border-box;border:2px ${c.k==="hold"?"dashed":"solid"} ${col(c)};border-radius:10px;padding:4px 8px;background:#fff">${figure(c.fig,30)}<small style="color:#666">${c.sp?SP[c.sp][0]+" · ":""}${c.kl||KIND[c.k]}</small><br><b>${esc(c.name||label(c))}</b>${c.name?`<br><small>${esc(label(c))}</small>`:""}${hub(c)?`<br><small>${hubText(c)}</small>`:""}${c.img?`<img src="${c.img}" style="width:100%">`:""}</div>`).join("");
+ const notes=D.cards.filter(c=>c.note).map(c=>`<li><b>${esc(c.t)}</b>: ${esc(c.note)}</li>`).join(""),links=D.links.map(l=>`<li>${esc(card(l.a).t)} ← ${esc(card(l.b).t)}</li>`).join("");
+ const lv=D.levers.map(v=>`<li>${v.pick?"<b>Беру.</b> ":""}${esc(v.t)} (сфер: ${linesOf(v).length}${v.who?", с кем: "+esc(v.who):""})${v.then||v.check?`<br>Гипотеза: если так сделать, то ${esc(v.then||"…")}. Пойму по: ${esc(v.check||"…")}`:""}</li>`).join("");
+ return `<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><title>Моя карта</title><style>body{font:13px/1.4 system-ui,sans-serif;margin:16px}@page{size:A4 landscape;margin:8mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.fig{float:right}.m{position:relative;width:${wideW()}px;height:${h}px;zoom:${(1040/wideW()).toFixed(3)}}@media print{.n{break-before:page}}</style><body><h2>Моя карта</h2><div class="m"><svg width="${wideW()}" height="${h}" style="position:absolute;left:0;top:0;color:#1d1b24">${svg.replaceAll("var(--ink)","#1d1b24")}</svg>${cards}${chips}</div><div class="n">${picked().length?`<h3>Мои дела</h3><ul>${picked().map(v=>`<li>${v.done?"&#9745;":"&#9744;"} ${esc(v.t)}${v.first?". Первый шаг: "+esc(v.first):""}${v.when?". Когда: "+esc(v.when):""}${v.who?". С кем: "+esc(v.who):""}</li>`).join("")}</ul>`:""}${links?`<h3>Связи</h3><ul>${links}</ul>`:""}${lv?`<h3>Рычаги и гипотезы</h3><ul>${lv}</ul>`:""}${notes?`<h3>Подробности</h3><ul>${notes}</ul>`:""}</div><script>onload=()=>print()<\/script></body></html>`}
+let dl=null;window.claude?.use?.("downloads").then(d=>dl=d);
+async function doPrint(b){const data=printFile(),say=t=>$("#printmsg").textContent=t;say("");
+ if(EMBED){parent.postMessage({type:"print",html:data},"*");return}
+ try{if(dl)await dl.save({filename:"moya-karta.html",data});else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/html"}));a.download="moya-karta.html";a.click()}say("Открой скачанный файл moya-karta: из него откроется печать.")}
+ catch(e){say(e.code==="declined"?"Сохранение отменено. Нажми ещё раз и подтверди в окошке.":"Здесь файл не сохраняется. Открой эту страницу в браузере на компьютере. (Код: "+(e.code||"нет")+")")}}
+const linesOf=v=>[...new Set([...(v.sp||[]),...v.links.flatMap(id=>{const l=D.links.find(x=>x.id===id);return l?[card(l.a).sp,card(l.b).sp]:[]})].filter(Boolean))];
+function field(){const f=$("#field");if(D.step!==2){f.innerHTML="";return}
+ if(!D.levers.length){f.innerHTML=`<h2>Рычаги</h2><p>Пока ни одного. Вернись к связям, протяни хотя бы одну и запиши, что поможет.</p><div class="bar"><button data-go="1">К связям</button></div>`;return}
+ const marks=v=>!!v.fun+!!v.clear+!!v.week+(linesOf(v).length>1),arr=[...D.levers].sort((a,b)=>marks(b)-marks(a)||linesOf(b).length-linesOf(a).length);
+ f.innerHTML=`<h2>Поле рычагов</h2><p>Здесь всё, что записано на связях. Лучше всего работает то, что приятно делать: такое реже бросают. Отметь у каждого, что про него правда, и нажми «Беру» у одного или двух, с которых начнёшь.</p><p class="mut">Наверху те, у кого больше отметок.</p><div id="levers">`+arr.map(v=>{const s=linesOf(v);return `<div class="lv${v.pick?" pick":""}" data-lv="${v.id}"><textarea data-lt aria-label="Рычаг">${esc(v.t)}</textarea><p><b>Двигает сфер: ${s.length}${s.length>1?". Это пересадка":""}</b> ${s.map(k=>`<span style="color:${SP[k][1]}">● ${SP[k][0]}</span>`).join(" ")}</p>${whyOf(v)?`<p><b>Ради чего:</b> ${esc(whyOf(v))}</p>`:""}<p class="mut">${D.links.filter(l=>v.links.includes(l.id)).map(l=>esc(`${card(l.a).t} ← ${card(l.b).t}`)).join("; ")}</p><div class="bar"><button data-fl="fun" aria-pressed="${!!v.fun}">приятно делать</button><button data-fl="clear" aria-pressed="${!!v.clear}">понятно, с чего начать</button><button data-fl="week" aria-pressed="${!!v.week}">можно на этой неделе</button></div><details${v.who||v.then||v.check?" open":""}><summary>Проверить этот рычаг</summary><label>С кем?<input data-who value="${esc(v.who||"")}"></label><label>Гипотеза: если так сделать, то…<input data-then value="${esc(v.then||"")}" placeholder="вечера станут свободнее"></label><label>Пойму по…<input data-check value="${esc(v.check||"")}" placeholder="два вечера без ноутбука за неделю"></label></details><div class="bar"><button data-fl="pick" aria-pressed="${!!v.pick}">Беру</button><button data-dellv>Убрать</button></div></div>`}).join("")+`</div><div class="bar"><button data-go="1">Назад к связям</button><button class="done" data-go="3">Готово, показать карту и дела</button></div>`}
+function todo(){const box=$("#todo");if(D.step!==3){box.innerHTML="";return}
+ const at=v=>Math.min(2000,...v.links.map(id=>{const l=D.links.find(x=>x.id===id);return l?card(l.b).x:2000})),list=picked().sort((a,b)=>at(a)-at(b));
+ box.innerHTML=`<h2>Мои дела на ближайшее время</h2>`+(list.length?`<p class="mut">Собрано из взятых рычагов. Выше то, что на карте ближе к сегодня.</p>`+list.map(v=>{const f=(k,n,type="text",ph="")=>`<label>${n}<input type="${type}" data-todo="${k}" value="${esc(v[k]||"")}" placeholder="${ph}"></label>`;return `<div class="lv" data-lv="${v.id}"><label class="tick"><input type="checkbox" data-todo="done"${v.done?" checked":""}><b>${esc(v.t)}</b></label>${whyOf(v)?`<p class="mut">Ради чего: ${esc(whyOf(v))}</p>`:""}<div class="row">${f("first","Если …, то я …","text","если понедельник, то пишу одно сообщение")}${f("when","Когда","date")}${f("who","С кем")}${f("check","Пойму, что получается, по…")}</div></div>`}).join(""):`<p>Пока ничего не выбрано. Вернись к рычагам и нажми «Беру» у одного или двух.</p><div class="bar"><button data-go="2">К рычагам</button></div>`)+`<div class="bar"><button data-print>Сохранить, чтобы распечатать</button></div>`}
+const all=()=>{const r=$("[data-reset]");delete r.dataset.sure;r.textContent="Стереть связи и начать карту заново";
+ document.body.dataset.step=D.step;document.querySelectorAll("#steps button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.go===D.step));
+ $("#maphint").textContent=picked().length?"Жёлтым подсвечен путь от твоих рычагов до «хочу».":"Здесь подсветятся пути выбранных рычагов.";
+ if(D.step!==2)board();panel();field();todo();save()};
+function connect(a,b){from=null;if(a===b)return all();const no=t=>{sel=null;all();$("#count").textContent=t};
+ if(isTool(a)||isTool(b))return no("Тренд — это инструмент: перетащи его на связь.");
+ let l=D.links.find(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a));
+ if(!l){if(D.view==="cols"&&card(b).x>card(a).x+60)return no("Так нельзя: тянем справа налево. Начни с карточки, что правее.");
+  if(["want","common"].includes(card(b).k)&&!["want","common"].includes(card(a).k))return no("Так нельзя: идём от «хочу» назад. Начни с цели.");
+  if(!reached(a)){if(Math.abs(card(a).x-card(b).x)<=60&&reached(b))[a,b]=[b,a];else return no(`До «${card(a).t}» ещё нет пути от «хочу». Сначала соедини её с чем-то правее.`)}
+  l={id:uid("l"),a,b,type:typeFor(b),ans:""};D.links.push(l)}
+ sel={link:l.id};tpl="";all()}
+const pos=e=>{const r=$("#board").getBoundingClientRect();return [(e.clientX-r.left)/K,(e.clientY-r.top)/K]};
+document.addEventListener("pointerdown",e=>{const h=e.target.closest("[data-h]"),c=e.target.closest("[data-card]");if(!c||D.step===3)return;e.preventDefault();const[x,y]=pos(e);
+ if(h){D.way=null;pull={id:h.dataset.h,x,y,moved:false}}else{const d=card(c.dataset.card);drag={d,el:c,dx:x-d.x,dy:y-d.y,sx:x,sy:y,moved:false}}});
+document.addEventListener("pointermove",e=>{if(!pull&&!drag)return;const[x,y]=pos(e);
+ if(pull){pull.x=x;pull.y=y;const a=mid(pull.id);if(Math.hypot(x-a[0],y-a[1])>20)pull.moved=true;wires();return}
+ if(Math.hypot(x-drag.sx,y-drag.sy)>5)drag.moved=true;if(!drag.moved)return;drag.d.x=Math.max(0,Math.min(wideW()-drag.d.w,x-drag.dx));drag.d.y=Math.max(0,Math.min(CH-60,y-drag.dy));drag.el.style.left=drag.d.x+"px";drag.el.style.top=drag.d.y+"px";wires()});
+document.addEventListener("pointerup",e=>{if(pull){const id=pull.id,t=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-card]");pull=null;
+  if(t&&t.dataset.card!==id)return connect(id,t.dataset.card);if(from&&from!==id)return connect(from,id);from=id;sel=null;return all()}
+ if(drag){const{d,moved,el,dx,dy,sx,sy}=drag;drag=null;if(moved){const hit=d.k==="trend"&&document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.dataset?.link);if(hit){d.x=sx-dx;d.y=sy-dy;useTool(hit.dataset.link,d.id);return all()}d.pinned=1;save();return}if(from)return connect(from,d.id);if(D.way)return;sel={id:d.id};all()}});
+document.addEventListener("pointercancel",()=>{pull=drag=null;wires()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList?.contains("blank")){$("[data-phrase]").click();return}if(e.key==="Escape"){sel=from=D.way=toolFrom=null;return all()}if(e.key!=="Enter")return;if(e.target.id==="stepin"){$("[data-step]").click();return}if(e.target.id==="common"){$("[data-common]").click();return}if(e.target.id?.startsWith("f_")){$("[data-formula]").click();return}const h=e.target.closest("[data-h]"),c=e.target.closest("[data-card]");
+ if(h){e.preventDefault();from=h.dataset.h;sel=null;all()}else if(c){e.preventDefault();if(from)connect(from,c.dataset.card);else{sel={id:c.dataset.card};all()}}});
+document.addEventListener("click",e=>{const ln=e.target.closest("[data-link]");if(ln){D.way=null;tpl="";if(toolFrom){useTool(ln.dataset.link,toolFrom);from=null;return all()}sel={link:ln.dataset.link};from=null;return all()}
+ const b=e.target.closest("button");if(!b||b.dataset.h)return;const d=b.dataset,lv=b.closest("[data-lv]"),v=lv&&D.levers.find(x=>x.id===lv.dataset.lv);
+ if("done"in d){parent.postMessage({type:"steps"},"*");return}
+ if("zoom"in d){Z=!(Z??$("#wrap").clientWidth<860);all();return}
+ if("way"in d){D.way={s:0,n:0,k:0,ids:[],made:[]};sel=from=null}
+ else if("common"in d){const t=$("#common").value.trim();if(t&&card("all"))card("all").t=t;next()}
+ else if("formula"in d){const f=k=>$("#f_"+k).value.trim();if(!f("what")){$("#f_what").focus();return}const id=uid("v");D.levers.push({id,t:["Я "+f("what").replace(/^я\s+/i,""),f("who"),f("when")].filter(Boolean).join(" ")+(f("old")?", хотя раньше думала, что "+f("old").replace(/^что\s+/i,""):""),who:f("who"),links:[...D.way.ids]});D.way.made.push(id)}
+ else if("pick"in d)go(d.pick);
+ else if("skip"in d)next()
+ else if("step"in d){const t=$("#stepin").value.trim();if(!t){$("#stepin").focus();return}const w=D.way,i=D.cards.filter(c=>c.k==="step").length,id=uid("s");D.cards.push({id,k:"step",t,sp:card(w.w).sp,x:[430,290,150,10][i%4],y:890+Math.floor(i/4)%2*100,w:130});board();tie(w.last,id,"help");w.last=id;w.k++}
+ else if("close"in d){sel=from=D.way=toolFrom=null}
+ else if("rlever"in d){const t=$("#rlv").value.trim();if(!t){$("#rlv").focus();return}const c=card(sel.id);D.levers.push({id:uid("v"),t,links:[],sp:c.sp?[c.sp]:[]})}
+ else if("go"in d){if(EMBED)parent.postMessage({type:"top"},"*");D.step=+d.go;sel=from=D.way=null;if(D.step===3&&D.view==="roles")show("cols");scrollTo(0,0)}
+ else if("apply"in d){toolFrom=sel.id;sel=null}
+ else if("weight"in d){const c=card(sel.id);c[d.weight]=!c[d.weight]}
+ else if("tool"in d){const l=D.links.find(x=>x.id===sel.link);l.tools=l.tools?.includes(d.tool)?l.tools.filter(i=>i!==d.tool):[...(l.tools||[]),d.tool];tpl=""}
+ else if("view"in d){sel=from=D.way=null;show(d.view)}
+ else if("fig"in d){card(sel.id).fig=[...Object.keys(SHAPES),...D.figs][+d.fig]}
+ else if("nofig"in d){delete card(sel.id).fig}
+ else if("stamp"in d){const c=$("#stamp");if(!c.dataset.used)return;const f=c.toDataURL("image/png");D.figs.push(f);card(sel.id).fig=f}
+ else if("tidy"in d){const p=preset(D.view==="free"?"cols":D.view);delete D.pos[D.view];D.cards.forEach(c=>{delete c.pinned;if(p[c.id])Object.assign(c,p[c.id])})}
+ else if("stop"in d){const l=D.links.find(x=>x.id===sel.link),lv1=D.levers.find(x=>x.id===d.stop),A=card(l.a),B=card(l.b),id=uid("s");const [px,py]=free(Math.round((A.x+B.x)/2),Math.round((A.y+B.y)/2));D.cards.push({id,k:"step",t:lv1.stop||lv1.t,sp:A.sp||B.sp,x:px,y:py,w:170});const n={id:uid("l"),a:id,b:l.b,type:l.type,ans:""};l.b=id;l.type="use";D.links.push(n);D.levers.forEach(v=>{if(v.links.includes(l.id))v.links.push(n.id)});sel=null}
+ else if("unmake"in d)D.levers=D.levers.filter(x=>x.id!==d.unmake);
+ else if("phrase"in d){const l=D.links.find(x=>x.id===sel.link),boxes=[...document.querySelectorAll("#panel .blank")],vals=boxes.map(i=>i.value.trim());const gap=vals.findIndex(v=>!v);if(gap>=0){boxes[gap].focus();$("#need").textContent="Допиши пропуски";return}let i=0;const t=tplFor(l).find(x=>x[0]===tpl)[2].replace("{A}",card(l.a).t).replace("{B}",card(l.b).t).replace(/_( \([^)]*\))?/g,()=>vals[i++]);D.levers.push({id:uid("v"),t,links:[l.id],stop:tpl==="before"?vals[0]:""});tpl=""}
+ else if("print"in d){doPrint(b);return}
+ else if(d.sug)D.levers.push({id:uid("v"),t:d.sug,links:[sel.link]});
+ else if("noart"in d)delete card(sel.id).img;
+ else if("padclear"in d){pad();delete $("#pad").dataset.used;return}
+ else if("padsave"in d){const c=$("#pad");if(!c.dataset.used){$("#artmsg").textContent="Поле пока пустое.";return}card(sel.id).img=c.toDataURL("image/jpeg",.75)}
+ else if("add"in d){const id=uid("o");D.cards.push({id,k:"own",t:"напиши своё",x:215,y:H-180,w:160});sel={id}}
+ else if("from"in d){from=sel.id;sel=null}
+ else if("delc"in d){const gone=D.links.filter(l=>l.a===sel.id||l.b===sel.id).map(l=>l.id);D.links=D.links.filter(l=>!gone.includes(l.id));D.levers.forEach(x=>x.links=x.links.filter(i=>!gone.includes(i)));D.cards=D.cards.filter(c=>c.id!==sel.id);sel=null}
+ else if("dell"in d){D.links=D.links.filter(l=>l.id!==sel.link);D.levers.forEach(x=>x.links=x.links.filter(i=>i!==sel.link));sel=null}
+ else if("idea"in d){const t=$("#idea").value.trim();if(!t){$("#idea").focus();return}D.levers.push({id:uid("v"),t,links:[sel.link]})}
+ else if(d.tie)v.links=v.links.includes(d.tie)?v.links.filter(i=>i!==d.tie):[...v.links,d.tie];
+ else if(d.fl){if(d.fl==="pick"&&!v.pick&&D.levers.filter(x=>x.pick).length>=2){b.textContent="Уже взяты две";return}v[d.fl]=!v[d.fl]}
+ else if("dellv"in d)D.levers=D.levers.filter(x=>x!==v);
+ else if("demo"in d){if(!D.links.length&&["sw","rw","v1","sb","t2","sh"].every(card)){D.links=[["d1","sw","v1","use","Близость это когда каждый слышен."],["d2","rw","v1","use","Команда, с которой тепло."],["d3","v1","sb","use","Раз в неделю все за одним делом."],["d4","sb","t2","trend","Зову в наш круг ещё одну семью."],["d5","sb","sh","hold","Дети уже сами собирают ужин."]].map(([id,a,b,type,ans])=>({id,a,b,type,ans}));D.levers.push({id:"dv",t:"Я отдаю ужин с детьми в четверг",links:["d3","d5"],fun:true,week:true,who:"с детьми"});sel={link:"d3"}}else{b.textContent="Пример доступен на чистом полотне";return}}
+ else if("reset"in d){if(b.dataset.sure){const band=D.band;D=initial();D.band=band;sel=from=null}else{b.dataset.sure=1;b.textContent="Точно стереть все связи?";return}}
+ else if("copy"in d){const t=D.links.map(l=>`${name(l)}: ${T[l.type]?.[0]||"не решено"}. ${l.ans||""}`).join("\n")+"\n\nРычаги:\n"+D.levers.map(v=>`${v.pick?"[беру] ":""}${v.t} (сфер: ${linesOf(v).length}${v.who?", "+v.who:""})`).join("\n");navigator.clipboard?.writeText(t).then(()=>b.textContent="Скопировано",()=>b.textContent="Не получилось скопировать");return}
+ all()});
+document.addEventListener("change",e=>{if(e.target.id==="file"&&e.target.files[0])upload(e.target.files[0])});
+document.addEventListener("mouseover",e=>{const c=e.target.closest("#board .c");if(c&&!drag&&!pull&&!sel&&!from){tip(c);if(D.step===1)focusOn(c.dataset.card)}else{$("#tip").style.display="none";if(hov&&!drag&&!pull)focusOn(null)}});
+document.addEventListener("pointerdown",()=>$("#tip").style.display="none");
+document.addEventListener("change",e=>{if(e.target.id==="tpl"){tpl=e.target.value;panel()}});
+document.addEventListener("input",e=>{const d=e.target.dataset,v=e.target.value;
+ if("todo"in d){const x=D.levers.find(x=>x.id===e.target.closest("[data-lv]").dataset.lv);x[d.todo]=d.todo==="done"?e.target.checked:v}else if("ct"in d){card(sel.id).t=v;card(sel.id).edited=1;board()}else if("nt"in d){card(sel.id).note=v;card(sel.id).edited=1}else if("ans"in d)D.links.find(x=>x.id===sel.link).ans=v;
+ else if("role"in d){card(sel.id)[d.role]=v;board()}
+ else if("lt"in d||"who"in d||"then"in d||"check"in d){const x=D.levers.find(x=>x.id===e.target.closest("[data-lv]").dataset.lv);x["lt"in d?"t":"who"in d?"who":"then"in d?"then":"check"]=v}else return;save()});
+if(!EMBED)all();else{addEventListener("message",e=>{if(e.source!==parent||e.origin!==location.origin||!e.data)return;const m=e.data;
+  if(m.type==="printed"){$("#printmsg").textContent=m.text;return}
+  if(m.type!=="data")return;DATA=m.data;const saved=m.data.saved||null;
+  D=merge(saved);D.band=fromData(DATA).band;sel=from=toolFrom=null;if(!D.links.length)$(".how").open=true;const ex=document.getElementById("example");if(ex)ex.textContent="Всё на карте взято из твоих ответов на прошлых шагах.";all()});
+ parent.postMessage({type:"ready"},"*");}
+</script></body></html>
